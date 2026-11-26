@@ -24,9 +24,9 @@ namespace :example_data do
         training_route: route,
         funding_type: type,
         academic_cycle: cycle,
-        degree_relevance:,
-        school_disadvantage:,
-        amount:,
+        degree_relevance: degree_relevance,
+        school_disadvantage: school_disadvantage,
+        amount: amount,
       )
       funding_method.funding_method_subjects.find_or_create_by!(allocation_subject:)
     end
@@ -35,25 +35,25 @@ namespace :example_data do
     salaried = TRAINING_ROUTE_ENUMS.values_at(:school_direct_salaried, :pg_teaching_apprenticeship)
 
     fee_funded.each do |route|
-      add.call(route:, type: :bursary, subject: AllocationSubjects::CHEMISTRY, amount: 29_000, degree_relevance: :relevant)
-      add.call(route:, type: :bursary, subject: AllocationSubjects::CHEMISTRY, amount: 15_000, degree_relevance: :unrelated)
-      add.call(route:, type: :scholarship, subject: AllocationSubjects::CHEMISTRY, amount: 31_000)
+      add.call(route: route, type: :bursary, subject: AllocationSubjects::CHEMISTRY, amount: 29_000, degree_relevance: :relevant)
+      add.call(route: route, type: :bursary, subject: AllocationSubjects::CHEMISTRY, amount: 15_000, degree_relevance: :unrelated)
+      add.call(route: route, type: :scholarship, subject: AllocationSubjects::CHEMISTRY, amount: 31_000)
     end
 
     salaried.each do |route|
-      add.call(route:, type: :grant, subject: AllocationSubjects::MATHEMATICS, amount: 29_000, school_disadvantage: :disadvantaged)
-      add.call(route:, type: :grant, subject: AllocationSubjects::MATHEMATICS, amount: 25_000, school_disadvantage: :non_disadvantaged)
+      add.call(route: route, type: :grant, subject: AllocationSubjects::MATHEMATICS, amount: 29_000, school_disadvantage: :disadvantaged)
+      add.call(route: route, type: :grant, subject: AllocationSubjects::MATHEMATICS, amount: 25_000, school_disadvantage: :non_disadvantaged)
     end
 
     chemistry = AllocationSubject.find_by!(name: AllocationSubjects::CHEMISTRY)
     # Chemistry HECoS codes used in API/UI specs
     %w[100417 101050].each do |hecos_code|
-      RelevantDegreeSubject.find_or_create_by!(academic_cycle: cycle, allocation_subject: chemistry, hecos_code:)
+      RelevantDegreeSubject.find_or_create_by!(academic_cycle: cycle, allocation_subject: chemistry, hecos_code: hecos_code)
     end
 
     School.where(close_date: nil).order(:id).limit(3).each_with_index do |school, index|
       designation = index == 2 ? :special : :disadvantaged
-      FundingSchoolDesignation.find_or_create_by!(academic_cycle: cycle, school:) do |record|
+      FundingSchoolDesignation.find_or_create_by!(academic_cycle: cycle, school: school) do |record|
         record.designation = designation
       end
     end
