@@ -3,7 +3,7 @@
 FactoryBot.define do
   factory :funding_school_designation do
     school
-    academic_cycle { AcademicCycle.current || create(:academic_cycle, :current) }
-    designation { "disadvantaged" }
+    academic_cycle
+    designation { :disadvantaged }
   end
 end

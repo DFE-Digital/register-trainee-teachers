@@ -3,6 +3,7 @@ shared:
     - created_at
     - end_date
     - id
+    - published
     - start_date
     - updated_at
   activities:
@@ -130,19 +131,18 @@ shared:
   funding_methods:
     - academic_cycle_id
     - amount
+    - availability
     - created_at
     - created_at
+    - degree_relevance
+    - funding_method
     - funding_type
     - id
+    - reference_number
+    - school_disadvantage
     - training_route
+    - training_year
     - updated_at
-    - updated_at
-  funding_school_designations:
-    - academic_cycle_id
-    - created_at
-    - designation
-    - id
-    - school_id
     - updated_at
   hesa_metadata:
     - course_programme_title
@@ -305,10 +305,13 @@ shared:
     - dttp_update_sha
     - ebacc
     - email
+    - employing_school_address_line_one
+    - employing_school_address_line_two
     - employing_school_id
     - employing_school_name
     - employing_school_not_applicable
     - employing_school_postcode
+    - employing_school_town
     - employing_school_urn
     - end_academic_cycle_id
     - ethnic_background
@@ -323,6 +326,8 @@ shared:
     - itt_end_date
     - itt_start_date
     - last_name
+    - level_five_qualification
+    - extended_course_confirmed
     - middle_names
     - training_partner_id
     - placement_detail
