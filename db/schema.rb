@@ -595,6 +595,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
   create_table "funding_uploads", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "csv_data"
+    t.string "error_message"
     t.integer "funding_type"
     t.integer "month"
     t.integer "status", default: 0
@@ -783,6 +784,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
     t.index ["allocation_subject_id"], name: "index_relevant_degree_mappings_on_allocation_subject_id"
     t.index ["created_by_id"], name: "index_relevant_degree_mappings_on_created_by_id"
     t.index ["reference_number"], name: "index_relevant_degree_mappings_on_reference_number", unique: true
+  end
+
+  create_table "relevant_degree_subjects", force: :cascade do |t|
+    t.bigint "academic_cycle_id", null: false
+    t.bigint "allocation_subject_id", null: false
+    t.datetime "created_at", null: false
+    t.string "hecos_code", null: false
+    t.datetime "updated_at", null: false
+    t.index ["academic_cycle_id", "allocation_subject_id", "hecos_code"], name: "idx_relevant_degree_subjects_unique", unique: true
+    t.index ["academic_cycle_id"], name: "index_relevant_degree_subjects_on_academic_cycle_id"
+    t.index ["allocation_subject_id"], name: "index_relevant_degree_subjects_on_allocation_subject_id"
   end
 
   create_table "school_data_downloads", force: :cascade do |t|
@@ -1273,6 +1285,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
   add_foreign_key "relevant_degree_mappings", "academic_cycles"
   add_foreign_key "relevant_degree_mappings", "allocation_subjects"
   add_foreign_key "relevant_degree_mappings", "users", column: "created_by_id"
+  add_foreign_key "relevant_degree_subjects", "academic_cycles"
+  add_foreign_key "relevant_degree_subjects", "allocation_subjects"
   add_foreign_key "sign_offs", "academic_cycles"
   add_foreign_key "sign_offs", "providers"
   add_foreign_key "sign_offs", "users"

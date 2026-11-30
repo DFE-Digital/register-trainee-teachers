@@ -194,6 +194,8 @@ class Trainee < ApplicationRecord
 
   attribute :progress, Progress.to_type
 
+  normalizes :iqts_country, with: ->(value) { ::ReferenceData::COUNTRY_LABEL_ALIASES.fetch(value, value) }
+
   delegate :update_training_route!, to: :route_data_manager
   delegate :date, to: :current_withdrawal, prefix: :withdraw, allow_nil: true
 
@@ -418,11 +420,15 @@ class Trainee < ApplicationRecord
   def trn_received!(new_trn = nil)
     raise(StateTransitionError, "Cannot transition to :trn_received without a trn") unless new_trn || trn
 
-    # Skip deferred and withdrawn to avoid state change but to still register trn
-    receive_trn! unless deferred? || withdrawn?
-
     # A deferred trainee will probably already have a trn - don't overwrite that!
-    update!(trn: new_trn) unless trn
+    self.trn ||= new_trn
+
+    # Skip deferred and withdrawn to avoid state change but to still register trn
+    if deferred? || withdrawn?
+      save!
+    else
+      receive_trn!
+    end
   end
 
   def award_qts!(awarded_at)
@@ -671,7 +677,7 @@ private
     validate_trn = draft_and_apply || draft?
 
     submission_klass = validate_trn ? Submissions::TrnValidator : Submissions::MissingDataValidator
-    self.submission_ready = submission_klass.new(trainee: self).valid?
+    self.submission_ready = Cacheable.skip_reads { submission_klass.new(trainee: self).valid? }
   end
 
   def set_academic_cycles

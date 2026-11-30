@@ -214,7 +214,7 @@ feature "Add a placement" do
     then_i_see_the_full_address_errors
 
     when_i_enter_details_for_a_new_school
-    fill_in("Address line 2 (optional)", with: "Jericho", visible: false)
+    fill_in("Address line 2 (optional)", with: "Jericho", visible: :all)
     and_i_click_continue
     then_i_see_the_confirmation_page
     and_i_see_the_full_address_ready_for_confirmation
@@ -226,7 +226,7 @@ feature "Add a placement" do
 private
 
   def when_i_enter_a_school_that_is_not_listed_without_an_address
-    fill_in("School or setting name", with: "St. Alice's Primary School", visible: false)
+    fill_in("School or setting name", with: "St. Alice's Primary School", visible: :all)
   end
 
   def then_i_see_the_full_address_errors
@@ -298,11 +298,11 @@ private
   end
 
   def when_i_select_an_existing_school
-    find(:xpath, "//input[@name='placement[school_id]']", visible: false).set(@school.id)
+    find(:xpath, "//input[@name='placement[school_id]']", visible: :all).set(@school.id)
   end
 
   def when_i_select_another_existing_school
-    find(:xpath, "//input[@name='placement[school_id]']", visible: false).set(@other_school.id)
+    find(:xpath, "//input[@name='placement[school_id]']", visible: :all).set(@other_school.id)
   end
 
   def and_i_click_continue
@@ -340,11 +340,11 @@ private
   end
 
   def when_i_enter_details_for_a_new_school
-    fill_in("School or setting name", with: "St. Alice's Primary School", visible: false)
-    fill_in("School unique reference number (URN) - if it has one", with: "654321", visible: false)
-    fill_in("Address line 1", with: "1 High Street", visible: false)
-    fill_in("Town or city", with: "Oxford", visible: false)
-    fill_in("Postcode", with: "OX1 1AA", visible: false)
+    fill_in("School or setting name", with: "St. Alice's Primary School", visible: :all)
+    fill_in("School unique reference number (URN) - if it has one", with: "654321", visible: :all)
+    fill_in("Address line 1", with: "1 High Street", visible: :all)
+    fill_in("Town or city", with: "Oxford", visible: :all)
+    fill_in("Postcode", with: "OX1 1AA", visible: :all)
   end
 
   def and_i_see_the_first_placement_ready_for_confirmation

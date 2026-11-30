@@ -3,6 +3,7 @@ host: https://www.register-trainee-teachers.service.gov.uk
 
 # Header-related options
 show_govuk_logo: true
+product_name: Register trainee teachers
 service_name: Register trainee teachers
 service_link: https://www.register-trainee-teachers.service.gov.uk
 phase: Beta
@@ -44,4 +45,5 @@ github_repo: DFE-Digital/register-trainee-teachers
 github_branch: main/tech_docs
 
 # Versions that show a preview warning banner (not yet available in production)
-preview_versions: []
+preview_versions:
+  - v2027.0

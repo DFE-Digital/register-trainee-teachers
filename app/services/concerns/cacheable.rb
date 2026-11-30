@@ -5,21 +5,20 @@ module Cacheable
 
   class InvalidKeyError < StandardError; end
 
+  def self.skip_reads(&)
+    Current.set(skip_cacheable_reads: true, &)
+  end
+
   included do
     class << self
       def get(id, key)
-        solid_cache_value = Rails.cache.read(cache_key_for(id, key))
+        return if Current.skip_cacheable_reads
 
-        if solid_cache_value.present?
+        value = Rails.cache.read(cache_key_for(id, key))
+
+        if value.present?
           track_read(key, :solid_cache_hit)
-          return JSON.parse(solid_cache_value)
-        end
-
-        redis_value = redis.get(cache_key_for(id, key))
-
-        if redis_value.present?
-          track_read(key, :redis_hit)
-          JSON.parse(redis_value)
+          JSON.parse(value)
         else
           track_read(key, :miss)
           nil
@@ -29,22 +28,14 @@ module Cacheable
       def set(id, key, values)
         raise(InvalidKeyError) unless self::FORM_SECTION_KEYS.include?(key)
 
-        json = values.to_json
-
-        redis.set(cache_key_for(id, key), json)
-        track_write(key, :redis)
-
-        Rails.cache.write(cache_key_for(id, key), json)
+        Rails.cache.write(cache_key_for(id, key), values.to_json)
         track_write(key, :solid_cache)
 
         true
       end
 
       def clear_all(id)
-        keys = self::FORM_SECTION_KEYS.map { |key| cache_key_for(id, key) }
-
-        keys.each { |key| redis.set(key, nil) }
-        Rails.cache.delete_multi(keys)
+        Rails.cache.delete_multi(self::FORM_SECTION_KEYS.map { |key| cache_key_for(id, key) })
       end
 
       def cache_key_for(id, key)
@@ -53,10 +44,6 @@ module Cacheable
         else
           "#{id}_#{key}"
         end
-      end
-
-      def redis
-        RedisSetup::RedisClient.current
       end
 
       def track_read(key, outcome)

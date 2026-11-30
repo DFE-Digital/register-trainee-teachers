@@ -3,7 +3,7 @@
 source "https://rubygems.org"
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby "4.0.6"
+ruby "4.0.10"
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 gem "rails", "~> 8.1"
@@ -11,10 +11,10 @@ gem "sprockets-rails"
 gem "turbo-rails"
 
 # Use postgresql as the database for Active Record
-gem "pg", "~> 1.6"
+gem "pg", "~> 1.7"
 
 # Use Puma as the app server
-gem "puma", "~> 8.0"
+gem "puma", "~> 8.1"
 
 # Use ActiveStorage variant
 # gem 'mini_magick', '~> 4.8'
@@ -37,11 +37,10 @@ gem "discard", "~> 2.0"
 # Sentry
 gem "sentry-rails"
 gem "sentry-ruby"
-gem "sentry-sidekiq"
 gem "stackprof"
 
 # Logging
-gem "amazing_print", "~> 2.0"
+gem "amazing_print", "~> 3.0"
 
 gem "rails_semantic_logger", "5.0.0"
 
@@ -51,10 +50,6 @@ gem "request_store", "~> 1.7"
 # Used to build our forms and style them using govuk-frontend class names
 gem "govuk-components"
 gem "govuk_design_system_formbuilder"
-
-# Background job processor
-gem "sidekiq", "~> 6.5"
-gem "sidekiq-cron", "~> 2.4"
 
 # UK postcode parsing and validation for Ruby
 gem "uk_postcode"
@@ -78,7 +73,7 @@ gem "base32"
 gem "rotp"
 
 # Full text search
-gem "pg_search", "~> 2.3"
+gem "pg_search", "~> 2.4"
 
 # Tracking changes to models
 gem "audited", "~> 5.8"
@@ -115,10 +110,10 @@ gem "govuk_markdown"
 
 gem "mechanize" # interact with HESA
 
-gem "dfe-reference-data", require: "dfe/reference_data", github: "DFE-Digital/dfe-reference-data", tag: "v3.10.0"
+gem "dfe-reference-data", require: "dfe/reference_data", github: "DFE-Digital/dfe-reference-data", tag: "v3.10.2"
 
 # for sending analytics data to the analytics platform
-gem "dfe-analytics", github: "DFE-Digital/dfe-analytics", tag: "v1.16.1"
+gem "dfe-analytics", github: "DFE-Digital/dfe-analytics", tag: "v1.16.4"
 
 gem "ruby-progressbar" # useful for tracking long running rake tasks
 
@@ -161,7 +156,7 @@ group :development, :test do
   gem "bullet"
 
   # Testing framework
-  gem "rspec-rails", "~> 8.0.4"
+  gem "rspec-rails", "~> 8.1.0"
 
   gem "rails-controller-testing"
 
@@ -203,12 +198,12 @@ end
 
 group :test do
   # Headless browser testing kit
-  gem "cuprite", "~> 0.17"
+  gem "cuprite", "~> 0.20"
   gem "selenium-webdriver"
 
   gem "shoulda-matchers", "~> 8.0"
   # Code coverage reporter
-  gem "simplecov", "~> 1.1.1", require: false
+  gem "simplecov", "~> 1.3.2", require: false
   gem "simplecov-json"
 
   # Page objects

@@ -304,6 +304,11 @@ describe Trainee do
             expect(Submissions::MissingDataValidator).to receive(:new).with(trainee: subject).and_return(double(valid?: true))
             subject.save
           end
+
+          it "does not read from solid_cache_entries when computing submission_ready" do
+            expect(Rails.cache).not_to receive(:read)
+            subject.save
+          end
         end
       end
 
@@ -801,6 +806,26 @@ describe Trainee do
       it "returns false" do
         expect(trainee.inactive?).to be(false)
       end
+    end
+  end
+
+  describe "#iqts_country" do
+    it "normalises the HESA Taiwan label to the short form" do
+      trainee = build(:trainee, :iqts, iqts_country: "Taiwan [Taiwan, Province of China]")
+
+      expect(trainee.iqts_country).to eq("Taiwan")
+    end
+
+    it "leaves other country values unchanged" do
+      trainee = build(:trainee, :iqts, iqts_country: "Ireland")
+
+      expect(trainee.iqts_country).to eq("Ireland")
+    end
+
+    it "leaves a nil value unchanged" do
+      trainee = build(:trainee, iqts_country: nil)
+
+      expect(trainee.iqts_country).to be_nil
     end
   end
 
