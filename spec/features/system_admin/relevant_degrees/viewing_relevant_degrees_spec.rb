@@ -17,6 +17,7 @@ feature "Viewing relevant degrees" do
       when_i_click_on_the_relevant_degrees_link
       then_i_am_on_the_relevant_degrees_page
       and_i_see_the_relevant_degrees_for_the_current_academic_year
+      and_i_can_only_filter_by_academic_years_with_relevant_degrees
     end
 
     scenario "navigate to the relevant degrees page when the current academic year has no relevant degrees" do
@@ -103,6 +104,13 @@ private
   def and_i_see_the_relevant_degrees_for_the_current_academic_year
     expect(page).to have_select("Academic year", selected: AcademicCycle.current.label)
     expect(table_rows).to eq([[AcademicCycle.current.label, "Physics", "Physics", "100425"]])
+  end
+
+  def and_i_can_only_filter_by_academic_years_with_relevant_degrees
+    expect(page).to have_select(
+      "Academic year",
+      options: ["All academic years", AcademicCycle.next.label, AcademicCycle.current.label],
+    )
   end
 
   def and_i_filter_by_the_next_academic_year

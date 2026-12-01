@@ -5,7 +5,9 @@ module SystemAdmin
     helper_method :all_years?
 
     def index
-      @academic_cycles = AcademicCycle.order(start_date: :desc)
+      @academic_cycles = AcademicCycle
+        .where(id: RelevantDegreeSubject.select(:academic_cycle_id))
+        .order(start_date: :desc)
       @academic_cycle = academic_cycle_from_params unless all_years?
 
       scope = RelevantDegreeSubject.includes(:academic_cycle, :allocation_subject)
