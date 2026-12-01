@@ -52,8 +52,8 @@ private
   end
 
   def then_i_see_the_banner(text)
-    within(".govuk-notification-banner") do
-      expect(page).to have_text(text)
-    end
+    # Avoid within(".govuk-notification-banner") — YearChangeBanner also renders one
+    # when USE_NEXT_ACADEMIC_YEAR=true.
+    expect(page).to have_css(".govuk-notification-banner__heading", text:)
   end
 end
