@@ -7,6 +7,14 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds-from-desktop">
     <%= render ReviewSummary::View.new(form: @form, invalid_data_view: @missing_data_view) %>
+
+    <% if trainee_section_key == "funding" && @trainee.draft? && (soft_changes = funding_recheck_changes(@trainee)) %>
+      <% scope = "views.forms.funding.recheck" %>
+      <%= govuk_notification_banner(title_text: "Important") do |banner| %>
+        <% banner.with_heading(text: soft_changes.map { |change| t("#{scope}.confirm_heading.#{change}") }.to_sentence) %>
+        <p class="govuk-body"><%= t("#{scope}.confirm_body") %></p>
+      <% end %>
+    <% end %>
   </div>
 </div>
 

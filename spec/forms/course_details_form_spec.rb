@@ -622,6 +622,11 @@ describe CourseDetailsForm, type: :model do
           .and change { trainee.applying_for_scholarship }.to(nil)
           .and change { trainee.progress.funding }.from(true).to(false)
         end
+
+        it "records that funding was removed because the subject changed" do
+          subject.save!
+          expect(trainee.progress.funding_removed_reason).to eq("subject")
+        end
       end
 
       context "with a non-draft updating the course details" do

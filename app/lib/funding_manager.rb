@@ -102,6 +102,16 @@ class FundingManager
     end
   end
 
+  DEPENDS_ON_COLUMNS = { degree: :degree_relevance, employing_school: :school_disadvantage }.freeze
+
+  # Whether the trainee's funding records (route, subject and year) depend on
+  # the degree or the employing school, so a change to it needs funding checking again.
+  def funding_depends_on?(detail)
+    return false unless allocation_subject && academic_cycle
+
+    split_by?(DEPENDS_ON_COLUMNS.fetch(detail.to_sym))
+  end
+
 private
 
   attr_reader :trainee, :academic_cycle, :allocation_subject

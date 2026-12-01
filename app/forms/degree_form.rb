@@ -88,15 +88,20 @@ class DegreeForm
   def save!
     return false unless valid?
 
+    previous_relevance = degree_relevance_answer
     degree.attributes = fields.merge(uuids)
     degree.save!(context: locale_code.to_sym)
     degrees_form.delete_degree_on_store(slug)
+    recheck_funding_if_relevance_changed(previous_relevance)
     true
   end
 
   def destroy!
+    previous_relevance = degree_relevance_answer
     degrees_form.delete_degree_on_store(slug)
-    degree.destroy! unless degree.new_record?
+    result = (degree.destroy! unless degree.new_record?)
+    recheck_funding_if_relevance_changed(previous_relevance)
+    result
   end
 
   def save_and_return_invalid_data!
@@ -132,6 +137,23 @@ private
   def clear_relevant_invalid_apply_data
     degrees_form.trainee.apply_application.invalid_data.tap { |invalid_data| invalid_data["degrees"].delete(slug) }
     degrees_form.trainee.apply_application.save!
+  end
+
+  def recheck_funding_if_relevance_changed(previous_relevance)
+    return if previous_relevance == degree_relevance_answer
+
+    Funding::RecheckAfterChange.call(trainee: degrees_form.trainee, changed: :degree)
+  end
+
+  def degree_relevance_answer
+    trainee = degrees_form.trainee
+    trainee.degrees.reload if trainee.persisted?
+
+    Funding::DegreeRelevance.new(
+      trainee,
+      academic_cycle: trainee.start_academic_cycle,
+      allocation_subject: trainee.course_allocation_subject,
+    ).answer
   end
 
   def uuids

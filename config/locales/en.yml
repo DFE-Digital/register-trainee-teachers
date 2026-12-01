@@ -1091,6 +1091,19 @@ en:
             hint: You apply on behalf of the trainee.
             none:
               label: None
+        recheck:
+          degree: The degree information you entered has changed. Check the funding details again.
+          employing_school: The employing school information you entered has changed. Check the funding details again.
+          removed:
+            route: The training route you entered has changed. Add the funding details again.
+            subject: The course subject you entered has changed. Add the funding details again.
+            academic_year: The academic year for this trainee has changed. Add the funding details again.
+          link: Check the funding details
+          link_removed: Add the funding details
+          confirm_heading:
+            degree: The degree information you entered has changed
+            employing_school: The employing school information you entered has changed
+          confirm_body: Check the funding details again.
   landing_page:
     start:
       service_updates_title: Latest news and updates
