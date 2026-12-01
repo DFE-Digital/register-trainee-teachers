@@ -16,7 +16,23 @@ feature "Viewing relevant degrees" do
       given_there_are_relevant_degrees
       when_i_click_on_the_relevant_degrees_link
       then_i_am_on_the_relevant_degrees_page
-      and_i_see_the_relevant_degrees
+      and_i_see_the_relevant_degrees_for_the_current_academic_year
+    end
+
+    scenario "navigate to the relevant degrees page when the current academic year has no relevant degrees" do
+      given_there_are_relevant_degrees_for_the_next_academic_year_only
+      when_i_click_on_the_relevant_degrees_link
+      then_i_am_on_the_relevant_degrees_page
+      and_i_see_the_relevant_degrees_for_the_next_academic_year
+    end
+
+    scenario "filter the relevant degrees by academic year" do
+      given_there_are_relevant_degrees
+      when_i_click_on_the_relevant_degrees_link
+      and_i_filter_by_the_next_academic_year
+      then_i_see_the_relevant_degrees_for_the_next_academic_year
+      when_i_filter_by_all_academic_years
+      then_i_see_the_relevant_degrees_for_all_academic_years
     end
 
     scenario "there are no relevant degrees" do
@@ -43,6 +59,15 @@ private
     physics = create(:allocation_subject, name: "Physics")
     create(:relevant_degree_subject, academic_cycle: AcademicCycle.current, allocation_subject: physics, hecos_code: "100425")
     create(:relevant_degree_subject, academic_cycle: AcademicCycle.next, allocation_subject: chemistry, hecos_code: "100417")
+  end
+
+  def given_there_are_relevant_degrees_for_the_next_academic_year_only
+    chemistry = create(:allocation_subject, name: "Chemistry")
+    create(:relevant_degree_subject, academic_cycle: AcademicCycle.next, allocation_subject: chemistry, hecos_code: "100417")
+  end
+
+  def and_i_see_the_relevant_degrees_for_the_next_academic_year
+    then_i_see_the_relevant_degrees_for_the_next_academic_year
   end
 
   def when_i_visit_the_root_page
@@ -75,15 +100,38 @@ private
     expect(page).to have_css("a[aria-current='page']", text: "Funding", exact_text: true)
   end
 
-  def and_i_see_the_relevant_degrees
-    rows = page.all(".govuk-table__body .govuk-table__row").map { |row| row.all(".govuk-table__cell").map(&:text) }
+  def and_i_see_the_relevant_degrees_for_the_current_academic_year
+    expect(page).to have_select("Academic year", selected: AcademicCycle.current.label)
+    expect(table_rows).to eq([[AcademicCycle.current.label, "Physics", "Physics", "100425"]])
+  end
 
-    expect(rows).to eq(
+  def and_i_filter_by_the_next_academic_year
+    select(AcademicCycle.next.label, from: "Academic year")
+    click_on("Apply filter")
+  end
+
+  def then_i_see_the_relevant_degrees_for_the_next_academic_year
+    expect(page).to have_select("Academic year", selected: AcademicCycle.next.label)
+    expect(table_rows).to eq([[AcademicCycle.next.label, "Chemistry", "Chemistry", "100417"]])
+  end
+
+  def when_i_filter_by_all_academic_years
+    select("All academic years", from: "Academic year")
+    click_on("Apply filter")
+  end
+
+  def then_i_see_the_relevant_degrees_for_all_academic_years
+    expect(page).to have_select("Academic year", selected: "All academic years")
+    expect(table_rows).to eq(
       [
         [AcademicCycle.next.label, "Chemistry", "Chemistry", "100417"],
         [AcademicCycle.current.label, "Physics", "Physics", "100425"],
       ],
     )
+  end
+
+  def table_rows
+    page.all(".govuk-table__body .govuk-table__row").map { |row| row.all(".govuk-table__cell").map(&:text) }
   end
 
   def and_i_see_there_are_no_relevant_degrees
