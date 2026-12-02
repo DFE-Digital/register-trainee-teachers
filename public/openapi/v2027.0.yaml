@@ -318,10 +318,6 @@ paths:
                           type:
                           - string
                           - 'null'
-                        ni_number:
-                          type:
-                          - string
-                          - 'null'
                         pg_apprenticeship_start_date:
                           type:
                           - string
@@ -618,7 +614,6 @@ paths:
                   course_year: 2026
                   itt_aim: '202'
                   itt_qualification_aim: '021'
-                  ni_number: QQ 12 34 56 C
                   pg_apprenticeship_start_date: '2026-09-15'
                   previous_last_name: O'Reilly
                   fund_code: '2'
@@ -701,7 +696,6 @@ paths:
                   course_year: 2026
                   itt_aim: '202'
                   itt_qualification_aim: '028'
-                  ni_number: QQ 12 34 56 C
                   pg_apprenticeship_start_date: '2026-09-15'
                   previous_last_name: Metz
                   fund_code: '7'
@@ -784,7 +778,6 @@ paths:
                   course_year: 2026
                   itt_aim: '202'
                   itt_qualification_aim: '001'
-                  ni_number: QQ 12 34 56 C
                   pg_apprenticeship_start_date: '2026-09-15'
                   previous_last_name: Hackett
                   fund_code: '2'
@@ -867,7 +860,6 @@ paths:
                   course_year: 2026
                   itt_aim: '202'
                   itt_qualification_aim: '021'
-                  ni_number: QQ 12 34 56 C
                   pg_apprenticeship_start_date: '2026-09-15'
                   previous_last_name: Ankunding
                   fund_code: '2'
@@ -950,7 +942,6 @@ paths:
                   course_year: 2026
                   itt_aim: '201'
                   itt_qualification_aim: '007'
-                  ni_number: QQ 12 34 56 C
                   pg_apprenticeship_start_date: '2026-09-15'
                   previous_last_name: Von
                   fund_code: '7'
@@ -1033,7 +1024,6 @@ paths:
                   course_year: 2026
                   itt_aim: '201'
                   itt_qualification_aim: '007'
-                  ni_number: QQ 12 34 56 C
                   pg_apprenticeship_start_date: '2026-09-15'
                   previous_last_name: Langworth
                   fund_code: '2'
@@ -1116,7 +1106,6 @@ paths:
                   course_year: 2026
                   itt_aim: '201'
                   itt_qualification_aim: '021'
-                  ni_number: QQ 12 34 56 C
                   pg_apprenticeship_start_date: '2026-09-15'
                   previous_last_name: Tillman
                   fund_code: '7'
@@ -1199,7 +1188,6 @@ paths:
                   course_year: 2026
                   itt_aim: '201'
                   itt_qualification_aim: '021'
-                  ni_number: QQ 12 34 56 C
                   pg_apprenticeship_start_date: '2026-09-15'
                   previous_last_name: Rau
                   fund_code: '7'
@@ -1282,7 +1270,6 @@ paths:
                   course_year: 2026
                   itt_aim: '202'
                   itt_qualification_aim: '032'
-                  ni_number: QQ 12 34 56 C
                   pg_apprenticeship_start_date: '2026-09-15'
                   previous_last_name: Halvorson
                   fund_code: '7'
@@ -1365,7 +1352,6 @@ paths:
                   course_year: 2026
                   itt_aim: '201'
                   itt_qualification_aim: '021'
-                  ni_number: QQ 12 34 56 C
                   pg_apprenticeship_start_date: '2026-09-15'
                   previous_last_name: Stark
                   fund_code: '2'
@@ -1576,8 +1562,6 @@ paths:
                         type: string
                       itt_qualification_aim:
                         type: string
-                      ni_number:
-                        type: 'null'
                       pg_apprenticeship_start_date:
                         type:
                         - string
@@ -1768,7 +1752,6 @@ paths:
                     - course_year
                     - itt_aim
                     - itt_qualification_aim
-                    - ni_number
                     - pg_apprenticeship_start_date
                     - previous_last_name
                     - fund_code
@@ -1841,7 +1824,6 @@ paths:
                   course_year: 2012
                   itt_aim: '202'
                   itt_qualification_aim: '001'
-                  ni_number:
                   pg_apprenticeship_start_date:
                   previous_last_name:
                   fund_code: '2'
@@ -2703,8 +2685,6 @@ paths:
                     type: string
                   itt_qualification_aim:
                     type: string
-                  ni_number:
-                    type: string
                   pg_apprenticeship_start_date:
                     type: string
                   previous_last_name:
@@ -2859,7 +2839,6 @@ paths:
                 course_year: 2026
                 itt_aim: '202'
                 itt_qualification_aim: '031'
-                ni_number: QQ 12 34 56 C
                 pg_apprenticeship_start_date: '2026-09-15'
                 previous_last_name: Wintheiser
                 fund_code: '2'
@@ -3053,10 +3032,6 @@ paths:
                         type: string
                       itt_qualification_aim:
                         type: string
-                      ni_number:
-                        type:
-                        - string
-                        - 'null'
                       pg_apprenticeship_start_date:
                         type:
                         - string
@@ -3236,7 +3211,6 @@ paths:
                     - course_year
                     - itt_aim
                     - itt_qualification_aim
-                    - ni_number
                     - pg_apprenticeship_start_date
                     - previous_last_name
                     - fund_code
@@ -3309,7 +3283,6 @@ paths:
                   course_year: 2012
                   itt_aim: '202'
                   itt_qualification_aim: '001'
-                  ni_number:
                   pg_apprenticeship_start_date:
                   previous_last_name:
                   fund_code: '2'
@@ -5399,8 +5372,6 @@ paths:
                         type: string
                       itt_qualification_aim:
                         type: string
-                      ni_number:
-                        type: string
                       pg_apprenticeship_start_date:
                         type: string
                       previous_last_name:
@@ -5514,7 +5485,6 @@ paths:
                     - course_year
                     - itt_aim
                     - itt_qualification_aim
-                    - ni_number
                     - pg_apprenticeship_start_date
                     - previous_last_name
                     - fund_code
@@ -5586,7 +5556,6 @@ paths:
                   course_year: 2026
                   itt_aim: '202'
                   itt_qualification_aim: '002'
-                  ni_number: QQ 12 34 56 C
                   pg_apprenticeship_start_date: '2026-09-15'
                   previous_last_name: Goyette
                   fund_code: '2'
@@ -6474,8 +6443,6 @@ paths:
                         type: string
                       itt_qualification_aim:
                         type: string
-                      ni_number:
-                        type: string
                       pg_apprenticeship_start_date:
                         type: string
                       previous_last_name:
@@ -6621,7 +6588,6 @@ paths:
                     - course_year
                     - itt_aim
                     - itt_qualification_aim
-                    - ni_number
                     - pg_apprenticeship_start_date
                     - previous_last_name
                     - fund_code
@@ -6693,7 +6659,6 @@ paths:
                   course_year: 2026
                   itt_aim: '201'
                   itt_qualification_aim: '028'
-                  ni_number: QQ 12 34 56 C
                   pg_apprenticeship_start_date: '2026-09-15'
                   previous_last_name: Mohr
                   fund_code: '7'
