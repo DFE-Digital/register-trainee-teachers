@@ -1086,7 +1086,6 @@ RSpec.describe Api::V20270::TraineeAttributes do
         course_age_range: "13918",
         pg_apprenticeship_start_date: 2.months.from_now.iso8601,
         funding_method: "13919",
-        ni_number: "QQ 12 34 56 C",
       }
     end
 
