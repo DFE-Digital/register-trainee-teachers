@@ -167,7 +167,7 @@ group :development, :test do
   gem "rspec-benchmark", require: false
 
   # Adds support for Capybara system testing and selenium driver
-  gem "capybara", git: "https://github.com/dpalmerlumint/capybara", branch: "chrome-158-clear-data-for-origin"
+  gem "capybara"
 
   gem "dotenv-rails"
 
