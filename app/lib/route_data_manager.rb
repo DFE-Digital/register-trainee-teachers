@@ -70,7 +70,6 @@ private
       course_details: false,
       funding: false,
       placements: false,
-      funding_recheck_degree: false,
       funding_recheck_employing_school: false,
       funding_removed_reason: "route",
     }

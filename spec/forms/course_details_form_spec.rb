@@ -620,6 +620,7 @@ describe CourseDetailsForm, type: :model do
           .from(trainee.applying_for_bursary).to(nil)
           .and change { trainee.course_uuid }.to(nil)
           .and change { trainee.applying_for_scholarship }.to(nil)
+          .and change { trainee.training_initiative }.to(nil)
           .and change { trainee.progress.funding }.from(true).to(false)
         end
 

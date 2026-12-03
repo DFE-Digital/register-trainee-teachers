@@ -28,14 +28,14 @@ feature "funding recheck banners on the draft record" do
     then_i_see_the_banner("The training route you entered has changed. Add the funding details again.")
   end
 
-  scenario "soft recheck after the degree changes" do
+  scenario "hard reset after the degree changes" do
     given_a_trainee_with_funding_ready_to_recheck
     trainee.progress.funding = false
-    trainee.progress.funding_recheck_degree = true
-    trainee.save!
+    trainee.progress.funding_removed_reason = "degree"
+    trainee.update!(applying_for_bursary: nil, applying_for_grant: nil, applying_for_scholarship: nil, training_initiative: nil)
 
     when_i_visit_the_review_draft_page
-    then_i_see_the_banner("The degree information you entered has changed. Check the funding details again.")
+    then_i_see_the_banner("The degree information you entered has changed. Add the funding details again.")
   end
 
 private

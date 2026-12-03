@@ -3,7 +3,6 @@
 module CourseFormHelpers
   def clear_funding_information(reason: nil)
     trainee.progress.funding = false
-    trainee.progress.funding_recheck_degree = false
     trainee.progress.funding_recheck_employing_school = false
     trainee.progress.funding_removed_reason = reason
 
@@ -19,6 +18,7 @@ module CourseFormHelpers
     return unless clear_funding_information?
 
     clear_funding_information(reason: funding_removed_reason_for_change)
+    trainee.training_initiative = nil
   end
 
   def clear_funding_information?

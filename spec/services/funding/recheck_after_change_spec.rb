@@ -36,14 +36,6 @@ module Funding
       expect(trainee.reload.applying_for_grant).to be(true)
     end
 
-    it "records a degree change alongside, when the funding depends on the degree too" do
-      split_funding_by(:degree_relevance)
-      recheck
-      described_class.call(trainee: trainee, changed: :degree)
-
-      expect(progress.funding_recheck_changes).to eq(%i[degree employing_school])
-    end
-
     it "records the change for funding that's started but not complete" do
       trainee.update!(progress: Progress.new(course_details: true, funding: false))
 
@@ -74,26 +66,15 @@ module Funding
       expect(Trainee.find(trainee.id).first_names).not_to eq("Unsaved")
     end
 
-    context "when the funding doesn't depend on the change" do
-      it "leaves the funding alone after a degree change (the funding depends on the school only)" do
-        expect(described_class.call(trainee: trainee, changed: :degree)).to be(false)
-        expect(progress.funding).to be(true)
-        expect(progress.funding_recheck_changes).to be_empty
-      end
+    it "leaves the funding alone when nothing is split by school" do
+      FundingMethod.destroy_all
 
-      it "leaves the funding alone after a school change when nothing is split" do
-        FundingMethod.destroy_all
-
-        expect(recheck).to be(false)
-        expect(progress.funding).to be(true)
-      end
+      expect(recheck).to be(false)
+      expect(progress.funding).to be(true)
     end
 
-    it "checks the funding again after a degree change when it depends on the degree" do
-      split_funding_by(:degree_relevance)
-
-      expect(described_class.call(trainee: trainee, changed: :degree)).to be(true)
-      expect(progress.funding_recheck_changes).to eq([:degree])
+    it "rejects changes it doesn't handle" do
+      expect { described_class.call(trainee: trainee, changed: :degree) }.to raise_error(ArgumentError)
     end
   end
 end

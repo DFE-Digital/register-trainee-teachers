@@ -40,15 +40,16 @@ describe DegreeForm do
     end
   end
 
-  it "soft-rechecks funding when the degree relevance answer changes" do
+  it "clears funding when the degree relevance answer changes" do
     form = form_for(existing_degree, mathematics_degree)
 
     expect(form.save!).to be(true)
 
-    progress = trainee.reload.progress
-    expect(progress.funding).to be(false)
-    expect(progress.funding_recheck_degree).to be(true)
-    expect(trainee.applying_for_bursary).to be(true)
+    trainee.reload
+    expect(trainee.progress.funding).to be(false)
+    expect(trainee.progress.funding_removed_reason).to eq("degree")
+    expect(trainee.applying_for_bursary).to be_nil
+    expect(trainee.training_initiative).to be_nil
   end
 
   it "does nothing when the relevance answer is unchanged" do
@@ -58,9 +59,10 @@ describe DegreeForm do
 
     expect(form.save!).to be(true)
 
-    progress = trainee.reload.progress
-    expect(progress.funding).to be(true)
-    expect(progress.funding_recheck_degree).to be(false)
+    trainee.reload
+    expect(trainee.progress.funding).to be(true)
+    expect(trainee.progress.funding_removed_reason).to be_nil
+    expect(trainee.applying_for_bursary).to be(true)
   end
 
   context "when funding does not depend on the degree" do
@@ -71,9 +73,10 @@ describe DegreeForm do
 
       expect(form.save!).to be(true)
 
-      progress = trainee.reload.progress
-      expect(progress.funding).to be(true)
-      expect(progress.funding_recheck_degree).to be(false)
+      trainee.reload
+      expect(trainee.progress.funding).to be(true)
+      expect(trainee.progress.funding_removed_reason).to be_nil
+      expect(trainee.applying_for_bursary).to be(true)
     end
   end
 end

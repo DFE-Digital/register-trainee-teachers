@@ -92,7 +92,7 @@ class DegreeForm
     degree.attributes = fields.merge(uuids)
     degree.save!(context: locale_code.to_sym)
     degrees_form.delete_degree_on_store(slug)
-    recheck_funding_if_relevance_changed(previous_relevance)
+    reset_funding_if_relevance_changed(previous_relevance)
     true
   end
 
@@ -100,7 +100,7 @@ class DegreeForm
     previous_relevance = degree_relevance_answer
     degrees_form.delete_degree_on_store(slug)
     result = (degree.destroy! unless degree.new_record?)
-    recheck_funding_if_relevance_changed(previous_relevance)
+    reset_funding_if_relevance_changed(previous_relevance)
     result
   end
 
@@ -139,10 +139,10 @@ private
     degrees_form.trainee.apply_application.save!
   end
 
-  def recheck_funding_if_relevance_changed(previous_relevance)
+  def reset_funding_if_relevance_changed(previous_relevance)
     return if previous_relevance == degree_relevance_answer
 
-    Funding::RecheckAfterChange.call(trainee: degrees_form.trainee, changed: :degree)
+    Funding::ResetAfterDegreeChange.call(trainee: degrees_form.trainee)
   end
 
   def degree_relevance_answer

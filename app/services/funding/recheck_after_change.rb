@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 module Funding
-  # After a draft trainee's degree or employing school changes, the funding is
-  # checked again when it depends on that detail: a completed funding section
-  # goes back to in progress, and the draft / funding confirm pages say why
-  # until the provider confirms it. Funding answers are kept.
+  # After a draft trainee's employing school changes, the funding is checked
+  # again when it depends on it: a completed funding section goes back to in
+  # progress, and the draft / funding confirm pages say why until the provider
+  # confirms it. Funding answers are kept.
   class RecheckAfterChange
     include ServicePattern
 
-    CHANGES = %i[degree employing_school].freeze
+    CHANGES = %i[employing_school].freeze
 
     def initialize(trainee:, changed:)
       @trainee = trainee
