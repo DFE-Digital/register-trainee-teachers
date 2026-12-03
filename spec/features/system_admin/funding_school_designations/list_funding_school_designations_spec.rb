@@ -3,44 +3,61 @@
 require "rails_helper"
 
 feature "List funding school designations" do
-  let(:academic_cycle_2027) { AcademicCycle.for_year(2027) || create(:academic_cycle, cycle_year: 2027) }
-  let(:academic_cycle_2026) { AcademicCycle.for_year(2026) || create(:academic_cycle, cycle_year: 2026) }
+  let!(:current_cycle) { AcademicCycle.current || create(:academic_cycle, :current) }
+  let!(:previous_cycle) { academic_cycle_for(current_cycle.start_year - 1) }
+  let!(:two_years_ago_cycle) { academic_cycle_for(current_cycle.start_year - 2) }
+  let!(:next_cycle) { academic_cycle_for(current_cycle.start_year + 1) }
+  let!(:four_years_ago_cycle) { academic_cycle_for(current_cycle.start_year - 4) }
+
+  def academic_cycle_for(start_year)
+    AcademicCycle.for_year(start_year) || create(:academic_cycle, cycle_year: start_year)
+  end
 
   context "as a system admin" do
     let(:user) { create(:user, :system_admin) }
     let!(:disadvantaged_school) { create(:school, name: "Greendale Primary", urn: "111111", town: "Greendale") }
     let!(:special_school) { create(:school, name: "Special Academy", urn: "222222", town: "Specialtown") }
-    let!(:other_year_school) { create(:school, name: "Wrong Year School", urn: "333333") }
+    let!(:previous_year_school) { create(:school, name: "Previous Year School", urn: "333333") }
+    let!(:four_years_ago_school) { create(:school, name: "Too Old School", urn: "444444") }
 
     before do
-      create(:funding_school_designation, school: disadvantaged_school, academic_cycle: academic_cycle_2027)
-      create(:funding_school_designation, :special, school: special_school, academic_cycle: academic_cycle_2027)
+      create(:funding_school_designation, school: disadvantaged_school, academic_cycle: current_cycle)
+      create(:funding_school_designation, :special, school: special_school, academic_cycle: current_cycle)
+      create(:funding_school_designation, school: previous_year_school, academic_cycle: previous_cycle)
+      create(:funding_school_designation, school: four_years_ago_school, academic_cycle: four_years_ago_cycle)
 
       given_i_am_authenticated(user:)
     end
 
-    scenario "defaults to the next academic year when the current year has no schools" do
+    scenario "defaults to the current academic year" do
       when_i_visit_the_funding_school_designations_index_page
-      then_i_see_the_2027_schools
+      then_i_see_the_current_schools
       and_i_do_not_see_schools_from_other_years
     end
 
-    scenario "filters by academic year" do
-      create(:funding_school_designation, school: other_year_school, academic_cycle: academic_cycle_2026)
-
+    scenario "offers the current academic year, the two before it and the next one" do
       when_i_visit_the_funding_school_designations_index_page
-      and_i_filter_by_academic_year("2026 to 2027")
-      then_i_see_the_2026_school
-      and_i_do_not_see_the_2027_schools
+      then_i_see_the_academic_year_options(
+        next_cycle.label,
+        current_cycle.label,
+        previous_cycle.label,
+        two_years_ago_cycle.label,
+      )
+    end
+
+    scenario "filters by academic year" do
+      when_i_visit_the_funding_school_designations_index_page
+      and_i_filter_by_academic_year(previous_cycle.label)
+      then_i_see_the_previous_year_school
+      and_i_do_not_see_the_current_schools
     end
 
     scenario "shows schools for all academic years" do
-      create(:funding_school_designation, school: other_year_school, academic_cycle: academic_cycle_2026)
-
       when_i_visit_the_funding_school_designations_index_page
       and_i_filter_by_academic_year("All academic years")
-      then_i_see_the_2027_schools
-      and_i_see_the_2026_school
+      then_i_see_the_current_schools
+      and_i_see_the_previous_year_school
+      and_i_see_the_too_old_school
       and_i_see_the_academic_year_column
     end
 
@@ -49,6 +66,7 @@ feature "List funding school designations" do
       and_i_click_funding
       and_i_click_disadvantaged_and_special_schools
       then_i_am_on_the_funding_school_designations_index_page
+      and_the_funding_tab_is_highlighted
     end
   end
 
@@ -85,11 +103,20 @@ feature "List funding school designations" do
     click_on "Apply filter"
   end
 
+  def and_the_funding_tab_is_highlighted
+    expect(page).to have_css("a.app-tab-navigation__link[aria-current='page']", text: "Funding", exact_text: true)
+  end
+
   def then_i_am_on_the_funding_school_designations_index_page
     expect(page).to have_current_path(funding_management_schools_path)
   end
 
-  def then_i_see_the_2027_schools
+  def then_i_see_the_academic_year_options(*labels)
+    options = page.all("select#academic_year option").map { |option| option.text.strip }
+    expect(options).to eq(["All academic years", *labels])
+  end
+
+  def then_i_see_the_current_schools
     expect(page).to have_css("h1", text: "Disadvantaged and special schools")
     expect(page).to have_text("Greendale Primary")
     expect(page).to have_text("111111")
@@ -100,28 +127,32 @@ feature "List funding school designations" do
     expect(page).to have_text("Special school")
   end
 
-  def and_i_do_not_see_the_2027_schools
+  def and_i_do_not_see_the_current_schools
     expect(page).not_to have_text("Greendale Primary")
     expect(page).not_to have_text("Special Academy")
   end
 
-  def then_i_see_the_2026_school
-    expect(page).to have_text("Wrong Year School")
+  def then_i_see_the_previous_year_school
+    expect(page).to have_text("Previous Year School")
     expect(page).to have_text("333333")
   end
 
-  def and_i_see_the_2026_school
-    then_i_see_the_2026_school
+  def and_i_see_the_previous_year_school
+    then_i_see_the_previous_year_school
+  end
+
+  def and_i_see_the_too_old_school
+    expect(page).to have_text("Too Old School")
   end
 
   def and_i_do_not_see_schools_from_other_years
-    expect(page).not_to have_text("Wrong Year School")
-    expect(page).not_to have_text("333333")
+    expect(page).not_to have_text("Previous Year School")
+    expect(page).not_to have_text("Too Old School")
   end
 
   def and_i_see_the_academic_year_column
     expect(page).to have_css("th", text: "Academic year")
-    expect(page).to have_text("2027 to 2028")
-    expect(page).to have_text("2026 to 2027")
+    expect(page).to have_text(current_cycle.label)
+    expect(page).to have_text(previous_cycle.label)
   end
 end

@@ -5,7 +5,7 @@ module SystemAdmin
     helper_method :all_years?
 
     def index
-      @academic_cycles = AcademicCycle.order(start_date: :desc)
+      @academic_cycles = academic_cycles_for_filter
       @academic_cycle = academic_cycle_from_params unless all_years?
 
       scope = FundingSchoolDesignation.includes(:school, :academic_cycle).joins(:school)
@@ -20,16 +20,15 @@ module SystemAdmin
       params[:academic_year].to_s == "all"
     end
 
-    def academic_cycle_from_params
-      year = params[:academic_year].presence&.to_i
-      (AcademicCycle.for_year(year) if year) || default_academic_cycle
+    # The current academic cycle, the two before it and the one after, newest first.
+    def academic_cycles_for_filter
+      current_start = AcademicCycle.current.start_date
+      AcademicCycle.where(start_date: current_start.prev_year(2)..current_start.next_year).order(start_date: :desc)
     end
 
-    def default_academic_cycle
-      current = AcademicCycle.current
-      return current if current && FundingSchoolDesignation.exists?(academic_cycle: current)
-
-      AcademicCycle.next || current
+    def academic_cycle_from_params
+      year = params[:academic_year].presence&.to_i
+      (AcademicCycle.for_year(year) if year) || AcademicCycle.current
     end
   end
 end
