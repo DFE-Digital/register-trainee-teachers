@@ -37,7 +37,7 @@ RSpec.configure do |config|
 end
 
 module ClearStorageWithoutWildcardOrigin
-  private
+private
 
   def execute_cdp(cmd, params = {})
     return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
