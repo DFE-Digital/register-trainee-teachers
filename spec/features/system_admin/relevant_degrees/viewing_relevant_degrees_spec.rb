@@ -14,10 +14,11 @@ feature "Viewing relevant degrees" do
 
     scenario "navigate to the relevant degrees page" do
       given_there_are_relevant_degrees
+      and_there_are_older_academic_cycles
       when_i_click_on_the_relevant_degrees_link
       then_i_am_on_the_relevant_degrees_page
       and_i_see_the_relevant_degrees_for_the_current_academic_year
-      and_i_can_only_filter_by_academic_years_with_relevant_degrees
+      and_i_can_filter_by_the_next_the_current_and_the_last_three_academic_years
     end
 
     scenario "navigate to the relevant degrees page when the current academic year has no relevant degrees" do
@@ -106,11 +107,21 @@ private
     expect(table_rows).to eq([[AcademicCycle.current.label, "Physics", "Physics", "100425"]])
   end
 
-  def and_i_can_only_filter_by_academic_years_with_relevant_degrees
+  def and_i_can_filter_by_the_next_the_current_and_the_last_three_academic_years
+    current_year = AcademicCycle.current.start_year
+
     expect(page).to have_select(
       "Academic year",
-      options: ["All academic years", AcademicCycle.next.label, AcademicCycle.current.label],
+      options: ["All academic years"] + (current_year + 1).downto(current_year - 3).map { |year| AcademicCycle.for_year(year).label },
     )
+  end
+
+  def and_there_are_older_academic_cycles
+    current_year = AcademicCycle.current.start_year
+
+    [current_year - 3, current_year - 4].each do |year|
+      AcademicCycle.for_year(year) || create(:academic_cycle, cycle_year: year)
+    end
   end
 
   def and_i_filter_by_the_next_academic_year
