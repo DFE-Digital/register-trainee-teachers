@@ -1,3 +1,23 @@
+- date: '2026-12-14'
+  title: Current academic year placement data available in Register
+  content: |
+    You can download a report of the placements you have added to trainee records in Register for the current academic year.
+
+    The report only includes placements that you have already added to trainee records. 
+
+    You can use the report to check your placement data and share it with Ofsted. Ofsted uses this data to plan inspections. 
+
+    Check your placement data is complete and correct before you share it. Find out how to [manage your trainee placement data](/guidance/manage-placements).
+
+    <h3>How to download your placements report</h3>
+
+    <ol>
+      <li><a href="/sign-in" class="govuk-link">Sign into Register</a>.</li>
+      <li>From the main menu, select <strong>Reports</strong>.</li>
+      <li>Under <strong>Placements</strong>, select <strong>Placements report</strong>.</li>
+    </ol>
+
+    The report downloads as a CSV file, which you can open in a spreadsheet. 
 - date: '2026-12-03'
   title: New way to give feedback about the Register service
   content: |
@@ -20,7 +40,6 @@
     We encourage all users to share their feedback to help us improve the service.
 
     [Read about how we collect feedback about the service](https://becoming-a-teacher.design-history.education.gov.uk/register-trainee-teachers/collecting-feedback-about-the-service).
-
 - date: '2026-11-19'
   title: Placement requirements before changing trainee status
   content: |
