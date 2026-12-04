@@ -62,7 +62,7 @@ class PublishCourseDetailsForm < TraineeForm
     update_trainee_attributes
     sync_hesa_course_age_range
     sync_hesa_course_study_mode
-    clear_funding_information if clear_funding_information?
+    clear_funding_information_if_needed
     Trainees::Update.call(trainee:)
     clear_all_course_related_stashes
   end

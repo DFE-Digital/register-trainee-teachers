@@ -23,4 +23,20 @@ class Progress
   attribute :schools, :boolean, default: false
   attribute :funding, :boolean, default: false
   attribute :iqts_country, :boolean, default: false
+
+  # Soft recheck: funding depends on the employing school and it changed.
+  # Cleared when the funding section is marked complete again.
+  attribute :funding_recheck_employing_school, :boolean, default: false
+
+  # Why funding was cleared: "route", "subject", "academic_year" or "degree".
+  attribute :funding_removed_reason, :string
+
+  def funding_recheck_changes
+    [(:employing_school if funding_recheck_employing_school)].compact
+  end
+
+  def clear_funding_recheck
+    self.funding_recheck_employing_school = false
+    self.funding_removed_reason = nil
+  end
 end

@@ -1,0 +1,26 @@
+<%# Soft recheck (degree / employing school) or hard reset (route / subject / academic year). %>
+<% soft_changes = funding_recheck_changes(trainee) %>
+<% removed = funding_removed_reason(trainee) %>
+<% if soft_changes.present? || removed.present? %>
+  <% scope = "views.forms.funding.recheck" %>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds-from-desktop">
+      <%= govuk_notification_banner(title_text: "Important") do |banner| %>
+        <% sentences = [] %>
+        <% soft_changes&.each { |change| sentences << t("#{scope}.#{change}") } %>
+        <% sentences << t("#{scope}.removed.#{removed}") if removed %>
+        <% banner.with_heading(text: sentences.first) %>
+        <% sentences.drop(1).each do |sentence| %>
+          <p class="govuk-body"><%= sentence %></p>
+        <% end %>
+        <p class="govuk-body">
+          <% if soft_changes.present? && funding_options(trainee) == :funding_active %>
+            <%= govuk_link_to(t("#{scope}.link"), trainee_funding_confirm_path(trainee), class: "govuk-notification-banner__link") %>
+          <% elsif removed.present? && funding_options(trainee) == :funding_active %>
+            <%= govuk_link_to(t("#{scope}.link_removed"), row_helper(trainee, :funding_active)[:path], class: "govuk-notification-banner__link") %>
+          <% end %>
+        </p>
+      <% end %>
+    </div>
+  </div>
+<% end %>
