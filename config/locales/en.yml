@@ -2226,7 +2226,7 @@ en:
               blank: Enter another reason
             safeguarding_concern_reasons:
               blank: Enter the concerns
-        api/v20261/hesa_trainee_detail_attributes:
+        api/v20261/hesa_trainee_detail_attributes: &v20261_hesa_trainee_detail_attributes_errors
           attributes:
             course_age_range:
               early_years_invalid: is invalid. It should be `13920` for the training_route provided
@@ -2250,7 +2250,8 @@ en:
             course_year:
               not_a_number: is not a valid course year
               not_an_integer: is not a valid course year
-        api/v20261/degree_attributes:
+        api/v20270/hesa_trainee_detail_attributes: *v20261_hesa_trainee_detail_attributes_errors
+        api/v20261/degree_attributes: &v20261_degree_attributes_errors
           duplicate: This is a duplicate degree
           attributes:
             uk_degree:
@@ -2267,6 +2268,7 @@ en:
               csv:
                 future: Enter a year that is in the past, for example 2014
                 invalid: Enter a valid graduation year
+        api/v20270/degree_attributes: *v20261_degree_attributes_errors
         api/create_trainee:
           duplicate: This trainee is already in Register
         api/trainees/award_recommendation_service:
