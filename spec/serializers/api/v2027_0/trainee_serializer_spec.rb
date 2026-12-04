@@ -63,7 +63,6 @@ RSpec.describe Api::V20270::TraineeSerializer do
         fund_code
         course_year
         itt_aim
-        ni_number
         pg_apprenticeship_start_date
         previous_last_name
         additional_training_initiative
