@@ -1,7 +1,11 @@
-<%= render PageTitle::View.new(text: t("components.confirmation.heading", section_title: confirm_section_title), has_errors: @form.errors.present?) %>
+<%= render PageTitle::View.new(text: t("components.confirmation.heading", section_title: confirm_section_title), has_errors: @form.errors.present? || (trainee_section_key == "funding" && @trainee.draft? && funding_prerequisites_for_display(@trainee).present?)) %>
 
 <%= content_for(:breadcrumbs) do %>
   <%= render DynamicBackLink::View.new(@trainee) %>
+<% end %>
+
+<% if trainee_section_key == "funding" && @trainee.draft? %>
+  <%= render "trainees/shared/funding_prerequisites_summary", trainee: @trainee %>
 <% end %>
 
 <div class="govuk-grid-row">
