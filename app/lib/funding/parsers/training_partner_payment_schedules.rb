@@ -8,6 +8,10 @@ module Funding
           "Lead school URN"
         end
 
+        def required_headers
+          ["Academic year", "Lead school URN"]
+        end
+
         def expected_headers
           [
             "Academic year",
