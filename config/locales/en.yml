@@ -1093,6 +1093,12 @@ en:
             hint: You apply on behalf of the trainee.
             none:
               label: None
+        prerequisites:
+          degree_missing: Add the trainee’s degree, including its subject, and complete the Degree section before completing the Funding section.
+          degree_incomplete: Complete the Degree section before completing the Funding section.
+          employing_school_missing: Add the employing school before completing the Funding section.
+          employing_school_not_applicable: Funding for this route depends on the employing school. Select or enter an employing school before completing the Funding section.
+          both: Complete the Degree section and add the employing school before completing the Funding section.
         recheck:
           employing_school: The employing school information you entered has changed. Check the funding details again.
           removed:

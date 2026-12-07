@@ -9,7 +9,11 @@ module FundingHelper
     can_start_funding_section?(trainee) ? :funding_active : :funding_inactive
   end
 
-  # Soft recheck reasons still outstanding (degree / employing school), or nil.
+  def can_start_funding_section?(trainee)
+    trainee.progress.course_details && trainee.start_academic_cycle.present?
+  end
+
+  # Soft recheck reasons still outstanding (employing school), or nil.
   def funding_recheck_changes(trainee)
     changes = trainee.progress.funding_recheck_changes
     return if changes.empty? || trainee.progress.funding
@@ -30,6 +34,26 @@ module FundingHelper
     trainee.progress.funding_removed_reason
   end
 
+  # Reasons to show on the draft / funding confirm when Funding can’t be completed yet.
+  def funding_prerequisites_for_display(trainee)
+    return [] unless can_start_funding_section?(trainee)
+
+    FundingManager.new(trainee).funding_prerequisites
+  end
+
+  def funding_prerequisite_path(trainee, detail)
+    case detail.to_sym
+    when :degree
+      path_for_degrees(trainee)
+    when :employing_school
+      if trainee.requires_assessment_only_employing_school?
+        edit_trainee_employing_schools_path(trainee)
+      else
+        edit_trainee_employing_schools_details_path(trainee)
+      end
+    end
+  end
+
   def format_currency(amount)
     number_to_currency(
       amount,
@@ -43,11 +67,5 @@ module FundingHelper
     return polymorphic_path([:funding, funding_type], format: :csv) unless current_user.system_admin?
 
     polymorphic_path([:provider, :funding, funding_type], format: :csv)
-  end
-
-private
-
-  def can_start_funding_section?(trainee)
-    trainee.progress.course_details && trainee.start_academic_cycle.present?
   end
 end
