@@ -55,7 +55,7 @@ describe Api::Trainees::WithdrawResponse do
       let(:withdrawal_date) { nil }
 
       it "returns status unprocessable entity with error response" do
-        expect(subject[:status]).to be(:unprocessable_entity)
+        expect(subject[:status]).to be(:unprocessable_content)
 
         expect(subject[:json][:errors]).to contain_exactly(
           { error: "UnprocessableEntity", message: "withdrawal_date Choose a withdrawal date" },
@@ -75,7 +75,7 @@ describe Api::Trainees::WithdrawResponse do
         let(:reason) { create(:withdrawal_reason, :another_reason) }
 
         it "returns status unprocessable entity with error response" do
-          expect(subject[:status]).to be(:unprocessable_entity)
+          expect(subject[:status]).to be(:unprocessable_content)
           expect(subject[:json][:errors]).to include(
             { error: "UnprocessableEntity", message: "another_reason Enter another reason" },
           )
@@ -86,7 +86,7 @@ describe Api::Trainees::WithdrawResponse do
         let(:reason) { create(:withdrawal_reason, :safeguarding) }
 
         it "returns status unprocessable entity with error response" do
-          expect(subject[:status]).to be(:unprocessable_entity)
+          expect(subject[:status]).to be(:unprocessable_content)
           expect(subject[:json][:errors]).to include(
             { error: "UnprocessableEntity", message: "safeguarding_concern_reasons Enter the concerns" },
           )
@@ -99,7 +99,7 @@ describe Api::Trainees::WithdrawResponse do
     let(:trainee) { create(:trainee, :with_hesa_trainee_detail, :itt_start_date_in_the_future) }
 
     it "returns status unprocessable entity with error response" do
-      expect(subject[:status]).to be(:unprocessable_entity)
+      expect(subject[:status]).to be(:unprocessable_content)
       expect(subject[:json][:errors]).to contain_exactly({ error: "StateTransitionError", message: "It’s not possible to perform this action while the trainee is in its current state" })
     end
 
