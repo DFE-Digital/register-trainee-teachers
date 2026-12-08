@@ -70,6 +70,7 @@ features:
     iqts: true
     teacher_degree_apprenticeship: true
     hpitt_postgrad: true
+    teach_learn_change: false
   google:
     send_data_to_big_query: false
   filters:
@@ -120,9 +121,6 @@ apply_applications:
 jobs:
   poll_delay_hours: 1
   max_poll_duration_days: 4
-
-sidekiq:
-  schedule_file: "config/sidekiq_cron_schedule.yml"
 
 pagination:
   records_per_page: 100

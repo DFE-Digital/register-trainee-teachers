@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_01_105615) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_06_131224) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "citext"
@@ -489,7 +489,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_105615) do
     t.bigint "academic_cycle_id"
     t.integer "amount", null: false
     t.datetime "created_at", null: false
+    t.string "degree_relevance"
     t.integer "funding_type"
+    t.string "school_disadvantage"
     t.string "training_route", null: false
     t.datetime "updated_at", null: false
     t.index ["academic_cycle_id"], name: "index_funding_methods_on_academic_cycle_id"
@@ -520,6 +522,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_105615) do
     t.string "payable_type"
     t.datetime "updated_at", null: false
     t.index ["payable_id", "payable_type"], name: "index_funding_payment_schedules_on_payable_id_and_payable_type"
+  end
+
+  create_table "funding_school_designations", force: :cascade do |t|
+    t.bigint "academic_cycle_id", null: false
+    t.datetime "created_at", null: false
+    t.string "designation", null: false
+    t.bigint "school_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["academic_cycle_id"], name: "index_funding_school_designations_on_academic_cycle_id"
+    t.index ["school_id", "academic_cycle_id"], name: "idx_funding_school_designations_unique", unique: true
+    t.index ["school_id"], name: "index_funding_school_designations_on_school_id"
   end
 
   create_table "funding_trainee_summaries", force: :cascade do |t|
@@ -560,6 +573,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_105615) do
   create_table "funding_uploads", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "csv_data"
+    t.string "error_message"
     t.integer "funding_type"
     t.integer "month"
     t.integer "status", default: 0
@@ -731,6 +745,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_105615) do
     t.index ["discarded_at"], name: "index_providers_on_discarded_at"
     t.index ["dttp_id"], name: "index_providers_on_dttp_id", unique: true
     t.index ["searchable"], name: "index_providers_on_searchable", using: :gin
+  end
+
+  create_table "relevant_degree_subjects", force: :cascade do |t|
+    t.bigint "academic_cycle_id", null: false
+    t.bigint "allocation_subject_id", null: false
+    t.datetime "created_at", null: false
+    t.string "hecos_code", null: false
+    t.datetime "updated_at", null: false
+    t.index ["academic_cycle_id", "allocation_subject_id", "hecos_code"], name: "idx_relevant_degree_subjects_unique", unique: true
+    t.index ["academic_cycle_id"], name: "index_relevant_degree_subjects_on_academic_cycle_id"
+    t.index ["allocation_subject_id"], name: "index_relevant_degree_subjects_on_allocation_subject_id"
   end
 
   create_table "school_data_downloads", force: :cascade do |t|
@@ -1205,11 +1230,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_01_105615) do
   add_foreign_key "course_subjects", "subjects"
   add_foreign_key "degrees", "trainees"
   add_foreign_key "funding_methods", "academic_cycles"
+  add_foreign_key "funding_school_designations", "academic_cycles"
+  add_foreign_key "funding_school_designations", "schools"
   add_foreign_key "hesa_trainee_details", "trainees"
   add_foreign_key "nationalisations", "nationalities"
   add_foreign_key "nationalisations", "trainees"
   add_foreign_key "provider_users", "providers"
   add_foreign_key "provider_users", "users"
+  add_foreign_key "relevant_degree_subjects", "academic_cycles"
+  add_foreign_key "relevant_degree_subjects", "allocation_subjects"
   add_foreign_key "sign_offs", "academic_cycles"
   add_foreign_key "sign_offs", "providers"
   add_foreign_key "sign_offs", "users"

@@ -22,6 +22,7 @@ describe Trainee do
         TRAINING_ROUTE_ENUMS[:hpitt_postgrad] => 11,
         TRAINING_ROUTE_ENUMS[:iqts] => 12,
         TRAINING_ROUTE_ENUMS[:teacher_degree_apprenticeship] => 14,
+        TRAINING_ROUTE_ENUMS[:teach_learn_change] => 15,
       )
     end
 
@@ -786,6 +787,26 @@ describe Trainee do
       it "returns false" do
         expect(trainee.inactive?).to be(false)
       end
+    end
+  end
+
+  describe "#iqts_country" do
+    it "normalises the HESA Taiwan label to the short form" do
+      trainee = build(:trainee, :iqts, iqts_country: "Taiwan [Taiwan, Province of China]")
+
+      expect(trainee.iqts_country).to eq("Taiwan")
+    end
+
+    it "leaves other country values unchanged" do
+      trainee = build(:trainee, :iqts, iqts_country: "Ireland")
+
+      expect(trainee.iqts_country).to eq("Ireland")
+    end
+
+    it "leaves a nil value unchanged" do
+      trainee = build(:trainee, iqts_country: nil)
+
+      expect(trainee.iqts_country).to be_nil
     end
   end
 

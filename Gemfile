@@ -3,7 +3,7 @@
 source "https://rubygems.org"
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby "4.0.9"
+ruby "4.0.10"
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 gem "rails", "~> 8.1"
@@ -14,7 +14,7 @@ gem "turbo-rails"
 gem "pg", "~> 1.7"
 
 # Use Puma as the app server
-gem "puma", "~> 8.0"
+gem "puma", "~> 8.1"
 
 # Use ActiveStorage variant
 # gem 'mini_magick', '~> 4.8'
@@ -37,11 +37,10 @@ gem "discard", "~> 2.0"
 # Sentry
 gem "sentry-rails"
 gem "sentry-ruby"
-gem "sentry-sidekiq"
 gem "stackprof"
 
 # Logging
-gem "amazing_print", "~> 2.0"
+gem "amazing_print", "~> 3.0"
 
 gem "rails_semantic_logger", "5.0.0"
 
@@ -51,10 +50,6 @@ gem "request_store", "~> 1.7"
 # Used to build our forms and style them using govuk-frontend class names
 gem "govuk-components"
 gem "govuk_design_system_formbuilder"
-
-# Background job processor
-gem "sidekiq", "~> 6.5"
-gem "sidekiq-cron", "~> 2.4"
 
 # UK postcode parsing and validation for Ruby
 gem "uk_postcode"
@@ -118,7 +113,7 @@ gem "mechanize" # interact with HESA
 gem "dfe-reference-data", require: "dfe/reference_data", github: "DFE-Digital/dfe-reference-data", tag: "v3.10.2"
 
 # for sending analytics data to the analytics platform
-gem "dfe-analytics", github: "DFE-Digital/dfe-analytics", tag: "v1.16.2"
+gem "dfe-analytics", github: "DFE-Digital/dfe-analytics", tag: "v1.16.4"
 
 gem "ruby-progressbar" # useful for tracking long running rake tasks
 
@@ -172,7 +167,7 @@ group :development, :test do
   gem "rspec-benchmark", require: false
 
   # Adds support for Capybara system testing and selenium driver
-  gem "capybara", "~> 3.40"
+  gem "capybara"
 
   gem "dotenv-rails"
 

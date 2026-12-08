@@ -3,7 +3,7 @@
 # rails-app: runs the actual app
 
 # Build rails-build image
-FROM ruby:4.0.9-alpine3.24 AS rails-build
+FROM ruby:4.0.10-alpine3.24 AS rails-build
 
 ENV APP_HOME=/app
 ENV DOCS_HOME=$APP_HOME/tech_docs
@@ -36,6 +36,7 @@ RUN apk add --update --no-cache --virtual build-dependencies \
     apk add --update --no-cache \
       icu-libs \
       libpq \
+      'libxml2>=2.13.9-r4' \
       shared-mime-info \
       'sqlite-libs>=3.53.4-r0' \
       yaml \
@@ -90,7 +91,7 @@ RUN SECRET_KEY_BASE=DUMMY ./bin/rails assets:precompile
 ###
 
 # Build final rails-app image
-FROM ruby:4.0.9-alpine3.24 AS rails-app
+FROM ruby:4.0.10-alpine3.24 AS rails-app
 ENV BUNDLE_PATH=/usr/local/bundle
 ENV APP_HOME=/app
 
@@ -102,8 +103,8 @@ RUN apk add --update --no-cache tzdata && \
 
 RUN addgroup -S appgroup -g 20001 && adduser -S appuser -G appgroup -u 10001
 
-RUN apk add --update --no-cache icu-data-full icu-libs libpq shared-mime-info \
-    'sqlite-libs>=3.53.4-r0' yaml yarn 'zlib>=1.3.2-r1'
+RUN apk add --update --no-cache icu-data-full icu-libs libpq 'libxml2>=2.13.9-r4' \
+    shared-mime-info 'sqlite-libs>=3.53.4-r0' yaml yarn 'zlib>=1.3.2-r1'
 
 COPY --from=rails-build /usr/local/bundle /usr/local/bundle
 COPY --from=rails-build /app/ .
