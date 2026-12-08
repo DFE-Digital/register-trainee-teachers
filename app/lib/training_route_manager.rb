@@ -6,13 +6,13 @@ class TrainingRouteManager
   # Practitioner qualification. Sets the funded years.
   LEVEL_FIVE_COURSE_YEARS = { true => 2, false => 3 }.freeze
   # The usual course length in months, which sets the expected end date and
-  # when a course counts as longer than usual: 2 years for Year 2 entry,
-  # otherwise the standard 3 years (33 months).
-  LEVEL_FIVE_COURSE_MONTHS = { true => 24, false => 33 }.freeze
+  # when a course counts as longer than usual: 21 months for Year 2 entry
+  # (the final year is 3 months shorter), otherwise the standard 33 months.
+  LEVEL_FIVE_COURSE_MONTHS = { true => 21, false => 33 }.freeze
 
-  # "2 years" or "33 months": a usual course length, as the pages write it.
+  # "21 months" or "33 months": a usual course length, as the pages write it.
   def self.course_length_text(months)
-    (months % 12).zero? ? "#{months / 12} #{'year'.pluralize(months / 12)}" : "#{months} #{'month'.pluralize(months)}"
+    "#{months} #{'month'.pluralize(months)}"
   end
 
   delegate :training_route, to: :trainee
@@ -27,6 +27,12 @@ class TrainingRouteManager
 
   def requires_training_partner?
     TRAINING_PARTNER_ROUTES.any? { |training_route_enums_key| enabled?(training_route_enums_key) }
+  end
+
+  # The training partner and employing school section: a training partner, or
+  # only an employing setting on the early years teacher degree apprenticeship.
+  def requires_schools?
+    requires_training_partner? || requires_employing_setting?
   end
 
   def requires_employing_school?
@@ -63,7 +69,7 @@ class TrainingRouteManager
     LEVEL_FIVE_COURSE_YEARS.fetch(trainee.level_five_qualification == true)
   end
 
-  # The usual EYTDA course length in months: 24 for Year 2 entry, otherwise (or
+  # The usual EYTDA course length in months: 21 for Year 2 entry, otherwise (or
   # until it's declared) 33.
   def level_five_course_months
     return unless requires_level_five_declaration?

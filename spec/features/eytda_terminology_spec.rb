@@ -10,10 +10,10 @@ feature "early years teacher degree apprenticeship terminology",
   background { given_i_am_authenticated }
 
   scenario "the draft pages don't mention ITT" do
-    given_a_trainee_exists(:early_years_teacher_degree_apprenticeship, :draft, :with_valid_itt_start_date,
-                           progress: Progress.new(course_details: true))
+    given_a_trainee_exists(:early_years_teacher_degree_apprenticeship, :draft, :with_valid_itt_start_date, level_five_qualification: false,
+                                                                                                           progress: Progress.new(course_details: true, level_five_declaration: true))
 
-    %w[review-draft check-details course-details/confirm contact-details/edit training-partners/details/edit placements/details/edit].each do |page_path|
+    %w[review-draft check-details course-details/confirm contact-details/edit employing-setting/urn/edit placements/details/edit].each do |page_path|
       visit "/trainees/#{trainee.slug}/#{page_path}"
       then_the_page_does_not_mention_itt(page_path)
     end
@@ -26,16 +26,19 @@ feature "early years teacher degree apprenticeship terminology",
     expect(page).not_to have_text("Full time or part time")
 
     visit "/trainees/#{trainee.slug}/check-details"
-    expect(page).to have_text("Training partner and employing setting not started")
+    expect(page).to have_text("Employing setting not started")
+    expect(page).not_to have_text("Training partner")
     expect(page).not_to have_text("Schools not started")
 
     visit "/trainees/#{trainee.slug}/review-draft"
     expect(page).to have_text("Trainee on the Early Years Teacher Degree Apprenticeship (EYTDA) route.")
+    expect(page).to have_link("Early Years Teacher Degree Apprenticeship (EYTDA)", href: "/trainees/#{trainee.slug}/training-routes/edit")
     expect(page).to have_text("About their training")
   end
 
   scenario "the course details errors don't mention ITT" do
-    given_a_trainee_exists(:early_years_teacher_degree_apprenticeship, :draft)
+    given_a_trainee_exists(:early_years_teacher_degree_apprenticeship, :draft, level_five_qualification: false,
+                                                                               progress: Progress.new(level_five_declaration: true))
 
     visit "/trainees/#{trainee.slug}/course-details/edit"
     ["Course start date", "Expected end date"].each do |legend|

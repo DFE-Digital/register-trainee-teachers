@@ -41,7 +41,7 @@
         component.with_row(**schools_row(:employing_school_details))
       end
 
-      if @trainee.requires_training_partner?
+      if @trainee.requires_schools?
         component.with_row(**schools_row(:training_partner_and_employing_school_details, prerequisite: :employing_school))
       end
 

@@ -16,9 +16,7 @@ module Trainees
   #   - course details go back to in progress if the provider's end date is
   #     longer than the usual length the answer sets, so they confirm it
   #   - funding, if started, is reset for Year 2 entry, as the funded years change
-  # Runs after the declaration is saved and the expected end date is moved
-  # (Trainees::SetLevelFiveEndDate). Moving the date can already have cleared the
-  # funding as a course details change, so whether funding had been started is
+  # Runs after the declaration is saved. Whether funding had been started is
   # taken from before the save, and the reason shown is the level 5 declaration.
   class RecheckAfterLevelFiveChange
     include ServicePattern

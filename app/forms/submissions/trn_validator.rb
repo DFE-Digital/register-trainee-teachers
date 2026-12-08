@@ -61,7 +61,7 @@ module Submissions
         *(:level_five_declaration if trainee.requires_level_five_declaration?),
         *(:degrees if @trainee.requires_degree?),
         :course_details, :training_details,
-        *(:schools if trainee.requires_training_partner?),
+        *(:schools if trainee.requires_schools?),
         *(:placements if trainee.requires_placements?),
         *(:funding if trainee.requires_funding?),
         *(:iqts_country if trainee.requires_iqts_country?)
@@ -73,7 +73,7 @@ module Submissions
         :course_details,
         :trainee_data,
         :training_details,
-        *(:schools if trainee.requires_training_partner?),
+        *(:schools if trainee.requires_schools?),
         :funding,
         *(:placements if trainee.requires_placements?),
       ]
@@ -99,7 +99,7 @@ module Submissions
           elsif section == :course_details && course_details_recheck?(trainee)
             errors.add(section, I18n.t("views.forms.funding.recheck.trn_course_details"))
           elsif section == :schools && schools_recheck?(trainee)
-            errors.add(section, I18n.t("views.forms.funding.recheck.trn_schools"))
+            errors.add(section, RouteTerminology.t(trainee, "views.forms.funding.recheck.trn_schools"))
           elsif section == :placements
             error_message = "#{I18n.t("components.sections.titles.#{section}")} #{I18n.t("components.sections.statuses.#{progress_service(:placements).status}")}"
 

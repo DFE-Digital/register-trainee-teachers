@@ -16,9 +16,9 @@ module LevelFiveDeclaration
       page.find(".govuk-summary-list__row", text: key)
     end
 
-    it "shows Year 2 entry and the 2-year course duration" do
+    it "shows Year 2 entry and the 21-month course duration" do
       expect(row("Year 2 entry")).to have_text("Yes")
-      expect(row("Course duration")).to have_text("2 years")
+      expect(row("Course duration")).to have_text("21 months")
     end
 
     it "shows the apprenticeship dates, changed in course details" do
@@ -30,7 +30,8 @@ module LevelFiveDeclaration
     context "with standard entry" do
       let(:level_five_qualification) { false }
 
-      it { expect(row("Course duration")).to have_text("3 years (33 months)") }
+      it { expect(row("Course duration")).to have_text("33 months") }
+      it { expect(row("Course duration")).not_to have_text("years") }
     end
   end
 end

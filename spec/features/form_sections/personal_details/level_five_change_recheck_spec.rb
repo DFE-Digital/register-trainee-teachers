@@ -62,7 +62,7 @@ private
                                                                        funding_eligibility: :eligible, applying_for_grant: true,
                                                                        training_initiative: ROUTE_INITIATIVES_ENUMS[:no_initiative],
                                                                        progress: Progress.new(level_five_declaration: true, course_details: true, funding: true))
-    trainee.update!(itt_end_date: trainee.itt_start_date + 2.years)
+    trainee.update!(itt_end_date: trainee.itt_start_date + 21.months)
   end
 
   def when_i_visit_the_level_five_declaration_question

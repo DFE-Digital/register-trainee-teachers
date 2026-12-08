@@ -117,7 +117,7 @@ en:
   schools:
     view:
       summary_title: Training partners
-      employing_setting_summary_title: Training partner and employing setting
+      employing_setting_summary_title: Employing setting
       training_partner: &training_partner Training partner
       employing_school: &employing_school Employing school
   record_details:
@@ -161,12 +161,8 @@ en:
       title: &level_five_declaration Level 5 declaration
       level_five_qualification: &level_five_qualification Year 2 entry
       course_duration: Course duration
-      standard_course_duration: 3 years (33 months)
       itt_start_date: Course start date
       expected_end_date: Expected end date
-      years:
-        one: "%{count} year"
-        other: "%{count} years"
       "yes": "Yes"
       "no": "No"
   deferral_details:
@@ -530,13 +526,10 @@ en:
           index: Select the employing school
           edit: Employing school
           edit_assessment_only: What is the trainee’s employing school?
+          # Early years teacher degree apprenticeship.
+          edit_employing_setting: What is the trainee’s employing setting?
         # Early years teacher degree apprenticeship: the employing setting.
         employing_settings:
-          urns:
-            edit: Does the employing setting have a URN?
-          details:
-            edit: Employing setting
-          search: Search for the employing setting
           index: Select the employing setting
         funding:
           training_initiatives:
@@ -728,7 +721,7 @@ en:
             early_years_salaried: *training_partner_and_employing_school
             early_years_undergrad: *training_partner
             teacher_degree_apprenticeship: *training_partner_and_employing_school
-            early_years_teacher_degree_apprenticeship: Training partner and employing setting
+            early_years_teacher_degree_apprenticeship: Employing setting
             assessment_only: Employing school
     personas:
       view:
@@ -770,6 +763,11 @@ en:
         course_details: Course details
         study_mode: Full time or part time
   views:
+    # Early years teacher degree apprenticeship: GOV.UK guidance for training providers,
+    # linked from the funding and placements pages.
+    eytda_guidance:
+      url: https://www.gov.uk/government/publications/early-years-teacher-degree-apprenticeship-guidance-for-training-providers
+      placements_link_text: Read the EYTDA guidance for training providers
     provider:
       delete: "Provider successfully deleted"
     all_records: All records
@@ -830,9 +828,9 @@ en:
         employing_school_name: edit_trainee_employing_schools_path
         employing_school_urn: edit_trainee_employing_schools_path
         employing_school_postcode: edit_trainee_employing_schools_path
-        employing_school_address_line_one: &employing_setting_path edit_trainee_employing_settings_urn_path
-        employing_school_address_line_two: *employing_setting_path
-        employing_school_town: *employing_setting_path
+        employing_school_address_line_one: edit_trainee_employing_schools_path
+        employing_school_address_line_two: edit_trainee_employing_schools_path
+        employing_school_town: edit_trainee_employing_schools_path
         query: edit_trainee_employing_schools_path
         school_id: *training_partner_path
         trainee_start_date: &trainee_start_date_path edit_trainee_start_date_path
@@ -1028,10 +1026,7 @@ en:
           no_disability: They shared that they’re not disabled
       placement_details:
         eytda_requirements:
-          intro: Trainees on the early years teacher degree apprenticeship must do 3 placements before they can be awarded EYTS.
-          must_do: "They must do:"
-          alternative_setting: a placement in an alternative setting, such as a family hub or Children’s Centre
-          supplementary_setting: a placement in a supplementary setting, if they cannot teach children aged 0 to 5 in the setting where they work
+          intro: Trainees must meet the programme’s placement requirements before they can be awarded early years teacher status (EYTS).
           any_time: These can be added at any time.
         label_names:
           has_placement_detail: "Yes, I can add at least one of them now"
@@ -1093,8 +1088,9 @@ en:
       # Trainees::CoursePrerequisites: what course details depend on.
       course_prerequisites:
         level_five_declaration:
-          summary: Course details for this route require the level 5 declaration to be completed first
-          task: Complete the level 5 declaration before adding course details
+          summary: Complete the Level 5 declaration before you add course details
+          task: Complete this section before adding course details
+          hint: Complete the Level 5 declaration first
       funding:
         amount_not_signed_off:
           title: Amount not signed off
@@ -1287,7 +1283,6 @@ en:
           guidance_link_text: Check the funding eligibility criteria for this academic year
           guidance_url: https://www.gov.uk/government/publications/funding-initial-teacher-training-itt/funding-initial-teacher-training-itt-academic-year-%{academic_year}
           early_years_guidance_url: https://www.gov.uk/guidance/early-years-initial-teacher-training-%{academic_year}-funding-guidance
-          eytda_guidance_url: https://www.gov.uk/government/publications/early-years-teacher-degree-apprenticeship-guidance-for-training-providers
         funding_type:
           bursary:
             label: Bursary (up to %{amount})
@@ -1508,11 +1503,6 @@ en:
       edit:
         heading: Employing school
         hint: Search for a school by its unique reference number (URN), name or postcode
-        eytda:
-          heading: Search for the employing setting
-          hint: Search by unique reference number (URN), name or postcode
-          body_html: <p class="govuk-body">If the setting is missing from the list, try searching for its URN on <a target="_blank" rel="noreferrer noopener" class="govuk-link" href="https://get-information-schools.service.gov.uk/">Get information about schools (opens in a new tab)</a>.</p>
-          cannot_find: I cannot find the setting
         not_applicable_details:
           summary_text: Employing school is not listed, or the trainee is funded or employed privately
           label_text: Employing school is not applicable
@@ -1520,6 +1510,21 @@ en:
             <p class="govuk-body">If the employing school is missing from the list, try searching for its unique reference number (URN) on <a target="_blank" rel="noreferrer noopener" class="govuk-link" href="https://get-information-schools.service.gov.uk/">Get information about schools (opens in a new tab)</a>.</p>
             <p class="govuk-body">If you still cannot find the school, contact %{contact_link}</a></p>
             <p class="govuk-body">You do not need to provide an employing school if the trainee is funded or employed privately.</p>
+      # Early years teacher degree apprenticeship: the employing setting, searched for or typed in.
+      employing_setting:
+        heading: What is the trainee’s employing setting?
+        lede: Enter the early years setting or nursery where the trainee works.
+        search_label: Search for a setting by its unique reference number (URN), name or postcode
+        not_listed: Employing setting is not listed
+        name: Setting name
+        urn: Setting unique reference number (URN) - if it has one
+        urn_hint: Early years settings in England have a unique reference number (URN) if they are registered with Ofsted.
+        address: Address
+        address_line_one: Address line 1
+        address_line_two: Address line 2 (optional)
+        town: Town or city
+        postcode: Postcode
+        gias_help_html: <p class="govuk-body">If the setting is missing from the list, try searching for its URN on <a target="_blank" rel="noreferrer noopener" class="govuk-link" href="https://get-information-schools.service.gov.uk/">Get information about schools (opens in a new tab)</a>.</p>
       edit_assessment_only:
         heading: What is the trainee’s employing school?
         lede: Enter their most recent employing school, or the school they will be observed in during the assessment period.
@@ -1530,28 +1535,6 @@ en:
         postcode: Postcode (optional)
         gias_help_html:
           <p class="govuk-body">If the employing school is missing from the list, try searching for its unique reference number (URN) on <a target="_blank" rel="noreferrer noopener" class="govuk-link" href="https://get-information-schools.service.gov.uk/">Get information about schools (opens in a new tab)</a>.</p>
-    # Early years teacher degree apprenticeship: the employing setting.
-    employing_settings:
-      urns:
-        edit:
-          heading: Does the employing setting have a URN?
-          hint: The employing setting may be a nursery or another early years setting. A school URN is not required if the setting does not have one.
-          "yes": "Yes"
-          yes_hint: For example, a maintained nursery school or a school with a nursery class
-          "no": "No"
-          no_hint: For example, a private, voluntary or independent nursery
-      details:
-        edit:
-          heading: Employing setting
-          check_lede: Check the details of the early years setting or nursery where the trainee works, and add anything missing.
-          enter_lede: Enter the details of the early years setting or nursery where the trainee works.
-          name: Name of employing setting
-          address_line_one: Address line 1
-          address_line_two: Address line 2 (optional)
-          town: Town or city
-          postcode: Postcode
-          urn: URN
-          search_again: Search again
     subject_specialisms:
       edit:
         heading: Which %{subject} specialism has the trainee chosen to study?
@@ -1619,13 +1602,12 @@ en:
     level_five_declarations:
       edit:
         heading: Level 5 declaration
-        standard_duration: The Early Years Teacher Degree Apprenticeship (EYTDA) normally takes 3 years (33 months) to complete.
-        year_two_entry: Trainees who hold a Level 5 Early Years Lead Practitioner qualification can enter the EYTDA at Year 2 and complete it in 2 years instead of 3. This is the only Level 5 qualification that allows Year 2 entry.
+        standard_duration: The Early Years Teacher Degree Apprenticeship (EYTDA) normally takes 33 months to complete.
+        year_two_entry: Trainees who hold a Level 5 Early Years Lead Practitioner qualification can enter the EYTDA at Year 2 and complete it in 21 months instead of 33 months. This is the only Level 5 qualification that allows Year 2 entry.
         change_warning: If you change this answer, the course details will need to be checked and confirmed again, and the funding will be removed so you can add it again.
-        question: Will the trainee enter the EYTDA at Year 2 and complete it in 2 years?
+        question: Will the trainee enter the EYTDA at Year 2 and complete it in 21 months?
         "yes": "Yes"
         "no": "No"
-        yes_hint: Funded as Year 2 and Year 3
     withdrawals:
       start:
         show:
@@ -1883,6 +1865,7 @@ en:
           attributes:
             school_id:
               blank: Select a placement school
+              eytda_blank: Select a placement setting
         feedback_form:
           attributes:
             satisfaction_level:
@@ -2182,12 +2165,16 @@ en:
           attributes:
             school_id:
               blank: Select an existing school or enter the details for a new school
+              eytda_blank: Select an existing setting or enter the details for a new setting
             school:
               blank: Select an existing school or enter the details for a new school
+              eytda_blank: Select an existing setting or enter the details for a new setting
             name:
               blank: Enter a school name
+              eytda_blank: Enter a setting name
             urn:
               invalid_format: "Enter a valid school unique reference number (URN). It should be 6 digits long."
+              eytda_invalid_format: "Enter a valid setting unique reference number (URN). It should be 6 digits long."
             address_line_one:
               blank: Enter address line 1, typically the building and street
             town_city:
@@ -2241,7 +2228,7 @@ en:
                 <p class="govuk-body govuk-hint">The start date of the Initial Teacher Training part of their course.</p>
                 <p class="govuk-body govuk-hint">For example, 11 3 %{year}</p>
               eytda_hint_html:
-                <p class="govuk-body govuk-hint">Enter the date the trainee started their EYTDA course.</p>
+                <p class="govuk-body govuk-hint">The start date of their EYTDA course.</p>
                 <p class="govuk-body govuk-hint">For example, 11 3 %{year}</p>
             itt_end_date:
               blank: Enter an Expected end date
@@ -2253,20 +2240,17 @@ en:
                 <p class="govuk-body govuk-hint">The end date of the Initial Teacher Training part of their course.</p>
                 <p class="govuk-body govuk-hint">For example, 11 3 %{year}</p>
               eytda_hint_html:
-                <p class="govuk-body govuk-hint">The date the trainee is expected to finish their EYTDA course.</p>
+                <p class="govuk-body govuk-hint">The end date of their EYTDA course.</p>
                 <p class="govuk-body govuk-hint">For example, 11 3 %{year}</p>
-              # EYTDA: the end date is filled in from the usual course length (2 years or 33 months).
-              filled_in_html: " <p class=\"govuk-body govuk-hint\">Filled in from the Level 5 declaration as %{length} after the course start date. You can change it.</p>"
-              filled_in_before_declaration_html: " <p class=\"govuk-body govuk-hint\">Filled in as %{length} after the course start date, the standard length. If the trainee enters at Year 2, this changes to 2 years when you answer the Level 5 declaration. You can change it.</p>"
-            # EYTDA: an end date later than the usual 2 years or 33 months set by the Level 5 declaration.
+            # EYTDA: an end date later than the usual 21 or 33 months set by the Level 5 declaration.
             extended_course_confirmed:
               blank: Confirm the EYTDA will take longer than %{length}
               heading: Check the expected end date
               warning_standard:
-                - The standard EYTDA takes 3 years (33 months), but the expected end date is later than that.
+                - The standard EYTDA takes 33 months, but the expected end date is later than that.
                 - Check the start and end dates. If they’re right, confirm the longer course.
               warning_year_two:
-                - You said the trainee will enter at Year 2, so the EYTDA should normally take 2 years.
+                - You said the trainee will enter at Year 2, so the EYTDA should normally take 21 months.
                 - Check the expected end date. If it’s right, confirm the longer course.
               legend: Course length
               label: I confirm the EYTDA will take longer than %{length}
@@ -2377,12 +2361,12 @@ en:
               blank: Enter a school or setting name
             employing_school_urn:
               invalid_format: Enter a valid school unique reference number (URN). It should be 6 digits long.
-        schools/employing_setting_urn_form:
-          attributes:
-            has_urn:
-              inclusion: Select yes if the employing setting has a URN
         schools/employing_setting_form:
           attributes:
+            query:
+              blank: Enter the setting’s unique reference number (URN), name or postcode
+            employing_school_urn:
+              invalid_format: Enter a URN using only letters and numbers
             employing_school_name:
               blank: Enter the name of the employing setting
             employing_school_address_line_one:
@@ -2687,3 +2671,13 @@ en:
       hesa_updated_at_inset: Last updated from HESA on %{date}
       qts_award_level: QTS
       eyts_award_level: EYTS
+  # The placement journey's wording. The EYTDA says "setting" (config/locales/eytda.en.yml).
+  placements_wording:
+    search_label: Search for a school or setting by its unique reference number (URN), name or postcode
+    not_listed: Placement school or setting is not listed
+    name_label: School or setting name
+    urn_label: School unique reference number (URN) - if it has one
+    search_caption: Find school
+    search_legend: School
+    search_not_listed: " if the school you’re looking for is not listed."
+    summary_label: School or setting

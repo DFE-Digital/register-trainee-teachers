@@ -354,7 +354,7 @@ class FundingManager
 
   def funding_guidance_url
     # The EYTDA has its own guidance, the same for every academic year.
-    return I18n.t("views.forms.funding.bursaries.eytda_guidance_url") if training_route.to_s == EYTDA_ROUTE
+    return I18n.t("views.eytda_guidance.url") if training_route.to_s == EYTDA_ROUTE
 
     academic_year = academic_cycle.label.parameterize
     key = trainee.early_years_route? ? :early_years_guidance_url : :guidance_url

@@ -35,7 +35,7 @@ module Placements
             default: "#{(index + 1).ordinalize} Placement",
           ),
           rows: [{
-            field_label: "School or setting",
+            field_label: RouteTerminology.t(trainee, "placements_wording.summary_label"),
             field_value: placement_details_for(placement),
             action_url: edit_trainee_placement_path(trainee, placement),
           }],

@@ -1,5 +1,5 @@
 // EYTDA course details: show the warning and the declaration as soon as the
-// dates make the course longer than the usual 2 years or 33 months.
+// dates make the course longer than the usual 21 or 33 months.
 
 // The date a number of months after another, on the same day of the month or
 // the last day of a shorter month, matching date + n.months on the server.

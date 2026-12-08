@@ -13,15 +13,14 @@ class LevelFiveDeclarationForm < TraineeForm
     @level_five_qualification = ActiveModel::Type::Boolean.new.cast(value)
   end
 
-  # The answer sets the course length, so it can fill in the expected end date.
-  # A changed answer sends the course details back to be confirmed and resets the funding.
+  # The answer sets the usual course length. A changed answer sends the course
+  # details back to be confirmed and resets the funding.
   def save!
     return false unless valid?
 
     previous_answer = trainee.level_five_qualification
     funding_started_before = Trainees::RecheckAfterLevelFiveChange.funding_started?(trainee)
     super.tap do
-      Trainees::SetLevelFiveEndDate.call(trainee:, previous_answer:)
       Trainees::RecheckAfterLevelFiveChange.call(trainee:, previous_answer:, funding_started_before:)
     end
   end

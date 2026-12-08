@@ -117,7 +117,6 @@ TRAINING_PARTNER_ROUTES = %i[
   early_years_undergrad
   iqts
   teacher_degree_apprenticeship
-  early_years_teacher_degree_apprenticeship
 ].freeze
 EMPLOYING_SCHOOL_ROUTES = %i[
   school_direct_salaried

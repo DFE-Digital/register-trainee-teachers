@@ -67,7 +67,7 @@ module Trainees
       end
 
       it "resets the funding for Year 2 entry, as the funded years change" do
-        trainee.update!(level_five_qualification: true, itt_end_date: Date.new(2028, 9, 1))
+        trainee.update!(level_five_qualification: true, itt_end_date: Date.new(2028, 6, 1))
 
         expect(call(previous_answer: nil)).to be(true)
         expect(trainee.progress.funding_removed_reason).to eq("level_five_declaration")

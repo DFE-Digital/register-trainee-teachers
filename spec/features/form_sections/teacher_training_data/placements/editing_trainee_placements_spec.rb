@@ -183,7 +183,7 @@ private
 
   def when_i_enter_a_search_term
     fill_in(
-      "Search for a school by its unique reference number (URN), name or postcode",
+      "Search for a school or setting by its unique reference number (URN), name or postcode",
       with: "Lond",
     )
   end

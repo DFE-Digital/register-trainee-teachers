@@ -29,6 +29,29 @@ describe TrainingRouteManager do
     end
   end
 
+  describe "#requires_schools?" do
+    context "with an early years teacher degree apprenticeship trainee", "feature_routes.early_years_teacher_degree_apprenticeship": true do
+      let(:trainee) { build(:trainee, :early_years_teacher_degree_apprenticeship) }
+
+      it "has the section for the employing setting, without a training partner" do
+        expect(subject.requires_schools?).to be true
+        expect(subject.requires_training_partner?).to be false
+      end
+    end
+
+    context "with a training partner route", "feature_routes.provider_led_postgrad": true do
+      let(:trainee) { build(:trainee, :provider_led_postgrad) }
+
+      it { expect(subject.requires_schools?).to be true }
+    end
+
+    context "with the assessment only route" do
+      let(:trainee) { build(:trainee, :assessment_only) }
+
+      it { expect(subject.requires_schools?).to be false }
+    end
+  end
+
   describe "#requires_employing_school?" do
     %w[school_direct_salaried pg_teaching_apprenticeship early_years_salaried teacher_degree_apprenticeship].each do |route|
       context "with the :routes_#{route} feature flag enabled", "feature_routes.#{route}": true do

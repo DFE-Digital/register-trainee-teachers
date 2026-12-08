@@ -88,7 +88,8 @@ private
     expect(page).to have_current_path(trainee_review_drafts_path(trainee))
   end
 
+  # The EYTDA's placement pages say "setting" (eytda_placement_settings_spec.rb).
   def valid_training_routes
-    TRAINING_ROUTE_ENUMS.keys - %i[assessment_only early_years_assessment_only]
+    TRAINING_ROUTE_ENUMS.keys - %i[assessment_only early_years_assessment_only early_years_teacher_degree_apprenticeship]
   end
 end

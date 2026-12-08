@@ -25,10 +25,10 @@ module Trainees
 
     private
 
-      # The early years teacher degree apprenticeship asks whether the apprentice
-      # employing setting has a URN instead.
+      # The early years teacher degree apprenticeship asks for the employing
+      # setting on one page instead.
       def employing_setting_route
-        redirect_to(edit_trainee_employing_settings_urn_path(trainee)) if trainee.requires_employing_setting?
+        redirect_to(edit_trainee_employing_schools_path(trainee)) if trainee.requires_employing_setting?
       end
 
       def trainee_params

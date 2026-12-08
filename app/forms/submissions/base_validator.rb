@@ -19,13 +19,13 @@ module Submissions
     validator :course_details, form: "CourseDetailsForm"
     validator :training_details, form: "TrainingDetailsForm"
     validator :trainee_data, form: "ApplyApplications::TraineeDataForm", if: :apply_application_and_draft?
-    validator :schools, form: "Schools::FormValidator", if: :requires_training_partner?
+    validator :schools, form: "Schools::FormValidator", if: :requires_schools?
     validator :funding, form: "Funding::FormValidator", if: :requires_funding?
     validator :iqts_country, form: "IqtsCountryForm", if: :requires_iqts_country?
     # Asked of draft EYTDA trainees; records submitted before it existed aren't missing data.
     validator :level_five_declaration, form: "LevelFiveDeclarationForm", if: :validate_level_five_declaration?
 
-    delegate :requires_training_partner?, :requires_degree?, :apply_application?,
+    delegate :requires_schools?, :requires_degree?, :apply_application?,
              :requires_funding?, :requires_iqts_country?, :requires_placements?,
              :requires_assessment_only_employing_school?, to: :trainee
 

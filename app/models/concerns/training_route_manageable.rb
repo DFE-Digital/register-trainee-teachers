@@ -3,6 +3,7 @@
 module TrainingRouteManageable
   delegate :award_type,
            :requires_training_partner?,
+           :requires_schools?,
            :requires_placements?,
            :minimum_placements,
            :requires_employing_school?,

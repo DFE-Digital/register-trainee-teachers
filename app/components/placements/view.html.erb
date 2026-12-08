@@ -10,9 +10,7 @@
       ) %>
     <% end %>
 
-    <p class="govuk-body">
-      <%= govuk_link_to("Read DfE guidance about school placements", "https://www.gov.uk/government/publications/initial-teacher-training-criteria/initial-teacher-training-itt-criteria-and-supporting-advice#c23-training-in-schools") %>.
-    </p>
+    <%= render "trainees/placements/shared/guidance_link", trainee: %>
   </div>
 </div>
 

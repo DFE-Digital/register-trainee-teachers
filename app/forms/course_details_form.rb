@@ -89,23 +89,23 @@ class CourseDetailsForm < TraineeForm
   end
 
   def itt_end_date
-    return level_five_end_date if level_five_end_date_filled_in?
     return if end_date_not_required? && end_date_not_provided?
 
     new_date({ year: end_year, month: end_month, day: end_day })
   end
 
   # Early years teacher degree apprenticeship: the usual course length in
-  # months, which fills in the expected end date. 24 for Year 2 entry,
-  # otherwise (including before the Level 5 declaration) 33. Nil on other routes.
+  # months. 21 for Year 2 entry, otherwise (including before the Level 5
+  # declaration) 33. Nil on other routes.
   delegate :level_five_course_months, to: :trainee
 
-  # "2 years" or "33 months".
+  # "21 months" or "33 months".
   def usual_course_length_text
     TrainingRouteManager.course_length_text(level_five_course_months) if level_five_course_months
   end
 
   # The end date the usual course length gives: the start date plus the course length.
+  # Only used to tell when a course is longer than usual; it isn't filled in.
   def level_five_end_date
     start = itt_start_date
     start + level_five_course_months.months if level_five_course_months && start.is_a?(Date)
@@ -356,11 +356,12 @@ private
   end
 
   def itt_end_date_valid
-    return true if level_five_end_date_filled_in?
     return true if end_date_not_required? && end_date_not_provided?
 
     if [end_day, end_month, end_year].all?(&:blank?)
       errors.add(:itt_end_date, date_error(:blank))
+    elsif (eytda_error = eytda_end_date_error)
+      errors.add(:itt_end_date, eytda_error)
     elsif end_year.to_i > latest_end_year && !course_length_section?
       errors.add(:itt_end_date, date_error(:future), year: latest_end_year)
     elsif !itt_end_date.is_a?(Date) || (course_length_section? && !end_year.to_s.strip.match?(/\A\d{4}\z/))
@@ -374,6 +375,16 @@ private
     if additional_validation && itt_start_date >= itt_end_date
       errors.add(:itt_end_date, date_error(:before_or_same_as_start_date))
     end
+  end
+
+  # EYTDA: say what to correct in the expected end date, rather than "Enter a valid
+  # expected end date" for every problem. Nil when the date is whole and real.
+  def eytda_end_date_error
+    return unless trainee.requires_level_five_declaration?
+    return :eytda_incomplete if [end_day, end_month, end_year].any?(&:blank?)
+    return :eytda_year_format unless end_year.to_s.strip.match?(/\A\d{4}\z/)
+
+    :eytda_not_real unless itt_end_date.is_a?(Date)
   end
 
   # The EYTDA error says "course start date" rather than "ITT start date".
@@ -391,12 +402,7 @@ private
     %i[course_length_warning_shown]
   end
 
-  # A blank expected end date is filled in from the usual EYTDA course length.
-  def level_five_end_date_filled_in?
-    level_five_end_date.present? && [end_day, end_month, end_year].all?(&:blank?)
-  end
-
-  # A course longer than the usual 2 years or 33 months needs the provider to confirm it.
+  # A course longer than the usual 21 or 33 months needs the provider to confirm it.
   def extended_course_confirmed_valid
     return if errors.include?(:itt_start_date) || errors.include?(:itt_end_date)
     return unless course_longer_than_usual? && !extended_course_confirmed?

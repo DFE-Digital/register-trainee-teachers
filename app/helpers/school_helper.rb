@@ -46,12 +46,12 @@ module SchoolHelper
     mappable_field(
       employing_setting_detail,
       t("components.training_partner_and_employing_school_details.employing_setting_key"),
-      edit_trainee_employing_settings_urn_path(trainee),
+      edit_trainee_employing_schools_path(trainee),
     )
   end
 
   def employing_setting_detail
-    # A setting chosen in the search before its details were asked for has only the GIAS record.
+    # A setting found in the search has only the GIAS record: its name, town, postcode and URN.
     school = School.find_by(id: employing_setting_value(:employing_school_id))
     name = employing_setting_value(:employing_school_name) || school&.name
     return school_detail(nil) if name.blank?

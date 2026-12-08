@@ -28,11 +28,12 @@ const setEnd = (month, year) => {
 describe('addMonths', () => {
   it('adds whole months', () => {
     expect(addMonths(new Date(2026, 8, 1), 33)).toEqual(new Date(2029, 5, 1))
-    expect(addMonths(new Date(2026, 8, 1), 24)).toEqual(new Date(2028, 8, 1))
+    expect(addMonths(new Date(2026, 8, 1), 21)).toEqual(new Date(2028, 5, 1))
   })
 
   it('uses the last day of a shorter month', () => {
     expect(addMonths(new Date(2026, 7, 31), 33)).toEqual(new Date(2029, 4, 31))
+    expect(addMonths(new Date(2026, 4, 31), 21)).toEqual(new Date(2028, 1, 29))
     expect(addMonths(new Date(2026, 4, 31), 33)).toEqual(new Date(2029, 1, 28))
   })
 })
@@ -82,14 +83,18 @@ describe('CourseLengthWarning', () => {
     })
   })
 
-  describe('Year 2 entry, 2 years', () => {
+  describe('Year 2 entry, 21 months', () => {
     beforeEach(() => {
-      document.body.innerHTML = templateHTML(24, ['1', '9', '2026'], ['1', '9', '2028'])
+      document.body.innerHTML = templateHTML(21, ['1', '9', '2026'], ['1', '6', '2028'])
       CourseLengthWarning.init()
     })
 
-    it('shows the warning once the end date is later than 2 years', () => {
-      setEnd('10', '2028')
+    it('hides it while the end date is 21 months after the start', () => {
+      expect(section().hidden).toBe(true)
+    })
+
+    it('shows the warning once the end date is later than 21 months', () => {
+      setEnd('7', '2028')
 
       expect(section().hidden).toBe(false)
     })

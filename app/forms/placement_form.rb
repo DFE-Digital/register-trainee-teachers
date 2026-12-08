@@ -13,7 +13,7 @@ class PlacementForm
 
   validate :school_valid, on: %i[create update]
   validate :school_or_search_valid
-  validates :name, presence: true, if: -> { school_id.blank? && school_search.blank? }
+  validate :name_valid, if: -> { school_id.blank? && school_search.blank? }
   validate :urn_valid
   validate :postcode_valid
 
@@ -152,14 +152,23 @@ class PlacementForm
 
   def school_valid
     if school_id.blank? && [name, urn, postcode].all?(&:blank?)
-      errors.add(:school_id, :blank)
+      errors.add(:school_id, error_type(:blank))
     end
   end
 
   def school_or_search_valid
     if school_id.blank? && school_search.blank? && name.blank? && urn.blank? && postcode.blank?
-      errors.add(:school, :blank)
+      errors.add(:school, error_type(:blank))
     end
+  end
+
+  def name_valid
+    errors.add(:name, error_type(:blank)) if name.blank?
+  end
+
+  # EYTDA trainees' placements are in settings, so their errors say "setting".
+  def error_type(type)
+    RouteTerminology.error_type(trainee, type)
   end
 
   def open_details?
@@ -168,7 +177,7 @@ class PlacementForm
 
   def urn_valid
     if urn.present? && !urn.match?(URN_REGEX)
-      errors.add(:urn, :invalid_format)
+      errors.add(:urn, error_type(:invalid_format))
     end
   end
 

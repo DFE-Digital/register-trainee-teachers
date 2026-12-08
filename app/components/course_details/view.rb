@@ -92,7 +92,7 @@ module CourseDetails
       default_mappable_field(value, RouteTerminology.t(data_model, "components.course_detail.itt_#{context}_date").html_safe)
     end
 
-    # EYTDA: a course the provider confirmed is longer than the usual 2 years or 33 months.
+    # EYTDA: a course the provider confirmed is longer than the usual 21 or 33 months.
     def course_length_row
       return unless extended_course_confirmed? && trainee.level_five_course_months
 

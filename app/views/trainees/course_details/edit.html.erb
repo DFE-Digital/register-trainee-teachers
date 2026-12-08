@@ -62,12 +62,7 @@
       <% dates_scope = "activemodel.errors.models.course_details_form.attributes" %>
       <% start_date_hint = t("#{dates_scope}.itt_start_date.#{eytda ? 'eytda_hint_html' : 'hint_html'}", year: Time.zone.now.year) %>
       <% end_date_hint = t("#{dates_scope}.itt_end_date.#{eytda ? 'eytda_hint_html' : 'hint_html'}", year: Time.zone.now.next_year.year) %>
-      <% if eytda %>
-        <%# The end date is filled in from the usual course length, and moves with the start date until the provider changes it. %>
-        <% filled_key = @trainee.level_five_qualification.nil? ? "filled_in_before_declaration_html" : "filled_in_html" %>
-        <% end_date_hint += t("#{dates_scope}.itt_end_date.#{filled_key}", length: @course_details_form.usual_course_length_text) %>
-      <% end %>
-      <%= tag.div(data: ({ module: "app-course-end-date", fill_months: @course_details_form.level_five_course_months } if eytda)) do %>
+      <%= tag.div do %>
         <%= f.govuk_date_field(:itt_start_date,
                                date_of_birth: false,
                                legend: { text: t(eytda ? ".eytda.itt_start_date_label" : "publish_course_details.view.itt_start_date").html_safe, size: "s" },
@@ -80,7 +75,7 @@
       <% end %>
 
       <% if @course_details_form.course_length_section? %>
-        <%# EYTDA: an end date later than the usual 2 years or 33 months shows a warning, and the provider confirms the longer course. %>
+        <%# EYTDA: an end date later than the usual 21 or 33 months shows a warning, and the provider confirms the longer course. %>
         <%# The page script shows and hides it as the dates change. %>
         <% scope = "activemodel.errors.models.course_details_form.attributes.extended_course_confirmed" %>
         <% length = @course_details_form.usual_course_length_text %>

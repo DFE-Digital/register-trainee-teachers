@@ -35,7 +35,7 @@ module Schools
     end
 
     def save!
-      training_partner_form.save!
+      training_partner_form.save! if trainee.requires_training_partner?
       employing_school_form.save!
     end
 

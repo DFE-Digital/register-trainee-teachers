@@ -11,6 +11,16 @@
 # "trainee record", "Register trainee and request TRN".
 en:
   eytda:
+    # Early years settings, not schools, in the placement journey.
+    placements_wording:
+      search_label: Search for a setting by its unique reference number (URN), name or postcode
+      not_listed: Placement setting is not listed
+      name_label: Setting name
+      urn_label: Setting unique reference number (URN) - if it has one
+      search_caption: Find setting
+      search_legend: Setting
+      search_not_listed: " if the setting you’re looking for is not listed."
+      summary_label: Setting
     route_indicator:
       view:
         display_text: Trainee on the %{training_route_link} route.
@@ -25,6 +35,8 @@ en:
         study_mode_values:
           full_time: Full-time
       page_titles:
+        search_schools:
+          search_hint: Search for a setting by its unique reference number (URN), name or postcode
         trainees:
           trainee_start_date:
             edit: When did the trainee start their course?
@@ -37,6 +49,11 @@ en:
         funding:
           bursaries:
             guidance_link_text: Read the EYTDA Employer Support Grant guidance
+          # No training partner: the section is only the employing setting.
+          recheck:
+            confirm_heading_schools: The course details changed after the employing setting was added
+            confirm_body_schools: Check the employing setting is still right, change it if you need to, then confirm the section is complete.
+            trn_schools: Employing setting needs to be confirmed again because the course details changed
         start_dates:
           trainee_start_date:
             label: When did the trainee start their course?
@@ -46,13 +63,6 @@ en:
           status_summary:
             itt_not_started: The trainee’s course starts on %{itt_start_date}
     trainees:
-      training_partners:
-        details:
-          edit:
-            not_applicable_details:
-              hint: You do not need to provide a training partner if there is not one separate from the employing setting.
-        edit:
-          description: "<p>The training partner is the organisation and point of contact for training providers, placements and partner schools.</p><p>The training partner you select will be able to view the trainee’s record.</p><p>You do not need to provide a training partner if there is not one separate from the employing setting.</p>"
       contact_details:
         edit:
           email:
@@ -105,6 +115,9 @@ en:
               eytda_invalid: Enter a valid expected end date
               eytda_too_old: Enter a valid expected end date
               eytda_before_or_same_as_start_date: The expected end date must be after the course start date
+              eytda_incomplete: Expected end date must include a day, month and year
+              eytda_year_format: Year must include 4 numbers
+              eytda_not_real: Expected end date must be a real date
         start_date_verification_form:
           attributes:
             trainee_has_started_course:

@@ -21,8 +21,4 @@
   </div>
 <% end %>
 
-<% if @trainee.requires_employing_setting? %>
-  <p class="govuk-body"><%= govuk_link_to(t("trainees.employing_schools.edit.eytda.cannot_find"), edit_trainee_employing_settings_details_path(@trainee, setting: :typed)) %></p>
-<% end %>
-
 <%= render(CancelLink::View.new(@trainee)) %>

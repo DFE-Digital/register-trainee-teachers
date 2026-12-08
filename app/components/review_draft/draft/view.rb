@@ -23,9 +23,15 @@ module ReviewDraft
         row.merge(error_text: t("views.forms.course_prerequisites.level_five_declaration.task"))
       end
 
-      # The course details task, with a hint when the Level 5 declaration changed after it was added.
+      # The course details task: can't be started until the Level 5 declaration
+      # section is complete (EYTDA), and has a hint when the declaration changed
+      # after the course details were added.
       def course_details_row(task)
         row = row_helper(trainee, task)
+        if Trainees::CoursePrerequisites.missing(trainee).include?(:level_five_declaration)
+          return row.merge(path: nil, confirm_path: nil, status: "cannot_start_yet", active: false,
+                           hint_text: t("views.forms.course_prerequisites.level_five_declaration.hint"))
+        end
         return row unless course_details_recheck?(trainee)
 
         row.merge(hint_text: t("views.forms.funding.recheck.task_course_details"))

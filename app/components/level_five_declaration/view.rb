@@ -42,8 +42,7 @@ module LevelFiveDeclaration
       t(value ? ".yes" : ".no")
     end
 
-    # The dates are entered in course details (the end date can be filled in
-    # from the answer, Trainees::SetLevelFiveEndDate), so they're changed there.
+    # The dates are entered in course details, so they're changed there.
     def course_date_row(label, date)
       return if date.blank?
 
@@ -60,12 +59,8 @@ module LevelFiveDeclaration
     def course_duration_row
       return if data_model.level_five_qualification.nil?
 
-      value = if data_model.level_five_qualification
-                t(".years", count: TrainingRouteManager::LEVEL_FIVE_COURSE_YEARS.fetch(true))
-              else
-                t(".standard_course_duration")
-              end
-      { key: t(".course_duration"), value: value }
+      months = TrainingRouteManager::LEVEL_FIVE_COURSE_MONTHS.fetch(data_model.level_five_qualification == true)
+      { key: t(".course_duration"), value: TrainingRouteManager.course_length_text(months) }
     end
   end
 end

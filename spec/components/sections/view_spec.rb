@@ -97,7 +97,8 @@ module Sections
         let(:section) { :schools }
 
         it "names the section after the employing setting" do
-          expect(rendered_content).to have_text("Training partner and employing setting not started")
+          expect(rendered_content).to have_text("Employing setting not started")
+          expect(rendered_content).not_to have_text("Training partner")
           expect(rendered_content).not_to have_text("Schools not started")
         end
       end

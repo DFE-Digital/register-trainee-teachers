@@ -70,7 +70,8 @@ module TaskListHelper
     when :training_partner_and_employing_school_details
       {
         task_name: training_partner_and_employing_school_details_title(trainee.training_route),
-        path: edit_trainee_training_partners_details_path(trainee),
+        # The early years teacher degree apprenticeship has no training partner.
+        path: trainee.requires_employing_setting? ? edit_trainee_employing_schools_path(trainee) : edit_trainee_training_partners_details_path(trainee),
         confirm_path: trainee_schools_confirm_path(trainee),
         classes: "school-details",
         status: ProgressService.call(

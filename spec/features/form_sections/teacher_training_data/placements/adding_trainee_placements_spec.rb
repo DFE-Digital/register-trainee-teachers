@@ -395,7 +395,7 @@ private
 
   def when_i_enter_a_non_matching_search_for_a_school
     fill_in(
-      "Search for a school by its unique reference number (URN), name or postcode",
+      "Search for a school or setting by its unique reference number (URN), name or postcode",
       with: "Birmingham",
     )
   end
@@ -417,7 +417,7 @@ private
 
   def when_i_enter_a_search_for_a_school
     fill_in(
-      "Search for a school by its unique reference number (URN), name or postcode",
+      "Search for a school or setting by its unique reference number (URN), name or postcode",
       with: "Lond",
     )
   end

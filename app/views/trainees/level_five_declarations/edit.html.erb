@@ -20,7 +20,7 @@
       <% end %>
 
       <%= f.govuk_radio_buttons_fieldset(:level_five_qualification, legend: { text: t(".question"), size: "m" }) do %>
-        <%= f.govuk_radio_button(:level_five_qualification, true, label: { text: t(".yes") }, hint: { text: t(".yes_hint") }, link_errors: true) %>
+        <%= f.govuk_radio_button(:level_five_qualification, true, label: { text: t(".yes") }, link_errors: true) %>
         <%= f.govuk_radio_button(:level_five_qualification, false, label: { text: t(".no") }) %>
       <% end %>
 

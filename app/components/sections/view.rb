@@ -123,8 +123,8 @@ module Sections
           review: "trainee_training_details_confirm_path",
         },
         schools: {
-          incomplete: trainee.requires_assessment_only_employing_school? ? "edit_trainee_employing_schools_path" : "edit_trainee_training_partners_path",
-          in_progress_invalid: trainee.requires_assessment_only_employing_school? ? "edit_trainee_employing_schools_path" : "edit_trainee_training_partners_path",
+          incomplete: schools_start_path,
+          in_progress_invalid: schools_start_path,
           in_progress_valid: "trainee_schools_confirm_path",
           review: "trainee_schools_confirm_path",
         },
@@ -176,6 +176,14 @@ module Sections
 
     def title
       "#{section_title} #{section_status}"
+    end
+
+    # The early years teacher degree apprenticeship has no training partner, so it starts at the employing setting.
+    def schools_start_path
+      return "edit_trainee_employing_schools_path" if trainee.requires_assessment_only_employing_school?
+      return "edit_trainee_employing_schools_path" if trainee.requires_employing_setting?
+
+      "edit_trainee_training_partners_path"
     end
 
     def section_title

@@ -96,7 +96,7 @@ module Trainees
 
     def schools_section_title
       return "employing school" if trainee.requires_assessment_only_employing_school?
-      return "training partner and employing setting" if trainee.requires_employing_setting?
+      return "employing setting" if trainee.requires_employing_setting?
 
       "training partners"
     end

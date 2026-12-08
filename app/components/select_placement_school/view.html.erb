@@ -10,14 +10,14 @@
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <h1 class="govuk-heading-l">
-        <span class="govuk-caption-l">Find school</span>
+        <span class="govuk-caption-l"><%= RouteTerminology.t(trainee, "placements_wording.search_caption") %></span>
         <%= title %>
       </h1>
 
       <%= hint_text %>
 
       <% unless search_results.schools.empty? %>
-        <%= f.govuk_radio_buttons_fieldset(:school_id, legend: { text: "School", size: "m" }) do %>
+        <%= f.govuk_radio_buttons_fieldset(:school_id, legend: { text: RouteTerminology.t(trainee, "placements_wording.search_legend"), size: "m" }) do %>
           <% search_results.schools.each_with_index do |school, index| %>
             <%= f.govuk_radio_button(
               :school_id,

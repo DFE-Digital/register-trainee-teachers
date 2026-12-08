@@ -57,10 +57,9 @@ private
   end
 
   def link_path(field)
-    if employing_school_missing_field?(field) && trainee.requires_assessment_only_employing_school?
+    if employing_school_missing_field?(field) && (trainee.requires_assessment_only_employing_school? || trainee.requires_employing_setting?)
       return edit_trainee_employing_schools_path(trainee)
     end
-    return edit_trainee_employing_settings_urn_path(trainee) if employing_school_missing_field?(field) && trainee.requires_employing_setting?
 
     path_helper = I18n.t("views.missing_data_banner_view.missing_field_link.#{field}")
 

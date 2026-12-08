@@ -20,8 +20,8 @@
       <% end %>
     <% elsif trainee_section_key == "schools" && @trainee.draft? && schools_recheck?(@trainee) %>
       <%= govuk_notification_banner(title_text: "Important") do |banner| %>
-        <% banner.with_heading(text: t("views.forms.funding.recheck.confirm_heading_schools")) %>
-        <p class="govuk-body"><%= t("views.forms.funding.recheck.confirm_body_schools") %></p>
+        <% banner.with_heading(text: route_t(@trainee, "views.forms.funding.recheck.confirm_heading_schools")) %>
+        <p class="govuk-body"><%= route_t(@trainee, "views.forms.funding.recheck.confirm_body_schools") %></p>
       <% end %>
     <% end %>
   </div>

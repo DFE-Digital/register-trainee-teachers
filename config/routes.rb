@@ -127,11 +127,9 @@ Rails.application.routes.draw do
         resource :details, only: %i[edit update]
       end
 
-      # Early years teacher degree apprenticeship: the apprentice employing setting.
-      namespace :employing_settings, path: "employing-setting" do
-        resource :urn, only: %i[edit update], path: "urn"
-        resource :details, only: %i[edit update]
-      end
+      # Early years teacher degree apprenticeship: the employing setting's URN
+      # question and details page are now one page, at employing-schools/edit.
+      get "employing-setting/:page/edit", to: redirect("/trainees/%{trainee_id}/employing-schools/edit"), constraints: { page: /urn|details/ }
 
       resource :training_details, concerns: :confirmable, only: %i[edit update], path: "/training-details"
       resource :course_years, only: %i[edit update], path: "/course-years"

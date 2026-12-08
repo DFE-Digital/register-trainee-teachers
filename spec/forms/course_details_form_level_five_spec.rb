@@ -2,10 +2,10 @@
 
 require "rails_helper"
 
-# The Level 5 declaration sets the usual length of an EYTDA course: 2 years for
-# Year 2 entry, otherwise the standard 33 months. A blank expected end date is
-# filled in from it, including before the declaration is answered. Any end date
-# can be entered, but a course longer than usual has to be confirmed.
+# The Level 5 declaration sets the usual length of an EYTDA course: 21 months for
+# Year 2 entry, otherwise the standard 33 months. The expected end date isn't
+# filled in: the provider enters it. Any end date can be entered, but a course
+# longer than usual has to be confirmed.
 describe CourseDetailsForm, type: :model do
   let(:level_five_qualification) { true }
   let(:trainee) { build(:trainee, :early_years_teacher_degree_apprenticeship, level_five_qualification: level_five_qualification, itt_start_date: nil, itt_end_date: nil) }
@@ -21,15 +21,15 @@ describe CourseDetailsForm, type: :model do
     form.valid?
   end
 
-  context "with Year 2 entry (usually 2 years)" do
-    it "fills in a blank expected end date 2 years after the ITT start date" do
-      expect(form.errors[:itt_end_date]).to be_empty
-      expect(form.itt_end_date).to eq(Date.new(2028, 9, 1))
+  context "with Year 2 entry (usually 21 months)" do
+    it "doesn't fill in a blank expected end date: the provider enters it" do
+      expect(form.itt_end_date).not_to be_a(Date)
+      expect(form.errors[:itt_end_date]).to eq(["Enter an expected end date"])
       expect(form.course_longer_than_usual?).to be(false)
     end
 
-    context "with an expected end date within 2 years" do
-      let(:end_date) { { end_day: "31", end_month: "7", end_year: "2028" } }
+    context "with an expected end date within 21 months" do
+      let(:end_date) { { end_day: "31", end_month: "5", end_year: "2028" } }
 
       it { expect(form.errors).to be_empty }
     end
@@ -42,13 +42,13 @@ describe CourseDetailsForm, type: :model do
       end
     end
 
-    context "with an expected end date more than 2 years after the start" do
+    context "with an expected end date more than 21 months after the start" do
       let(:end_date) { { end_day: "1", end_month: "9", end_year: "2029" } }
 
       it "accepts the date but asks the provider to confirm the longer course" do
         expect(form.errors[:itt_end_date]).to be_empty
         expect(form.course_longer_than_usual?).to be(true)
-        expect(form.errors[:extended_course_confirmed]).to eq(["Confirm the EYTDA will take longer than 2 years"])
+        expect(form.errors[:extended_course_confirmed]).to eq(["Confirm the EYTDA will take longer than 21 months"])
         expect(form.course_length_section?).to be(true)
       end
 
@@ -63,7 +63,7 @@ describe CourseDetailsForm, type: :model do
 
         it "shows the error" do
           form.warn_about_course_length
-          expect(form.errors[:extended_course_confirmed]).to eq(["Confirm the EYTDA will take longer than 2 years"])
+          expect(form.errors[:extended_course_confirmed]).to eq(["Confirm the EYTDA will take longer than 21 months"])
         end
       end
 
@@ -86,7 +86,7 @@ describe CourseDetailsForm, type: :model do
       it "accepts the date but asks the provider to confirm the longer course" do
         expect(form.errors[:itt_end_date]).to be_empty
         expect(form.course_longer_than_usual?).to be(true)
-        expect(form.errors[:extended_course_confirmed]).to eq(["Confirm the EYTDA will take longer than 2 years"])
+        expect(form.errors[:extended_course_confirmed]).to eq(["Confirm the EYTDA will take longer than 21 months"])
       end
 
       context "when the provider confirms it" do
@@ -100,16 +100,40 @@ describe CourseDetailsForm, type: :model do
       let(:end_date) { { end_day: "1", end_month: "9", end_year: "20299" } }
       let(:confirmed) { { extended_course_confirmed: "1" } }
 
-      it { expect(form.errors[:itt_end_date]).to eq(["Enter a valid expected end date"]) }
+      it { expect(form.errors[:itt_end_date]).to eq(["Year must include 4 numbers"]) }
+    end
+
+    context "with a 2-digit year" do
+      let(:end_date) { { end_day: "1", end_month: "6", end_year: "28" } }
+
+      it { expect(form.errors[:itt_end_date]).to eq(["Year must include 4 numbers"]) }
+    end
+
+    context "with a missing part" do
+      let(:end_date) { { end_day: "", end_month: "6", end_year: "2028" } }
+
+      it { expect(form.errors[:itt_end_date]).to eq(["Expected end date must include a day, month and year"]) }
+    end
+
+    context "with a date that doesn't exist" do
+      let(:end_date) { { end_day: "31", end_month: "6", end_year: "2028" } }
+
+      it { expect(form.errors[:itt_end_date]).to eq(["Expected end date must be a real date"]) }
+    end
+
+    context "with the month as a word" do
+      let(:end_date) { { end_day: "1", end_month: "June", end_year: "2028" } }
+
+      it { expect(form.errors[:itt_end_date]).to eq(["Expected end date must be a real date"]) }
     end
   end
 
   context "with standard entry (usually 33 months)" do
     let(:level_five_qualification) { false }
 
-    it "fills in a blank expected end date 33 months after the ITT start date" do
-      expect(form.errors).to be_empty
-      expect(form.itt_end_date).to eq(Date.new(2029, 6, 1))
+    it "doesn't fill in a blank expected end date: the provider enters it" do
+      expect(form.itt_end_date).not_to be_a(Date)
+      expect(form.errors[:itt_end_date]).to eq(["Enter an expected end date"])
     end
 
     context "with an expected end date within 33 months" do
@@ -130,9 +154,9 @@ describe CourseDetailsForm, type: :model do
   context "before the Level 5 declaration is answered" do
     let(:level_five_qualification) { nil }
 
-    it "fills in a blank expected end date with the standard 33 months" do
-      expect(form.errors).to be_empty
-      expect(form.itt_end_date).to eq(Date.new(2029, 6, 1))
+    it "doesn't fill in a blank expected end date" do
+      expect(form.itt_end_date).not_to be_a(Date)
+      expect(form.errors[:itt_end_date]).to eq(["Enter an expected end date"])
     end
 
     context "with a later expected end date" do
@@ -163,7 +187,7 @@ describe CourseDetailsForm, type: :model do
     end
 
     context "when the course goes back to the usual length" do
-      let(:end_date) { { end_day: "1", end_month: "9", end_year: "2028" } }
+      let(:end_date) { { end_day: "1", end_month: "6", end_year: "2028" } }
       let(:confirmed) { { extended_course_confirmed: "1" } }
 
       it "clears the declaration" do
