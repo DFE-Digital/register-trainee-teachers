@@ -5,8 +5,9 @@ require "rails_helper"
 describe "Early years teacher degree apprenticeship codes" do
   let(:route) { TRAINING_ROUTE_ENUMS[:early_years_teacher_degree_apprenticeship] }
 
-  it "keeps route code 15" do
-    expect(TRAINING_ROUTES[route]).to eq(15)
+  # Teach Learn Change, on main, uses 15.
+  it "keeps route code 16" do
+    expect(TRAINING_ROUTES[route]).to eq(16)
   end
 
   it "uses HESA code 23 in the reference data" do

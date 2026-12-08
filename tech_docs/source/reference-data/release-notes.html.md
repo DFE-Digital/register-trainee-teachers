@@ -5,11 +5,11 @@ weight: 2
 
 # Release notes
 
-## Upcoming — 2027 to 2028 academic year
+## v2027.0 (in development)
 
 ### New values
 
-The following new value has been added. It can be used for trainees starting in the 2027 to 2028 academic year or later.
+The following new values have been added:
 
 #### Training route
 
@@ -22,11 +22,17 @@ The following new value has been added. It can be used for trainees starting in 
   </thead>
   <tbody class="govuk-table__body">
     <tr class="govuk-table__row">
+      <td class="govuk-table__cell">22</td>
+      <td class="govuk-table__cell">Teach Learn Change</td>
+    </tr>
+    <tr class="govuk-table__row">
       <td class="govuk-table__cell">23</td>
       <td class="govuk-table__cell">Early Years Teacher Degree Apprenticeship</td>
     </tr>
   </tbody>
 </table>
+
+Teach Learn Change and Early Years Teacher Degree Apprenticeship are only valid for trainees starting from the 2027 to 2028 academic year.
 
 ## v2026.1 — 20 March 2026
 

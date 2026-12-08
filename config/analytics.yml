@@ -133,7 +133,6 @@ shared:
     - amount
     - availability
     - created_at
-    - created_at
     - degree_relevance
     - funding_method
     - funding_type
@@ -142,7 +141,6 @@ shared:
     - school_disadvantage
     - training_route
     - training_year
-    - updated_at
     - updated_at
   hesa_metadata:
     - course_programme_title
