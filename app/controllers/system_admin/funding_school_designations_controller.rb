@@ -20,10 +20,10 @@ module SystemAdmin
       params[:academic_year].to_s == "all"
     end
 
-    # The current academic cycle, the two before it and the one after, newest first.
+    # The current academic cycle, the three before it and the one after, newest first.
     def academic_cycles_for_filter
       current_start = AcademicCycle.current.start_date
-      AcademicCycle.where(start_date: current_start.prev_year(2)..current_start.next_year).order(start_date: :desc)
+      AcademicCycle.where(start_date: current_start.prev_year(3)..current_start.next_year).order(start_date: :desc)
     end
 
     def academic_cycle_from_params

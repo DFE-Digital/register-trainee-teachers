@@ -6,6 +6,7 @@ feature "List funding school designations" do
   let!(:current_cycle) { AcademicCycle.current || create(:academic_cycle, :current) }
   let!(:previous_cycle) { academic_cycle_for(current_cycle.start_year - 1) }
   let!(:two_years_ago_cycle) { academic_cycle_for(current_cycle.start_year - 2) }
+  let!(:three_years_ago_cycle) { academic_cycle_for(current_cycle.start_year - 3) }
   let!(:next_cycle) { academic_cycle_for(current_cycle.start_year + 1) }
   let!(:four_years_ago_cycle) { academic_cycle_for(current_cycle.start_year - 4) }
 
@@ -35,13 +36,14 @@ feature "List funding school designations" do
       and_i_do_not_see_schools_from_other_years
     end
 
-    scenario "offers the current academic year, the two before it and the next one" do
+    scenario "offers the current academic year, the three before it and the next one" do
       when_i_visit_the_funding_school_designations_index_page
       then_i_see_the_academic_year_options(
         next_cycle.label,
         current_cycle.label,
         previous_cycle.label,
         two_years_ago_cycle.label,
+        three_years_ago_cycle.label,
       )
     end
 
