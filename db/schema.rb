@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_131224) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_151839) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "citext"
@@ -1189,7 +1189,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_131224) do
     t.boolean "system_admin", default: false
     t.datetime "updated_at", null: false
     t.datetime "welcome_email_sent_at", precision: nil
-    t.index ["dfe_sign_in_uid"], name: "index_users_on_dfe_sign_in_uid", unique: true
+    t.index ["dfe_sign_in_uid"], name: "index_unique_active_dfe_sign_in_uids", unique: true, where: "(discarded_at IS NULL)"
     t.index ["discarded_at"], name: "index_users_on_discarded_at"
     t.index ["dttp_id"], name: "index_unique_active_dttp_users", unique: true, where: "(discarded_at IS NULL)"
     t.index ["email"], name: "index_unique_active_users", unique: true, where: "(discarded_at IS NULL)"

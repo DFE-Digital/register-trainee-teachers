@@ -34,6 +34,9 @@ Rails.application.routes.draw do
   get "/sign-out" => "sign_out#index"
 
   get "/sign-in/user-not-found", to: "sign_in#new"
+  get "/sign-in/account-linked-to-different-dsi",
+      to: "sign_in#account_linked_to_different_dsi",
+      as: :sign_in_account_linked_to_different_dsi
 
   get "request-an-account", to: "request_an_account#index"
 

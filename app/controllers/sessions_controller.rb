@@ -10,13 +10,23 @@ class SessionsController < ApplicationController
     DfESignInUser.begin_session!(session, request.env["omniauth.auth"])
     session[:requested_path] = requested_path.presence
 
-    if current_user
-      DfESignInUsers::Update.call(user: current_user, sign_in_user: sign_in_user)
+    dfe_sign_in_user = DfESignInUser.load_from_session(session)
+    register_user = dfe_sign_in_user&.user
 
-      redirect_to(login_redirect_path)
+    if register_user
+      result = DfESignInUsers::Update.call(user: register_user, sign_in_user: dfe_sign_in_user)
+
+      if result.linking_failed?
+        clear_failed_sign_in
+        redirect_to(sign_in_account_linked_to_different_dsi_path)
+      else
+        redirect_to(login_redirect_path)
+      end
+    elsif dfe_sign_in_user&.dfe_uid_mismatch?
+      clear_failed_sign_in
+      redirect_to(sign_in_account_linked_to_different_dsi_path)
     else
-      session.delete(:requested_path)
-      DfESignInUser.end_session!(session)
+      clear_failed_sign_in
       redirect_to(sign_in_user_not_found_path)
     end
   end
@@ -28,6 +38,11 @@ class SessionsController < ApplicationController
   end
 
 private
+
+  def clear_failed_sign_in
+    session.delete(:requested_path)
+    DfESignInUser.end_session!(session)
+  end
 
   def login_redirect_path
     return organisations_path if current_user.multiple_organisations? || current_user.no_organisation?

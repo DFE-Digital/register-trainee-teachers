@@ -116,9 +116,48 @@ module DfESignInUsers
                             last_name: nil)
         end
 
-        it "does not update the user's details" do
+        it "does not update the user's details but still records last signed in" do
           expect { service }.not_to(change { user.reload.email })
+          expect(user.reload.last_signed_in_at).to be_present
           expect(service).not_to be_successful
+          expect(service).not_to be_linking_failed
+        end
+
+        it "logs the failure with the register user id and reason" do
+          allow(Rails.logger).to receive(:warn)
+
+          service
+
+          expect(Rails.logger).to have_received(:warn).with(
+            a_string_matching(/DSI sign-in: profile update failed for user_id=#{user.id} reason=/),
+          )
+        end
+      end
+
+      context "when the email is already taken by another active user" do
+        let(:user) { create(:user, email: "old@example.com") }
+        let!(:other_user) { create(:user, email: "taken@example.com") }
+
+        let(:sign_in_user) do
+          DfESignInUser.new(email: "taken@example.com",
+                            dfe_sign_in_uid: user.dfe_sign_in_uid,
+                            first_name: "Updated",
+                            last_name: "Name")
+        end
+
+        it "keeps the existing email, stamps last signed in, and logs the failure" do
+          allow(Rails.logger).to receive(:warn)
+
+          service
+
+          user.reload
+          expect(user.email).to eq("old@example.com")
+          expect(user.last_signed_in_at).to be_present
+          expect(service).not_to be_successful
+          expect(service).not_to be_linking_failed
+          expect(Rails.logger).to have_received(:warn).with(
+            a_string_matching(/DSI sign-in: profile update failed for user_id=#{user.id} reason=/),
+          )
         end
       end
     end

@@ -138,6 +138,10 @@ module Features
       @sign_in_user_not_found_page ||= PageObjects::SignInUserNotFound.new
     end
 
+    def sign_in_account_linked_to_different_dsi_page
+      @sign_in_account_linked_to_different_dsi_page ||= PageObjects::SignInAccountLinkedToDifferentDsi.new
+    end
+
     def otp_page
       @otp_page ||= PageObjects::Otp.new
     end

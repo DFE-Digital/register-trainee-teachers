@@ -84,7 +84,7 @@ describe SessionsController do
 
         expect(session[:dfe_sign_in_user]).to be_nil
         expect(user.reload.dfe_sign_in_uid).not_to be_nil
-        expect(response).to redirect_to(sign_in_user_not_found_path)
+        expect(response).to redirect_to(sign_in_account_linked_to_different_dsi_path)
       end
     end
 

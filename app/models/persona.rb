@@ -21,10 +21,10 @@
 #
 # Indexes
 #
-#  index_unique_active_dttp_users  (dttp_id) UNIQUE WHERE (discarded_at IS NULL)
-#  index_unique_active_users       (email) UNIQUE WHERE (discarded_at IS NULL)
-#  index_users_on_dfe_sign_in_uid  (dfe_sign_in_uid) UNIQUE
-#  index_users_on_discarded_at     (discarded_at)
+#  index_unique_active_dfe_sign_in_uids  (dfe_sign_in_uid) UNIQUE WHERE (discarded_at IS NULL)
+#  index_unique_active_dttp_users        (dttp_id) UNIQUE WHERE (discarded_at IS NULL)
+#  index_unique_active_users             (email) UNIQUE WHERE (discarded_at IS NULL)
+#  index_users_on_discarded_at           (discarded_at)
 #
 class Persona < User
   def self.notable_user_ids

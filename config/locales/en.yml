@@ -1132,6 +1132,11 @@ en:
         heading: Already requested access?
         body: If a colleague has already emailed on your behalf, you do not need to do anything else. We will contact you when your account is ready.
       home_button: Return home
+    account_linked_to_different_dsi:
+      heading: Your Register account is linked to a different DfE Sign-in account
+      body: The email address from DfE Sign-in matches a Register account that is already linked to a different DfE Sign-in account. You cannot sign in with this DfE Sign-in account until Register support updates your record.
+      contact_support_html: Contact the Register trainee teachers team at %{link} and ask them to clear the DfE Sign-in ID on your Register account.
+      home_button: Return home
     index:
       heading: Sign in to Register trainee teachers
       body: Use DfE Sign-in to access your account.

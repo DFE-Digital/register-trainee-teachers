@@ -94,6 +94,29 @@ describe User do
       it "is in discarded" do
         expect(User.discarded).to eq([subject])
       end
+
+      it "clears the dfe sign in uid" do
+        expect(subject.reload.dfe_sign_in_uid).to be_nil
+      end
+    end
+
+    context "when a discarded user held the same uid and email as a new user" do
+      let(:email) { "recreated@example.com" }
+      let(:uid) { SecureRandom.uuid }
+      let!(:discarded_user) { create(:user, email: email, dfe_sign_in_uid: uid) }
+
+      before { discarded_user.discard! }
+
+      it "allows a new active user to store that uid on first sign in" do
+        new_user = create(:user, email: email, dfe_sign_in_uid: nil)
+
+        expect {
+          new_user.update_column(:dfe_sign_in_uid, uid)
+        }.not_to raise_error
+
+        expect(new_user.reload.dfe_sign_in_uid).to eq(uid)
+        expect(discarded_user.reload.dfe_sign_in_uid).to be_nil
+      end
     end
   end
 

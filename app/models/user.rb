@@ -21,10 +21,10 @@
 #
 # Indexes
 #
-#  index_unique_active_dttp_users  (dttp_id) UNIQUE WHERE (discarded_at IS NULL)
-#  index_unique_active_users       (email) UNIQUE WHERE (discarded_at IS NULL)
-#  index_users_on_dfe_sign_in_uid  (dfe_sign_in_uid) UNIQUE
-#  index_users_on_discarded_at     (discarded_at)
+#  index_unique_active_dfe_sign_in_uids  (dfe_sign_in_uid) UNIQUE WHERE (discarded_at IS NULL)
+#  index_unique_active_dttp_users        (dttp_id) UNIQUE WHERE (discarded_at IS NULL)
+#  index_unique_active_users             (email) UNIQUE WHERE (discarded_at IS NULL)
+#  index_users_on_discarded_at           (discarded_at)
 #
 class User < ApplicationRecord
   include Discard::Model
@@ -44,6 +44,7 @@ class User < ApplicationRecord
   scope :system_admins, -> { where(system_admin: true) }
 
   before_validation :sanitise_email
+  after_discard :clear_dfe_sign_in_uid
 
   validates :first_name, presence: true
   validates :last_name, presence: true
@@ -88,5 +89,9 @@ private
 
   def sanitise_email
     self.email = email.gsub(/\s+/, "").downcase unless email.nil?
+  end
+
+  def clear_dfe_sign_in_uid
+    update_column(:dfe_sign_in_uid, nil) if dfe_sign_in_uid.present?
   end
 end
