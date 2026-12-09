@@ -38,7 +38,7 @@ RUN apk add --update --no-cache --virtual build-dependencies \
       libpq \
       'libxml2>=2.13.9-r4' \
       shared-mime-info \
-      'sqlite-libs>=3.53.4-r0' \
+      'sqlite-libs>=3.54.1-r0' \
       yaml \
       yarn \
       'zlib>=1.3.2-r1' && \
@@ -104,7 +104,7 @@ RUN apk add --update --no-cache tzdata && \
 RUN addgroup -S appgroup -g 20001 && adduser -S appuser -G appgroup -u 10001
 
 RUN apk add --update --no-cache icu-data-full icu-libs libpq 'libxml2>=2.13.9-r4' \
-    shared-mime-info 'sqlite-libs>=3.53.4-r0' yaml yarn 'zlib>=1.3.2-r1'
+    shared-mime-info 'sqlite-libs>=3.54.1-r0' yaml yarn 'zlib>=1.3.2-r1'
 
 COPY --from=rails-build /usr/local/bundle /usr/local/bundle
 COPY --from=rails-build /app/ .
