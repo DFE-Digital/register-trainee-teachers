@@ -14,7 +14,6 @@ module BulkUpdate
           "last_name" => "last_name",
           "previous_last_name" => "previous_last_name",
           "date_of_birth" => "date_of_birth",
-          "ni_number" => "ni_number",
           "sex" => "sex",
           "email" => "email",
           "nationality" => "nationality",

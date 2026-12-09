@@ -10,6 +10,7 @@ weight: 2
 ### Changes
 
 * Added support for the Teach Learn Change training route (HESA code `22`) for trainees starting from the 2027 to 2028 academic year. `hesa_id` is not required for this route, matching iQTS and HPITT.
+* Removed the `ni_number` column
 
 ## v2026.1 — 20 March 2026
 

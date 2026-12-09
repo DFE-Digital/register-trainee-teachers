@@ -65,18 +65,6 @@
   validation: Mandatory
   validation_notes: https://github.com/DFE-Digital/register-trainee-teachers/blob/main/app/models/api/v2025_0_rc/trainee_attributes.rb#L64
   page_title: Date of birth
-- field_name: ni_number
-  technical: ni_number
-  hesa_alignment: NIN
-  description: This field describes the trainee’s National Insurance number.
-  format: |-
-    9 character length
-
-    A National Insurance number must be made up of 2 letters, 6 numbers and a final
-    letter, which is always A, B, C, or D.
-  example: "`BX586745C`"
-  validation: Optional
-  page_title: NI number
 - field_name: sex
   technical: sex
   hesa_alignment: SEXID
