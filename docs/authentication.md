@@ -32,11 +32,14 @@ Signing in never creates a record. A user with no record is sent to `/sign-in/us
 
 On the first sign in the DSI `sub` is stored on the record as `dfe_sign_in_uid` and from then on
 that is what matches the person to their record instead of their email. A stored ID is never
-overwritten. If the email matches a user that already has a different ID, sign in is refused and
-logged with the Register user id only. When the ID matches and the email from DSI has changed, the
-stored email is updated and that change is logged with the Register user id only. Removing a user
-is a soft delete (`discarded_at`) and every lookup is scoped to `User.kept`, so a removed user
-loses access on their next request.
+overwritten. If the email matches a user that already has a different ID, sign in is refused, the
+user is sent to `/sign-in/account-linked-to-different-dsi`, and the refusal is logged with the
+Register user id only. Support can clear `dfe_sign_in_uid` via the console (see the support
+playbook) so the next sign-in can link again. When the ID matches and the email from DSI has
+changed, the stored email is updated and that change is logged with the Register user id only.
+Removing a user is a soft delete (`discarded_at`) that also clears `dfe_sign_in_uid`. Every lookup
+is scoped to `User.kept`, so a removed user loses access on their next request. The unique index
+on `dfe_sign_in_uid` applies to active users only.
 
 ```mermaid
 sequenceDiagram
@@ -61,7 +64,7 @@ sequenceDiagram
         R->>DB: stamp last_signed_in_at, names, email; store sub only if blank
         R-->>C: redirect to the path first requested
     else email matches a user with a different sub
-        R-->>C: refuse sign in, redirect to /sign-in/user-not-found
+        R-->>C: refuse sign in, redirect to /sign-in/account-linked-to-different-dsi
     else no user
         R-->>C: redirect to /sign-in/user-not-found
     end
@@ -83,9 +86,9 @@ Authentication Flow:
 7. Register resets the session and stores the identity from the ID token (email, sub, name). The
    session itself is kept in the database and the cookie holds only the session id.
 8. Register looks up the user record by DSI sub, falling back to email (case-insensitive). If the
-   email matches a user that already has a different sub, sign in is refused. If there is no
-   record, or sign in is refused, the session is discarded and the client is sent to
-   `/sign-in/user-not-found`.
+   email matches a user that already has a different sub, sign in is refused and the client is
+   sent to `/sign-in/account-linked-to-different-dsi`. If there is no record, the session is
+   discarded and the client is sent to `/sign-in/user-not-found`.
 9. If the user is found, `last_signed_in_at`, email and name are refreshed from DSI. The DSI sub is
    stored only when the record has none. The client is redirected to the path originally
    requested, or to `/organisations` if they belong to more than one.

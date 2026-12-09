@@ -60,7 +60,13 @@ class DfESignInUser
   end
 
   def user
-    @user ||= user_by_uid || user_by_email
+    return @user if defined?(@user)
+
+    @user = user_by_uid || user_by_email
+  end
+
+  def dfe_uid_mismatch?
+    !!@dfe_uid_mismatch
   end
 
   def system_admin?
@@ -87,7 +93,8 @@ private
     )
     return if user.nil?
 
-    if dfe_uid_mismatch?(user)
+    if dfe_uid_mismatch_for?(user)
+      @dfe_uid_mismatch = true
       Rails.logger.warn(
         "DSI sign-in refused: dfe_sign_in_uid mismatch for user_id=#{user.id}",
       )
@@ -97,7 +104,7 @@ private
     user
   end
 
-  def dfe_uid_mismatch?(user)
+  def dfe_uid_mismatch_for?(user)
     return false if persona_sign_in?
 
     user.dfe_sign_in_uid.present? && !uids_match?(user.dfe_sign_in_uid)

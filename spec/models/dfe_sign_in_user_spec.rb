@@ -120,6 +120,16 @@ describe DfESignInUser do
     end
 
     context "when no user matches by uid and the email matches a user with a different uid" do
+      subject(:sign_in_user) do
+        described_class.new(
+          dfe_sign_in_uid: session_uid,
+          email: session_email,
+          first_name: "Example",
+          last_name: "User",
+          provider: provider,
+        )
+      end
+
       let!(:user) do
         create(
           :user,
@@ -129,13 +139,14 @@ describe DfESignInUser do
       end
 
       it "refuses the sign in" do
-        expect(resolved_user).to be_nil
+        expect(sign_in_user.user).to be_nil
+        expect(sign_in_user).to be_dfe_uid_mismatch
       end
 
       it "logs the refusal with the register user id only" do
         allow(Rails.logger).to receive(:warn)
 
-        resolved_user
+        sign_in_user.user
 
         expect(Rails.logger).to have_received(:warn).with(
           "DSI sign-in refused: dfe_sign_in_uid mismatch for user_id=#{user.id}",
