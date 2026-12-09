@@ -127,6 +127,10 @@ Rails.application.routes.draw do
         resource :details, only: %i[edit update]
       end
 
+      # Early years teacher degree apprenticeship: the employing setting's URN
+      # question and details page are now one page, at employing-schools/edit.
+      get "employing-setting/:page/edit", to: redirect("/trainees/%{trainee_id}/employing-schools/edit"), constraints: { page: /urn|details/ }
+
       resource :training_details, concerns: :confirmable, only: %i[edit update], path: "/training-details"
       resource :course_years, only: %i[edit update], path: "/course-years"
       resource :publish_course_details, only: %i[edit update], path: "/publish-course-details" do
@@ -162,6 +166,7 @@ Rails.application.routes.draw do
 
       namespace :funding do
         concerns :confirmable
+        resource :funding_eligibility, only: %i[edit update], path: "/funding-eligibility"
         resource :training_initiative, only: %i[edit update], path: "/training-initiative"
         resource :bursary, only: %i[edit update], path: "/bursary"
       end
@@ -219,6 +224,7 @@ Rails.application.routes.draw do
       resource :employing_schools, only: %i[update edit], path: "/employing-schools"
 
       resource :iqts_country, concerns: :confirmable, only: %i[edit update], path: "iqts-country"
+      resource :level_five_declaration, concerns: :confirmable, only: %i[edit update], path: "level-five-declaration"
 
       namespace :apply_applications, path: "/apply-application" do
         resource :trainee_data, only: %i[update edit], path: "/trainee-data"

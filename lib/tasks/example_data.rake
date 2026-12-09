@@ -75,6 +75,22 @@ namespace :example_data do
     # Create some schools
     employing_schools = FactoryBot.create_list(:school, 50)
 
+    # Early years settings, so the EYTDA employing setting search has nurseries to find
+    nursery_settings = [
+      ["121212", "Little Acorns Nursery School", "Leeds", "LS6 2AB"],
+      ["107823", "Brookside Nursery School", "Leeds", "LS8 3QT"],
+      ["121456", "Sunflower Day Nursery", "Harrogate", "HG1 4QT"],
+      ["100512", "Willow Tree Nursery School", "Bradford", "BD5 7JF"],
+      ["103998", "Rainbow Children's Centre and Nursery", "Sheffield", "S2 4PL"],
+      ["112233", "Hillcrest Maintained Nursery School", "Manchester", "M14 6HR"],
+      ["114870", "Riverside Early Years Centre", "York", "YO10 4DG"],
+      ["120345", "Oak Lane Nursery School", "Wakefield", "WF1 3SR"],
+      ["131072", "Busy Bees Nursery Class at Parkfield Primary", "Huddersfield", "HD1 5NQ"],
+      ["140987", "Meadowbank Nursery and Pre-school", "Hull", "HU5 2TT"],
+    ].map do |urn, name, town, postcode|
+      School.find_or_create_by!(urn:) { |school| school.assign_attributes(name:, town:, postcode:) }
+    end
+
     # Create some training partners
     training_partners = FactoryBot.create_list(:training_partner, 50, :school)
 
@@ -191,7 +207,11 @@ namespace :example_data do
             attrs.merge!(provider:) if provider
 
             # Some route-specific logic, but could move into factories too
-            attrs.merge!(employing_school: employing_schools.sample) if EMPLOYING_SCHOOL_ROUTES.include?(route)
+            if route.to_sym == :early_years_teacher_degree_apprenticeship
+              attrs.merge!(employing_school: nursery_settings.sample)
+            elsif EMPLOYING_SCHOOL_ROUTES.include?(route)
+              attrs.merge!(employing_school: employing_schools.sample)
+            end
 
             if enabled_course_routes.include?(route)
 
@@ -339,6 +359,9 @@ namespace :example_data do
         end
       end
     end
+
+    # Review apps: funding to try the funding journeys with (lib/tasks/demo_funding.rake).
+    Rake::Task["example_data:demo_funding"].invoke if Rails.env.review?
   end
 
   desc "Create a smaller set of personas, providers and trainees (approx 10% of full size)"

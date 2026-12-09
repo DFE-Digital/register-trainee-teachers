@@ -20,6 +20,7 @@ module Hesa
         "20" => TRAINING_ROUTE_ENUMS[:early_years_salaried],
         "21" => TRAINING_ROUTE_ENUMS[:hpitt_postgrad],
         "22" => TRAINING_ROUTE_ENUMS[:teach_learn_change],
+        "23" => TRAINING_ROUTE_ENUMS[:early_years_teacher_degree_apprenticeship],
       }.freeze
     end
   end

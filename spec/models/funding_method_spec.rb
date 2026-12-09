@@ -18,7 +18,7 @@ describe FundingMethod do
   end
 
   describe "enums" do
-    it { is_expected.to define_enum_for(:degree_relevance).with_values(relevant: "relevant", unrelated: "unrelated").with_prefix(:degree).backed_by_column_of_type(:string) }
-    it { is_expected.to define_enum_for(:school_disadvantage).with_values(disadvantaged: "disadvantaged", non_disadvantaged: "non_disadvantaged").with_prefix(:school).backed_by_column_of_type(:string) }
+    it { is_expected.to define_enum_for(:degree_relevance).with_values(relevant: 0, unrelated: 1).with_prefix(:degree).backed_by_column_of_type(:integer) }
+    it { is_expected.to define_enum_for(:school_disadvantage).with_values(disadvantaged: 0, non_disadvantaged: 1).with_prefix(:school).backed_by_column_of_type(:integer) }
   end
 end

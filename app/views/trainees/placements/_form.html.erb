@@ -18,34 +18,55 @@
       <%= f.hidden_field :school_id, id: "school-id" %>
       <%= f.govuk_text_field(
         :school_search,
-        label: { text: "Search for a school by its unique reference number (URN), name or postcode" },
+        label: { text: route_t(@placement_form.trainee, "placements_wording.search_label") },
         "data-field" => "schools-autocomplete",
         width: "two-thirds",
         class: "govuk-input govuk-!-width-two-thirds",
       ) %>
       <div id="schools-autocomplete-element" data-default-value="<%= @placement_form.school_name %>" class="app-!-autocomplete--max-width-two-thirds"></div>
 
-      <%= govuk_details(summary_text: "Placement school or setting is not listed", open: @placement_form.open_details?) do %>
+      <%= govuk_details(summary_text: route_t(@placement_form.trainee, "placements_wording.not_listed"), open: @placement_form.open_details?) do %>
         <%= f.govuk_text_field(
           :name,
-          label: { text: "School or setting name", size: "s" },
+          label: { text: route_t(@placement_form.trainee, "placements_wording.name_label"), size: "s" },
           width: "two-thirds",
           autocomplete: :off,
         ) %>
 
         <%= f.govuk_text_field(
           :urn,
-          label: { text: "School unique reference number (URN) - if it has one", size: "s" },
+          label: { text: route_t(@placement_form.trainee, "placements_wording.urn_label"), size: "s" },
           width: "one-third",
           autocomplete: :off,
         ) %>
 
-        <%= f.govuk_text_field(
-          :postcode,
-          label: { text: "Postcode (optional)", size: "s" },
-          class: "govuk-input--width-10 app-!-uppercase",
-          autocomplete: :off,
-        ) %>
+        <%= f.govuk_fieldset(legend: { text: "Address", size: "s" }) do %>
+          <%= f.govuk_text_field(
+            :address_line_one,
+            label: { text: "Address line 1" },
+            autocomplete: :off,
+          ) %>
+
+          <%= f.govuk_text_field(
+            :address_line_two,
+            label: { text: "Address line 2 (optional)" },
+            autocomplete: :off,
+          ) %>
+
+          <%= f.govuk_text_field(
+            :town_city,
+            label: { text: "Town or city" },
+            width: "two-thirds",
+            autocomplete: :off,
+          ) %>
+
+          <%= f.govuk_text_field(
+            :postcode,
+            label: { text: "Postcode" },
+            class: "govuk-input--width-10 app-!-uppercase",
+            autocomplete: :off,
+          ) %>
+        <% end %>
       <% end %>
 
       <%= f.govuk_submit("Continue") %>

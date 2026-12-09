@@ -45,12 +45,12 @@ module SelectPlacementSchool
         elsif search_results.total_count > SchoolSearch::DEFAULT_LIMIT
           content_tag(:span, "Showing the first #{SchoolSearch::DEFAULT_LIMIT} results. ").concat(
             govuk_link_to("Try narrowing down your search", search_again_path).concat(
-              content_tag(:span, " if the school you’re looking for is not listed."),
+              content_tag(:span, RouteTerminology.t(trainee, "placements_wording.search_not_listed")),
             ),
           )
         else
           govuk_link_to("Change your search", search_again_path).concat(
-            content_tag(:span, " if the school you’re looking for is not listed."),
+            content_tag(:span, RouteTerminology.t(trainee, "placements_wording.search_not_listed")),
           )
         end
       end

@@ -49,6 +49,8 @@ private
   def when_i_enter_details_for_a_new_school
     fill_in("School or setting name", with: "St. Alice's Primary School", visible: :all)
     fill_in("School unique reference number (URN) - if it has one", with: "654321", visible: :all)
+    fill_in("Address line 1", with: "1 High Street", visible: :all)
+    fill_in("Town or city", with: "Oxford", visible: :all)
     fill_in("Postcode", with: "OX1 1AA", visible: :all)
   end
 
@@ -86,7 +88,8 @@ private
     expect(page).to have_current_path(trainee_review_drafts_path(trainee))
   end
 
+  # The EYTDA's placement pages say "setting" (eytda_placement_settings_spec.rb).
   def valid_training_routes
-    TRAINING_ROUTE_ENUMS.keys - %i[assessment_only early_years_assessment_only]
+    TRAINING_ROUTE_ENUMS.keys - %i[assessment_only early_years_assessment_only early_years_teacher_degree_apprenticeship]
   end
 end

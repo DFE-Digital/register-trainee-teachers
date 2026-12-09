@@ -29,6 +29,29 @@ describe TrainingRouteManager do
     end
   end
 
+  describe "#requires_schools?" do
+    context "with an early years teacher degree apprenticeship trainee", "feature_routes.early_years_teacher_degree_apprenticeship": true do
+      let(:trainee) { build(:trainee, :early_years_teacher_degree_apprenticeship) }
+
+      it "has the section for the employing setting, without a training partner" do
+        expect(subject.requires_schools?).to be true
+        expect(subject.requires_training_partner?).to be false
+      end
+    end
+
+    context "with a training partner route", "feature_routes.provider_led_postgrad": true do
+      let(:trainee) { build(:trainee, :provider_led_postgrad) }
+
+      it { expect(subject.requires_schools?).to be true }
+    end
+
+    context "with the assessment only route" do
+      let(:trainee) { build(:trainee, :assessment_only) }
+
+      it { expect(subject.requires_schools?).to be false }
+    end
+  end
+
   describe "#requires_employing_school?" do
     %w[school_direct_salaried pg_teaching_apprenticeship early_years_salaried teacher_degree_apprenticeship].each do |route|
       context "with the :routes_#{route} feature flag enabled", "feature_routes.#{route}": true do
@@ -158,7 +181,7 @@ describe TrainingRouteManager do
   end
 
   describe "#requires_study_mode?" do
-    (TRAINING_ROUTES.keys - %w[early_years_assessment_only assessment_only]).each do |route|
+    (TRAINING_ROUTES.keys - %w[early_years_assessment_only assessment_only early_years_teacher_degree_apprenticeship]).each do |route|
       context "for route #{route}" do
         let(:trainee) { Struct.new(:training_route).new(route.to_s) }
 
@@ -168,7 +191,7 @@ describe TrainingRouteManager do
       end
     end
 
-    %w[early_years_assessment_only assessment_only].each do |route|
+    %w[early_years_assessment_only assessment_only early_years_teacher_degree_apprenticeship].each do |route|
       context "for route #{route}" do
         let(:trainee) { create(:trainee, route) }
 
@@ -198,7 +221,8 @@ describe TrainingRouteManager do
       end
     end
 
-    (EMPLOYING_SCHOOL_ROUTES - %i[early_years_salaried]).each do |route|
+    # Early years routes need no placements, even when salaried (see above).
+    EMPLOYING_SCHOOL_ROUTES.reject { |route| EARLY_YEARS_TRAINING_ROUTES.key?(route.to_s) }.each do |route|
       context "for salaried route #{route}" do
         let(:trainee) { Struct.new(:training_route).new(TRAINING_ROUTE_ENUMS[route]) }
 
@@ -234,6 +258,18 @@ describe TrainingRouteManager do
 
         it "returns false" do
           expect(subject.requires_placements?).to be false
+        end
+      end
+    end
+  end
+
+  describe "#requires_training_initiative?" do
+    TRAINING_ROUTES.each_key do |route|
+      context "for route #{route}" do
+        let(:trainee) { Struct.new(:training_route).new(route.to_s) }
+
+        it "is false only for the early years teacher degree apprenticeship" do
+          expect(subject.requires_training_initiative?).to be(route.to_s != "early_years_teacher_degree_apprenticeship")
         end
       end
     end

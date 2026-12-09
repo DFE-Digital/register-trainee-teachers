@@ -49,6 +49,8 @@ en:
   funding:
     view:
       title: Funding
+      funding_eligibility: &funding_eligibility Funding eligibility
+      amount_not_signed_off: Amount not signed off
       training_initiative: &training_initiative Training initiative
       funding_method: &funding_method Funding method
       bursary_applied_for: "%{subject} bursary"
@@ -57,6 +59,10 @@ en:
       tiered_grant_applied_for: Grant applied for
       no_bursary_applied_for: Not funded
       no_grant_applied_for: Not grant funded
+      # The early years teacher degree apprenticeship's Employer Support Grant.
+      esg_applied_for: Employer Support Grant (ESG)
+      esg_amounts: "Estimated ESG amount:"
+      no_esg_applied_for: Not ESG funded
       no_funding_available: Not applicable
       fund_code: Fund code
       applying_for_bursary: Applying for bursary
@@ -111,6 +117,7 @@ en:
   schools:
     view:
       summary_title: Training partners
+      employing_setting_summary_title: Employing setting
       training_partner: &training_partner Training partner
       employing_school: &employing_school Employing school
   record_details:
@@ -149,6 +156,15 @@ en:
     view:
       title: International training details
       iqts_country: &iqts_country Country or territory of training
+  level_five_declaration:
+    view:
+      title: &level_five_declaration Level 5 declaration
+      level_five_qualification: &level_five_qualification Year 2 entry
+      course_duration: Course duration
+      itt_start_date: Course start date
+      expected_end_date: Expected end date
+      "yes": "Yes"
+      "no": "No"
   deferral_details:
     view:
       defer_date_label: Date of deferral
@@ -312,6 +328,10 @@ en:
       age_range: Age range
       itt_start_date: ITT start date
       itt_end_date: Expected end date
+      course_length: Course length
+      course_length_confirmed:
+        level_five: Confirmed as longer than the usual %{length} for Year 2 entry
+        no_level_five: Confirmed as longer than the usual %{length}
       route: Training route
       course_details: Course details
       details_not_on_publish: Course details added manually
@@ -330,6 +350,8 @@ en:
       summary_title: Schools
       training_partner_key: Training partner
       employing_school_key: Employing school
+      employing_setting_key: Employing setting
+      no_urn: No URN
     placement_detail: &placement_detail
       title: Placement details
       placement_1: First placement
@@ -440,6 +462,8 @@ en:
           new: Add undergraduate degree
         iqts_country:
           edit: Which country or territory is the trainee studying in?
+        level_five_declaration:
+          edit: Level 5 declaration
         outcome_date:
           edit: "When did the trainee’s QTS status change?"
           eyts_edit: "When did the trainee’s EYTS status change?"
@@ -504,13 +528,22 @@ en:
           index: Select the employing school
           edit: Employing school
           edit_assessment_only: What is the trainee’s employing school?
+          # Early years teacher degree apprenticeship.
+          edit_employing_setting: What is the trainee’s employing setting?
+        # Early years teacher degree apprenticeship: the employing setting.
+        employing_settings:
+          index: Select the employing setting
         funding:
           training_initiatives:
             edit: Training initiatives
+          funding_eligibilities:
+            edit: *funding_eligibility
           bursaries:
             edit: Funding
           grants:
             edit: Grant funding
+            # The early years teacher degree apprenticeship's grant.
+            esg: Employer Support Grant (ESG) funding
         language_specialisms:
           edit: Choose subject specialisms
         subject_specialisms:
@@ -609,6 +642,7 @@ en:
           applying_for_grant: Funding method updated
           applying_for_bursary: Funding method updated
           iqts_country: Country or territory of training updated
+          level_five_qualification: Level 5 qualification updated
           hesa_editable: Editing enabled
           accredited_provider_change: "Accredited provider changed from %{old_accredited_provider} to %{new_accredited_provider}"
         degree:
@@ -656,6 +690,7 @@ en:
         funding: Funding details
         funding_inactive: Funding details cannot be started yet
         iqts_country: International training details
+        level_five_declaration: *level_five_declaration
       statuses:
         not_provided: not provided
         incomplete: not started
@@ -688,6 +723,7 @@ en:
             early_years_salaried: *training_partner_and_employing_school
             early_years_undergrad: *training_partner
             teacher_degree_apprenticeship: *training_partner_and_employing_school
+            early_years_teacher_degree_apprenticeship: Employing setting
             assessment_only: Employing school
     personas:
       view:
@@ -729,6 +765,11 @@ en:
         course_details: Course details
         study_mode: Full time or part time
   views:
+    # Early years teacher degree apprenticeship: GOV.UK guidance for training providers,
+    # linked from the funding and placements pages.
+    eytda_guidance:
+      url: https://www.gov.uk/government/publications/early-years-teacher-degree-apprenticeship-guidance-for-training-providers
+      placements_link_text: Read the EYTDA guidance for training providers
     provider:
       delete: "Provider successfully deleted"
     all_records: All records
@@ -769,6 +810,7 @@ en:
         itt_start_date: *course_path
         itt_end_date: *course_path
         main_age_range: *course_path
+        funding_eligibility: edit_trainee_funding_funding_eligibility_path
         training_initiative: edit_trainee_funding_training_initiative_path
         applying_for_bursary: &funding_method_path edit_trainee_funding_bursary_path
         applying_for_grant: *funding_method_path
@@ -788,6 +830,9 @@ en:
         employing_school_name: edit_trainee_employing_schools_path
         employing_school_urn: edit_trainee_employing_schools_path
         employing_school_postcode: edit_trainee_employing_schools_path
+        employing_school_address_line_one: edit_trainee_employing_schools_path
+        employing_school_address_line_two: edit_trainee_employing_schools_path
+        employing_school_town: edit_trainee_employing_schools_path
         query: edit_trainee_employing_schools_path
         school_id: *training_partner_path
         trainee_start_date: &trainee_start_date_path edit_trainee_start_date_path
@@ -796,6 +841,7 @@ en:
         study_mode: *course_path
         primary_course_subjects: *course_path
         iqts_country: edit_trainee_iqts_country_path
+        level_five_qualification: edit_trainee_level_five_declaration_path
         placement_detail: trainee_placements_confirm_path
         placements: trainee_placements_confirm_path
         degree_ids: trainee_degrees_confirm_path
@@ -828,6 +874,7 @@ en:
         main_age_range: *course_age_range
         itt_start_date: *itt_start_date
         itt_end_date: *itt_end_date
+        funding_eligibility: *funding_eligibility
         training_initiative: *training_initiative
         applying_for_bursary: *funding_method
         applying_for_grant: *funding_method
@@ -846,6 +893,9 @@ en:
         employing_school_name: *employing_school
         employing_school_urn: *employing_school
         employing_school_postcode: *employing_school
+        employing_school_address_line_one: *employing_school
+        employing_school_address_line_two: *employing_school
+        employing_school_town: *employing_school
         query: *employing_school
         school_id: *training_partner
         training_partner_id: *training_partner
@@ -856,6 +906,7 @@ en:
         study_mode: *study_mode
         primary_course_subjects: *course_subject
         iqts_country: Country or territory of training
+        level_five_qualification: *level_five_qualification
         placement_detail: Placement details
         placements: Placements
         degree_ids: Degrees
@@ -976,6 +1027,9 @@ en:
           disabled: Yes, they shared that they’re disabled
           no_disability: They shared that they’re not disabled
       placement_details:
+        eytda_requirements:
+          intro: Trainees must meet the programme’s placement requirements before they can be awarded early years teacher status (EYTS).
+          any_time: These can be added at any time.
         label_names:
           has_placement_detail: "Yes, I can add at least one of them now"
           no_placement_detail: "No, I’ll add them later"
@@ -1033,7 +1087,151 @@ en:
           pg_teaching_apprenticeship: teaching apprenticeship postgrad
           provider_led_undergrad: primary and secondary undergrad
           teacher_degree_apprenticeship: teaching apprenticeship
+      # Trainees::CoursePrerequisites: what course details depend on.
+      course_prerequisites:
+        level_five_declaration:
+          summary: Complete the Level 5 declaration before you add course details
+          task: Complete this section before adding course details
+          hint: Complete the Level 5 declaration first
       funding:
+        amount_not_signed_off:
+          title: Amount not signed off
+          heading: Funding amounts for %{academic_year} haven’t been signed off. You can add funding once they have.
+          draft_heading: These amounts are from the %{academic_year} draft and haven’t been signed off. Use them for testing only. You can’t request a TRN with them.
+          trn_blocked: Funding uses %{academic_year} amounts that haven’t been signed off. You can’t request a TRN until they have.
+        # FundingManager#funding_prerequisites: details the funding depends on.
+        prerequisites:
+          degree:
+            summary: Funding for this route requires the previous degree to be completed first
+            task: Complete the degree before adding funding
+          employing_school:
+            summary: Funding for this route requires the employing school to be completed first
+            task: Complete the employing school before adding funding
+        # Funding::RecheckAfterChange and Trainees::RecheckAfterCourseChange: the course details,
+        # degree or employing school changed after the funding (or employing school) was added.
+        recheck:
+          changes:
+            level_five_declaration: level 5 declaration
+            course_details: course details
+            degree: degree
+            employing_school: employing school
+          # The draft record banner heading names each section to check again.
+          sections:
+            course_details: course details
+            funding: funding
+            schools: employing school
+          heading: Check the %{sections} again
+          heading_removed: Add the funding again
+          heading_removed_and_check: Add the funding and check the %{sections} again
+          link: Check the funding
+          link_course_details: Check the course details
+          link_schools: Check the employing school
+          link_removed: Add the funding
+          draft_record: The %{changed} changed, so check the funding is still right.
+          draft_record_course_details: The level 5 declaration changed, so check the course details are still right.
+          draft_record_course_details_and_funding: The level 5 declaration changed, so check the course details and funding are still right.
+          draft_record_course_details_and_funding_removed: The level 5 declaration changed, so check the course details are still right. The funding was removed, so add it again.
+          draft_record_schools: The course details changed, so check the employing school is still right.
+          draft_record_both: The course details changed, so check the funding and employing school are still right.
+          draft_record_removed:
+            route: The training route changed, so the funding was removed.
+            subject: The course subject changed, so the funding was removed.
+            course_details: The course details changed, so the funding was removed.
+            level_five_declaration: The level 5 declaration changed, so the funding was removed.
+          task: "%{changed} changed. Check and confirm the funding"
+          task_removed:
+            route: Training route changed. Add the funding again
+            subject: Course subject changed. Add the funding again
+            course_details: Course details changed. Add the funding again
+            level_five_declaration: Level 5 declaration changed. Add the funding again
+          task_schools: Course details changed. Check and confirm the employing school
+          task_course_details: Level 5 declaration changed. Check and confirm the course details
+          confirm_heading: The %{changed} changed after the funding was added
+          confirm_body: Check the funding below is still right, change it if you need to, then confirm the section is complete.
+          confirm_heading_course_details: The level 5 declaration changed after the course details were added
+          confirm_body_course_details: Check the course details below are still right, especially the expected end date, change them if you need to, then confirm the section is complete.
+          trn_course_details: Course details needs to be confirmed again because the level 5 declaration changed
+          confirm_heading_schools: The course details changed after the employing school was added
+          confirm_body_schools: Check the training partner and employing school are still right, change them if you need to, then confirm the section is complete.
+          trn: Funding needs to be confirmed again because the %{changed} changed
+          trn_schools: Training partner and employing school needs to be confirmed again because the course details changed
+        # Funding eligibility step (funding_eligibility_step flag). One block per
+        # FundingManager#eligibility_content_key. Guidance links use the trainee's year.
+        funding_eligibilities:
+          continue: Continue
+          not_signed_off:
+            description: We’ll ask whether the trainee is eligible for funding once the %{academic_year} funding has been signed off. Continue to the training initiatives.
+          bursary_scholarship:
+            question: Has the trainee been approved for UK Student Finance?
+            hint: This determines whether the trainee can be considered for a bursary or scholarship.
+            description_html: >-
+              Bursaries and scholarships are available to trainees on tuition-fee-based teacher training courses in England that lead to the award of qualified teacher status (QTS).
+            student_finance_html: >-
+              Trainees are only eligible for a bursary or scholarship if they <a class="govuk-link" href="https://www.gov.uk/student-finance/who-qualifies">qualify for student finance criteria</a>.
+            student_finance_offer_exception_html: >-
+              Trainees are only eligible for a bursary or scholarship if they <a class="govuk-link" href="https://www.gov.uk/student-finance/who-qualifies">qualify for student finance criteria</a>, unless they received an offer for a languages or physics course before 5pm on 7 May 2026.
+            guidance_intro: "For information about how to determine if a trainee qualifies for bursary or scholarship funding, refer to the guidance:"
+            guidance_link_text: "Funding: initial teacher training (ITT), academic year %{academic_year}"
+          grant:
+            question: Is the trainee eligible for grant funding?
+            description_html: >-
+              We give grants to ITT providers to contribute to the trainee’s salary and training costs. This applies to trainees on salaried and apprenticeship routes (%{academic_year} academic year).
+            guidance_intro: "For information about grant eligibility for salaried routes, including employment contract requirements, refer to the guidance:"
+            guidance_link_text: "Funding: initial teacher training (ITT), academic year %{academic_year}"
+          training_bursary:
+            question: Is the trainee eligible for a training bursary?
+            description_html: >-
+              The trainee may be eligible for a training bursary, depending on the level of degree they already hold. We pay this bursary to EYITT providers, who forward it to trainees.
+            guidance_intro: "For information about training bursary eligibility and tier determination for Early Years Postgraduate routes, refer to the guidance:"
+            guidance_link_text: "Early years initial teacher training: %{academic_year} funding guidance"
+          training_grant:
+            question: Is the trainee eligible for a training grant?
+            description_html: >-
+              Early years ITT (EYITT) providers will receive training grant funding to cover course fees.
+            guidance_intro: "For information about grant eligibility for Early Years Salaried routes, refer to the guidance:"
+            guidance_link_text: "Early years initial teacher training: %{academic_year} funding guidance"
+          training_grant_by_year:
+            question: Is the trainee eligible for the ESG?
+            description_html: >-
+              Providers receive an Employer Support Grant (ESG) for each year of the EYTDA.
+            guidance_intro: "For information about ESG eligibility, refer to the guidance:"
+            guidance_link_text: EYTDA Employer Support Grant guidance
+          no_funding:
+            description_html: >-
+              There is no bursary, scholarship or grant funding available on the %{route} route for the academic year %{academic_year}.
+            guidance_intro: "For a complete overview of which routes have access to funding in the %{academic_year} academic year, refer to the guidance:"
+            guidance_link_text: "Funding: initial teacher training (ITT), academic year %{academic_year}"
+            contact_html: >-
+              If you believe there is funding available for this route and course, please contact your training provider or email the Department for Education at <a class="govuk-link" href="mailto:itt.funding@education.gov.uk">itt.funding@education.gov.uk</a>.
+          no_funding_early_years:
+            description_html: >-
+              There is no training bursary or training grant available on the %{route} route for the academic year %{academic_year}.
+            guidance_intro: "For a complete overview of which Early Years routes have access to funding in the %{academic_year} academic year, refer to the guidance:"
+            guidance_link_text: "Early years initial teacher training: %{academic_year} funding guidance"
+            contact_html: >-
+              If you believe there is funding available for this route and course, please contact your training provider or email the Department for Education at <a class="govuk-link" href="mailto:itt.funding@education.gov.uk">itt.funding@education.gov.uk</a>.
+          no_funding_eytda:
+            description_html: >-
+              There is no Employer Support Grant (ESG) available on the %{route} route for the academic year %{academic_year}.
+            guidance_intro: "For information about the ESG, refer to the guidance:"
+            guidance_link_text: EYTDA Employer Support Grant guidance
+            contact_html: >-
+              If you believe there is funding available for this route and course, please contact your training provider or email the Department for Education at <a class="govuk-link" href="mailto:itt.funding@education.gov.uk">itt.funding@education.gov.uk</a>.
+          # The type is only for a relevant degree, and the trainee's degree isn't relevant.
+          no_funding_degree:
+            description_html: >-
+              A %{funding_type} isn’t available for %{subject} because the trainee’s degree (%{degree}) isn’t relevant to the subject. There’s no other funding for %{subject} on this route.
+            guidance_intro: "For information about which degrees are relevant to each subject in the %{academic_year} academic year, refer to the guidance:"
+            guidance_link_text: "Funding: initial teacher training (ITT), academic year %{academic_year}"
+            contact_html: >-
+              If you believe the trainee’s degree is relevant to the subject, please contact your training provider or email the Department for Education at <a class="govuk-link" href="mailto:itt.funding@education.gov.uk">itt.funding@education.gov.uk</a>.
+          no_funding_subject:
+            description_html: >-
+              There is no bursary, scholarship or grant funding available for %{subject} on the %{route} route for the academic year %{academic_year}.
+            guidance_intro: "For information about which subjects have funding in the %{academic_year} academic year, refer to the guidance:"
+            guidance_link_text: "Funding: initial teacher training (ITT), academic year %{academic_year}"
+            contact_html: >-
+              If you believe there is funding available for this route and subject, please contact your training provider or email the Department for Education at <a class="govuk-link" href="mailto:itt.funding@education.gov.uk">itt.funding@education.gov.uk</a>.
         training_initiatives:
           title: Is the trainee on any of these training initiatives?
           title_two: Is the trainee on either of these training initiatives?
@@ -1042,6 +1240,16 @@ en:
             They provide incentives and support for people training to teach.<br><br>
             If you’re not sure if the trainee is on an initiative you could check with a colleague or ask the trainee directly.
         bursaries:
+          # FundingManager#degree_explanation and #employing_school_explanation.
+          explanation:
+            degree:
+              relevant: The trainee’s degree in %{degree} is relevant or related to their %{subject} ITT course.
+              not_relevant:
+                one: The trainee’s degree in %{degrees} is not relevant or related to their %{subject} ITT course.
+                other: The trainee’s degrees in %{degrees} are not relevant or related to their %{subject} ITT course.
+            employing_school:
+              listed: The employing school, %{school}, is a secondary school or special school we have identified as having a high need for teachers.
+              not_listed: The employing school, %{school}, is not a secondary school or special school we have identified as having a high need for teachers.
           non_tiered:
             description: The trainee may be able to get funding for their %{subject} course.
             early_years_description: "%{training_route} has a bursary available of %{amount}. You need to check if the trainee is eligible for this bursary."
@@ -1053,7 +1261,15 @@ en:
           grant:
             description: The trainee may be able to get funding for their %{subject} course.
             early_years_description: "%{training_route} has a grant available of %{amount}. You need to check if the trainee is eligible for this grant."
+            # The yearly text is the early years teacher degree apprenticeship's Employer Support Grant (ESG).
+            yearly_description: The ESG is available for each training year of the EYTDA. You need to check if the trainee is eligible for it.
+            yearly_heading: ESG amount for trainees starting in %{academic_year}
+            level_five_years: The trainee enters the EYTDA at Year %{first_year}, so their course is %{years} years and they get the ESG for Year %{first_year} and Year %{last_year}.
+            carried_forward: These amounts were set for %{academic_year} and apply to trainees starting in later years until new amounts are added.
             title: Choose funding type
+          early_years_salaried_grant:
+            question: Should the provider be awarded a grant?
+            description: "Early years graduate employment based has a grant available of %{total}. This is made up of a %{training_grant} training grant paid to the provider and a %{employer_incentive} employer incentive paid to the trainee’s employer."
           tiered:
             description: Early years graduate entry has bursaries available. You need to check if the trainee is eligible for any of these.
             title: Funding type
@@ -1082,6 +1298,8 @@ en:
           grant:
             label: Grant (up to %{amount})
             hint: You apply on behalf of the trainee.
+            yearly_label: Yes, apply for the ESG
+            yearly_hint: You apply on behalf of the trainee. The ESG is paid each training year. This trainee is in %{training_year}.
             none:
               label: None
   landing_page:
@@ -1238,6 +1456,11 @@ en:
         study_mode_label: Full time or part time?
         study_mode_full_time: Full time
         study_mode_part_time: Part time
+        eytda:
+          study_mode_label: Study mode
+          study_mode: Full-time
+          itt_start_date_label: Course start date
+          itt_end_date_label: Expected end date
       primary_phase:
         subject_label: Subject
         primary_with_another_label: Primary with another subject
@@ -1289,6 +1512,21 @@ en:
             <p class="govuk-body">If the employing school is missing from the list, try searching for its unique reference number (URN) on <a target="_blank" rel="noreferrer noopener" class="govuk-link" href="https://get-information-schools.service.gov.uk/">Get information about schools (opens in a new tab)</a>.</p>
             <p class="govuk-body">If you still cannot find the school, contact %{contact_link}</a></p>
             <p class="govuk-body">You do not need to provide an employing school if the trainee is funded or employed privately.</p>
+      # Early years teacher degree apprenticeship: the employing setting, searched for or typed in.
+      employing_setting:
+        heading: What is the trainee’s employing setting?
+        lede: Enter the early years setting or nursery where the trainee works.
+        search_label: Search for a setting by its unique reference number (URN), name or postcode
+        not_listed: Employing setting is not listed
+        name: Setting name
+        urn: Setting unique reference number (URN) - if it has one
+        urn_hint: Early years settings in England have a unique reference number (URN) if they are registered with Ofsted.
+        address: Address
+        address_line_one: Address line 1
+        address_line_two: Address line 2 (optional)
+        town: Town or city
+        postcode: Postcode
+        gias_help_html: <p class="govuk-body">If the setting is missing from the list, try searching for its URN on <a target="_blank" rel="noreferrer noopener" class="govuk-link" href="https://get-information-schools.service.gov.uk/">Get information about schools (opens in a new tab)</a>.</p>
       edit_assessment_only:
         heading: What is the trainee’s employing school?
         lede: Enter their most recent employing school, or the school they will be observed in during the assessment period.
@@ -1323,6 +1561,7 @@ en:
           postgrad_fee_funded: Postgraduate (fee funded)
           postgrad_salaried: Postgraduate (salaried)
           undergrad_fee_funded: Undergraduate (fee funded)
+          undergrad_salaried: Undergraduate (salaried)
           other: Other
     start_statuses:
       edit:
@@ -1362,6 +1601,15 @@ en:
       edit:
         label: Which country or territory is the trainee studying in?
         hint: If the trainee is studying in more than one country or territory, choose the one where they’ll spend the most time.
+    level_five_declarations:
+      edit:
+        heading: Level 5 declaration
+        standard_duration: The Early Years Teacher Degree Apprenticeship (EYTDA) normally takes 33 months to complete.
+        year_two_entry: Trainees who hold a Level 5 Early Years Lead Practitioner qualification can enter the EYTDA at Year 2 and complete it in 21 months instead of 33 months. This is the only Level 5 qualification that allows Year 2 entry.
+        change_warning: If you change this answer, the course details will need to be checked and confirmed again, and the funding will be removed so you can add it again.
+        question: Will the trainee enter the EYTDA at Year 2 and complete it in 21 months?
+        "yes": "Yes"
+        "no": "No"
     withdrawals:
       start:
         show:
@@ -1443,6 +1691,7 @@ en:
           teach_learn_change: &teach_learn_change Teach Learn Change
           opt_in_undergrad: Opt-in (undergraduate)
           teacher_degree_apprenticeship: &teacher_degree_apprenticeship Teacher degree apprenticeship (salaried)
+          early_years_teacher_degree_apprenticeship: Early Years Teacher Degree Apprenticeship (EYTDA)
           itt: &itt_routes
             assessment_only: Assessment only
             early_years_assessment_only: Early years assessment only
@@ -1459,6 +1708,7 @@ en:
             teach_learn_change: *teach_learn_change
             opt_in_undergrad: Opt-in
             teacher_degree_apprenticeship: *teacher_degree_apprenticeship
+            early_years_teacher_degree_apprenticeship: Early Years Teacher Degree Apprenticeship (salaried)
         states:
           draft: Draft
           apply_draft: Apply Draft
@@ -1620,6 +1870,7 @@ en:
           attributes:
             school_id:
               blank: Select a placement school
+              eytda_blank: Select a placement setting
         feedback_form:
           attributes:
             satisfaction_level:
@@ -1853,6 +2104,13 @@ en:
             date:
               blank: &withdrawal_date_blank Enter the date the trainee withdrew
               invalid: *withdrawal_date_blank
+        funding/eligibility_form:
+          attributes:
+            funding_eligibility:
+              blank: Select the funding eligibility for this trainee
+              inclusion: Select the funding eligibility for this trainee
+            custom_applying_for_grant:
+              inclusion: Select if the provider should be awarded a grant
         funding/training_initiatives_form:
           attributes:
             training_initiative:
@@ -1912,12 +2170,22 @@ en:
           attributes:
             school_id:
               blank: Select an existing school or enter the details for a new school
+              eytda_blank: Select an existing setting or enter the details for a new setting
             school:
               blank: Select an existing school or enter the details for a new school
+              eytda_blank: Select an existing setting or enter the details for a new setting
             name:
               blank: Enter a school name
+              eytda_blank: Enter a setting name
             urn:
               invalid_format: "Enter a valid school unique reference number (URN). It should be 6 digits long."
+              eytda_invalid_format: "Enter a valid setting unique reference number (URN). It should be 6 digits long."
+            address_line_one:
+              blank: Enter address line 1, typically the building and street
+            town_city:
+              blank: Enter town or city
+            postcode:
+              blank: Enter postcode
         study_modes_form:
           attributes:
             study_mode:
@@ -1964,15 +2232,33 @@ en:
               hint_html:
                 <p class="govuk-body govuk-hint">The start date of the Initial Teacher Training part of their course.</p>
                 <p class="govuk-body govuk-hint">For example, 11 3 %{year}</p>
+              eytda_hint_html:
+                <p class="govuk-body govuk-hint">The start date of their EYTDA course.</p>
+                <p class="govuk-body govuk-hint">For example, 11 3 %{year}</p>
             itt_end_date:
               blank: Enter an Expected end date
-              future: Enter an Expected end date closer to today
+              future: Enter an Expected end date in %{year} or earlier
               invalid: Enter a valid Expected end date
               too_old: Enter a valid Expected end date
               before_or_same_as_start_date: The Expected end date must be after the start date
               hint_html:
                 <p class="govuk-body govuk-hint">The end date of the Initial Teacher Training part of their course.</p>
                 <p class="govuk-body govuk-hint">For example, 11 3 %{year}</p>
+              eytda_hint_html:
+                <p class="govuk-body govuk-hint">The end date of their EYTDA course.</p>
+                <p class="govuk-body govuk-hint">For example, 11 3 %{year}</p>
+            # EYTDA: an end date later than the usual 21 or 33 months set by the Level 5 declaration.
+            extended_course_confirmed:
+              blank: Confirm the EYTDA will take longer than %{length}
+              heading: Check the expected end date
+              warning_standard:
+                - The standard EYTDA takes 33 months, but the expected end date is later than that.
+                - Check the start and end dates. If they’re right, confirm the longer course.
+              warning_year_two:
+                - You said the trainee will enter at Year 2, so the EYTDA should normally take 21 months.
+                - Check the expected end date. If it’s right, confirm the longer course.
+              legend: Course length
+              label: I confirm the EYTDA will take longer than %{length}
         publish_course_details_form:
           attributes:
             course_uuid:
@@ -2080,6 +2366,21 @@ en:
               blank: Enter a school or setting name
             employing_school_urn:
               invalid_format: Enter a valid school unique reference number (URN). It should be 6 digits long.
+        schools/employing_setting_form:
+          attributes:
+            query:
+              blank: Enter the setting’s unique reference number (URN), name or postcode
+            employing_school_urn:
+              invalid_format: Enter a URN using only letters and numbers
+            employing_school_name:
+              blank: Enter the name of the employing setting
+            employing_school_address_line_one:
+              blank: Enter address line 1, typically the building and street
+            employing_school_town:
+              blank: Enter town or city
+            employing_school_postcode:
+              blank: Enter postcode
+              invalid: Enter a real postcode
         schools/form_validator:
           attributes:
             training_partner_id:
@@ -2098,6 +2399,8 @@ en:
               blank: Enter a partner unique reference number (URN), name or postcode
         funding/form_validator:
           attributes:
+            funding_eligibility:
+              blank: Select the funding eligibility for this trainee
             training_initiative:
               blank: Select if the trainee is on a training initiative
             applying_for_grant:
@@ -2126,6 +2429,10 @@ en:
           attributes:
             iqts_country:
               blank: Enter the country or territory the trainee is studying in
+        level_five_declaration_form:
+          attributes:
+            level_five_qualification:
+              inclusion: Select yes if the trainee will enter the EYTDA at Year 2
         otp_form:
           attributes:
             email:
@@ -2231,6 +2538,8 @@ en:
             course_age_range:
               early_years_invalid: is invalid. It should be `13920` for the training_route provided
               reserved_for_early_years: is invalid. It can only be used for early years training routes
+            course_year:
+              training_year_invalid: must be the year of training, from 1 to %{training_years}, for the training_route provided
             fund_code:
               ineligible: is not valid for this trainee
             funding_method:
@@ -2319,6 +2628,12 @@ en:
         create:
           success: *file_uploaded
   system_admin:
+    funding_schools:
+      destroy:
+        locked: This year's school list is locked and cannot be changed.
+    relevant_degrees:
+      destroy:
+        locked: This year is locked and cannot be changed.
     users:
       create:
         success: User has been successfully added.
@@ -2362,3 +2677,13 @@ en:
       hesa_updated_at_inset: Last updated from HESA on %{date}
       qts_award_level: QTS
       eyts_award_level: EYTS
+  # The placement journey's wording. The EYTDA says "setting" (config/locales/eytda.en.yml).
+  placements_wording:
+    search_label: Search for a school or setting by its unique reference number (URN), name or postcode
+    not_listed: Placement school or setting is not listed
+    name_label: School or setting name
+    urn_label: School unique reference number (URN) - if it has one
+    search_caption: Find school
+    search_legend: School
+    search_not_listed: " if the school you’re looking for is not listed."
+    summary_label: School or setting

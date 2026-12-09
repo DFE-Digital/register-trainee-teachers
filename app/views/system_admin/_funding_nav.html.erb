@@ -1,4 +1,13 @@
-<%= render TabNavigation::View.new(items: [
-  { name: "Funding upload", url: funding_uploads_path },
-  { name: "Relevant degrees", url: relevant_degree_subjects_path },
-]) %>
+<%# Funding sub-navigation, shared across the funding areas. %>
+<%# locals: active — one of :upload, :requirements, :schools, :relevant_degrees, :relevant_degree_subjects (marks current). %>
+<% active = local_assigns[:active] %>
+<% items = [{ name: "Funding upload", url: funding_uploads_path, current: active == :upload }] %>
+<% if FeatureService.enabled?("funding_management") %>
+  <% items += [
+    { name: "Funding requirements", url: funding_management_requirements_path, current: active == :requirements },
+    { name: "Funding schools management", url: funding_management_schools_path, current: active == :schools },
+    { name: "Relevant degree CAH management", url: funding_management_relevant_degrees_path, current: active == :relevant_degrees },
+  ] %>
+<% end %>
+<% items << { name: "Relevant degrees", url: relevant_degree_subjects_path, current: active == :relevant_degree_subjects } %>
+<%= render TabNavigation::View.new(aria_label: "Funding", items: items) %>

@@ -1,0 +1,67 @@
+<%# Early years teacher degree apprenticeship: the apprentice employing setting, searched for or typed in. %>
+<%= render PageTitle::View.new(i18n_key: "trainees.employing_schools.edit_employing_setting", has_errors: @employing_school_form.errors.present?) %>
+
+<%= content_for(:breadcrumbs) do %>
+  <%= render DynamicBackLink::View.new(@trainee, text: t(:back)) %>
+<% end %>
+
+<%= register_form_with model: @employing_school_form, url: trainee_employing_schools_path(@trainee), local: true,
+                       html: { data: { module: "app-schools-autocomplete" } } do |f| %>
+  <%= f.govuk_error_summary %>
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds-from-desktop">
+      <%= render TraineeName::View.new(@trainee) %>
+
+      <h1 class="govuk-heading-l"><%= t(".heading") %></h1>
+      <p class="govuk-body"><%= t(".lede") %></p>
+
+      <%= f.hidden_field :employing_school_id, id: "school-id" %>
+
+      <%= f.govuk_text_field(
+        :query,
+        label: { text: t(".search_label"), size: "s" },
+        value: query,
+        "data-field" => "schools-autocomplete",
+        width: "three-quarters",
+      ) %>
+
+      <div id="schools-autocomplete-element"
+           class="govuk-!-width-three-quarters"
+           data-default-value="<%= @employing_school_form.school_name %>"
+           data-field-name="schools_employing_setting_form[query]"></div>
+
+      <%= govuk_details(summary_text: t(".not_listed"), open: @employing_school_form.open_details?) do %>
+        <%= f.govuk_text_field(
+          :employing_school_name,
+          label: { text: t(".name"), size: "s" },
+          width: "two-thirds",
+          autocomplete: :off,
+        ) %>
+
+        <%= f.govuk_text_field(
+          :employing_school_urn,
+          label: { text: t(".urn"), size: "s" },
+          hint: { text: t(".urn_hint") },
+          width: "one-third",
+          autocomplete: :off,
+        ) %>
+
+        <%= f.govuk_fieldset(legend: { text: t(".address"), size: "s" }) do %>
+          <%= f.govuk_text_field(:employing_school_address_line_one, label: { text: t(".address_line_one") }, autocomplete: :off) %>
+          <%= f.govuk_text_field(:employing_school_address_line_two, label: { text: t(".address_line_two") }, autocomplete: :off) %>
+          <%= f.govuk_text_field(:employing_school_town, label: { text: t(".town") }, width: "two-thirds", autocomplete: :off) %>
+          <%= f.govuk_text_field(:employing_school_postcode, label: { text: t(".postcode") }, class: "govuk-input--width-10 app-!-uppercase", autocomplete: :off) %>
+        <% end %>
+      <% end %>
+
+      <%= t(".gias_help_html") %>
+
+      <%= f.govuk_submit t("continue") %>
+    </div>
+  </div>
+<% end %>
+
+<% unless @trainee.draft? %>
+  <p class="govuk-body"><%= govuk_link_to(t("views.forms.common.cancel_and_return_to_record"), trainee_path(@trainee)) %></p>
+<% end %>
