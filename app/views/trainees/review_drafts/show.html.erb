@@ -7,6 +7,8 @@
   ) %>
 <% end %>
 
+<%= render "recheck_banner", trainee: @trainee %>
+
 <%= render ReviewDraft::View.new(trainee: @trainee) %>
 
 <h2 class="govuk-heading-m">Final check</h2>

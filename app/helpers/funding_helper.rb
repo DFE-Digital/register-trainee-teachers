@@ -9,6 +9,27 @@ module FundingHelper
     can_start_funding_section?(trainee) ? :funding_active : :funding_inactive
   end
 
+  # Soft recheck reasons still outstanding (degree / employing school), or nil.
+  def funding_recheck_changes(trainee)
+    changes = trainee.progress.funding_recheck_changes
+    return if changes.empty? || trainee.progress.funding
+
+    changes
+  end
+
+  # Hard-reset reason until funding answers are entered again, or nil.
+  def funding_removed_reason(trainee)
+    return if trainee.progress.funding
+    return if [
+      trainee.training_initiative,
+      trainee.applying_for_bursary,
+      trainee.applying_for_scholarship,
+      trainee.applying_for_grant,
+    ].any? { |choice| !choice.nil? }
+
+    trainee.progress.funding_removed_reason
+  end
+
   def format_currency(amount)
     number_to_currency(
       amount,
