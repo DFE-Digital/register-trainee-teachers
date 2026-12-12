@@ -48,7 +48,7 @@ describe Api::Trainees::SavePlacementResponse do
       let(:attributes) { Api::V20261::PlacementAttributes.new({}) }
 
       it "returns status unprocessable entity with error response" do
-        expect(subject[:status]).to be(:unprocessable_entity)
+        expect(subject[:status]).to be(:unprocessable_content)
         expect(subject[:json][:data]).to be_blank
         expect(subject[:json][:errors]).to contain_exactly(
           { error: "UnprocessableEntity", message: "name can't be blank" },
@@ -93,7 +93,7 @@ describe Api::Trainees::SavePlacementResponse do
       let(:attributes) { Api::V20261::PlacementAttributes.new({}) }
 
       it "returns status unprocessable entity with error response" do
-        expect(subject[:status]).to be(:unprocessable_entity)
+        expect(subject[:status]).to be(:unprocessable_content)
         expect(subject[:json][:data]).to be_blank
         expect(subject[:json][:errors]).to contain_exactly(
           { error: "UnprocessableEntity", message: "name can't be blank" },
