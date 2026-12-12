@@ -1672,6 +1672,12 @@ en:
               blank: Select month
             file:
               blank: Select a CSV file
+              malformed: The selected file must be a CSV
+              unrecognised_headers: "The selected file has column headings that are not recognised: %{headers}"
+              missing_headers: "The selected file is missing the column headings: %{headers}"
+              blank_values:
+                one: "%{header} is blank in row %{rows}"
+                other: "%{header} is blank in rows %{rows}"
         contact_details_form:
           attributes:
             locale_code:
