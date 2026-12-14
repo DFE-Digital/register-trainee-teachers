@@ -16,7 +16,7 @@ describe Reports::ClaimsDegreeReport do
         csv_string = generate_csv_for_degrees(degrees)
 
         lines = csv_string.split("\n")
-        expect(lines.first).to eq("trn,date_of_birth,nino,subject_code,description")
+        expect(lines.first).to eq("trn,date_of_birth,subject_code,description")
         expect(lines.count).to eq(1)
       end
     end
@@ -31,8 +31,8 @@ describe Reports::ClaimsDegreeReport do
         csv_string = generate_csv_for_degrees(Degree.where(trainee:))
 
         expected_csv = <<~CSV
-          trn,date_of_birth,nino,subject_code,description
-          #{trainee.trn},#{trainee.date_of_birth.iso8601},,100104,Accountancy
+          trn,date_of_birth,subject_code,description
+          #{trainee.trn},#{trainee.date_of_birth.iso8601},100104,Accountancy
         CSV
 
         expect(csv_string.strip).to eq(expected_csv.strip)
@@ -52,9 +52,9 @@ describe Reports::ClaimsDegreeReport do
         csv_string = generate_csv_for_degrees(Degree.where(trainee:))
 
         expected_csv = <<~CSV
-          trn,date_of_birth,nino,subject_code,description
-          #{trainee.trn},#{trainee.date_of_birth.iso8601},#{trainee.hesa_trainee_detail.ni_number},100105,Accounting
-          #{trainee.trn},#{trainee.date_of_birth.iso8601},#{trainee.hesa_trainee_detail.ni_number},100107,Finance
+          trn,date_of_birth,subject_code,description
+          #{trainee.trn},#{trainee.date_of_birth.iso8601},100105,Accounting
+          #{trainee.trn},#{trainee.date_of_birth.iso8601},100107,Finance
         CSV
 
         expect(csv_string.strip).to eq(expected_csv.strip)
@@ -74,7 +74,7 @@ describe Reports::ClaimsDegreeReport do
         csv_string = generate_csv_for_degrees(Degree.where(trainee:))
 
         lines = csv_string.split("\n")
-        expect(lines.first).to eq("trn,date_of_birth,nino,subject_code,description")
+        expect(lines.first).to eq("trn,date_of_birth,subject_code,description")
         expect(lines.count).to eq(1) # Only header, no data rows
       end
     end
