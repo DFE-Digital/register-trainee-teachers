@@ -32,7 +32,7 @@
 module Hesa
   class TraineeDetail < ApplicationRecord
     self.table_name = "hesa_trainee_details"
-    self.ignored_columns += %w[fund_code]
+    self.ignored_columns += %w[fund_code ni_number]
 
     belongs_to :trainee
   end

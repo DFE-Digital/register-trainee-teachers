@@ -327,6 +327,20 @@ describe "`POST /api/v2026.1/trainees` endpoint" do
       end
     end
 
+    context "with ni_number" do
+      let(:params) { { data: data.merge(ni_number: "QQ123456C") } }
+
+      before do
+        post endpoint, params: params.to_json, headers: { Authorization: token, **json_headers }
+      end
+
+      it "creates the trainee without storing the ni_number" do
+        expect(response).to have_http_status(:created)
+        expect(response.parsed_body[:data]).to have_key(:ni_number)
+        expect(response.parsed_body[:data][:ni_number]).to be_nil
+      end
+    end
+
     context "with provider_trainee_id" do
       let(:params) do
         {
