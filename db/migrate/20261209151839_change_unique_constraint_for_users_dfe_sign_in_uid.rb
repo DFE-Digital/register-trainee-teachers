@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class ChangeUniqueConstraintForUsersDfESignInUid < ActiveRecord::Migration[7.2]
+class ChangeUniqueConstraintForUsersDfESignInUid < ActiveRecord::Migration[8.1]
   disable_ddl_transaction!
 
   def up

@@ -37,7 +37,7 @@ module DfESignInUsers
       end
 
       self
-    rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
+    rescue ActiveRecord::RecordNotUnique
       handle_failed_update
       self
     end
