@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_140637) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_154054) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "citext"
@@ -642,7 +642,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_140637) do
     t.string "last_name"
     t.string "mode"
     t.string "nationality"
-    t.string "ni_number"
     t.string "numhus"
     t.string "pg_apprenticeship_start_date"
     t.json "placements"
@@ -680,7 +679,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_140637) do
     t.jsonb "hesa_disabilities", default: {}
     t.string "itt_aim"
     t.string "itt_qualification_aim"
-    t.string "ni_number"
     t.date "pg_apprenticeship_start_date"
     t.string "previous_last_name"
     t.bigint "trainee_id", null: false

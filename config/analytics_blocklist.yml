@@ -341,7 +341,6 @@ shared:
     - allocated_place
     - provider_course_id
     - initiatives_two
-    - ni_number
     - numhus
     - previous_surname
     - surname16
@@ -363,7 +362,6 @@ shared:
     - course_age_range
     - pg_apprenticeship_start_date
     - funding_method
-    - ni_number
     - additional_training_initiative
     - created_at
     - updated_at

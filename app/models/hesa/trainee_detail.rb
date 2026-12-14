@@ -13,7 +13,6 @@
 #  hesa_disabilities              :jsonb
 #  itt_aim                        :string
 #  itt_qualification_aim          :string
-#  ni_number                      :string
 #  pg_apprenticeship_start_date   :date
 #  previous_last_name             :string
 #  created_at                     :datetime         not null
