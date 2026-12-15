@@ -43,7 +43,6 @@
 #  last_name                    :string
 #  mode                         :string
 #  nationality                  :string
-#  ni_number                    :string
 #  numhus                       :string
 #  pg_apprenticeship_start_date :string
 #  placements                   :json

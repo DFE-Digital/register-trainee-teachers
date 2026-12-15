@@ -9,7 +9,6 @@ module Api
         course_study_mode
         funding_method
         hesa_disabilities
-        ni_number
         trainee_id
         created_at
         updated_at

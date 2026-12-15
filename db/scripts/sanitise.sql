@@ -96,8 +96,7 @@ SET
 UPDATE
   "hesa_trainee_details"
 SET
-  previous_last_name = NULL,
-  ni_number = NULL;
+  previous_last_name = NULL;
 
 -- Users
 UPDATE
