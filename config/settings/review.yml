@@ -26,3 +26,6 @@ api:
 bulk_update:
   add_trainees:
     version: v2027.0
+
+# Temporary override to preview the ITT performance profiles sign-off journey
+sign_off_period: performance_period
