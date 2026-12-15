@@ -22,7 +22,6 @@ RSpec.describe Api::V20261::CreateHesaTraineeDetailService do
                    itt_aim: "001",
                    itt_qualification_aim: "001",
                    fund_code: "7",
-                   ni_number: "AB010203V",
                    previous_surname: "Jones",
                    bursary_level: Hesa::CodeSets::BursaryLevels::POSTGRADUATE_BURSARY,
                    mode: "part_time",
@@ -42,7 +41,7 @@ RSpec.describe Api::V20261::CreateHesaTraineeDetailService do
             subject.call(trainee:)
             trainee.reload
 
-            %i[course_age_range itt_aim itt_qualification_aim pg_apprenticeship_start_date ni_number].each do |attribute|
+            %i[course_age_range itt_aim itt_qualification_aim pg_apprenticeship_start_date].each do |attribute|
               expect(trainee.hesa_trainee_detail.send(attribute)).to eq(student.send(attribute))
             end
 
@@ -77,7 +76,6 @@ RSpec.describe Api::V20261::CreateHesaTraineeDetailService do
                    itt_aim: "001",
                    itt_qualification_aim: "001",
                    fund_code: "7",
-                   ni_number: "AB010203V",
                    bursary_level: Hesa::CodeSets::BursaryLevels::POSTGRADUATE_BURSARY,
                    trainee: trainee)
           end
