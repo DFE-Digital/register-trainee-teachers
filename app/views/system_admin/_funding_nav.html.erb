@@ -10,4 +10,7 @@
   ] %>
 <% end %>
 <% items << { name: "Relevant degrees", url: relevant_degree_subjects_path, current: active == :relevant_degree_subjects } %>
+<% unless FeatureService.enabled?("funding_management") %>
+  <% items << { name: "Disadvantaged and special schools", url: funding_management_schools_path } %>
+<% end %>
 <%= render TabNavigation::View.new(aria_label: "Funding", items: items) %>

@@ -64,7 +64,9 @@ module SystemAdminRoutes
           get "/subject-records", to: "funding_methods#subject_records", as: :subject_records
           # Structured view was merged into Reports; keep old links working.
           get "/structured-view", to: redirect { |_params, request| "/system-admin/funding-management/reports#{"?#{request.query_string}" if request.query_string.present?}" }
-          get "/schools", to: "funding_schools#index", as: :schools
+          get "/schools", to: "funding_schools#index", as: :schools, constraints: ->(_request) { FeatureService.enabled?("funding_management") }
+          # Without funding management, the read-only list.
+          get "/schools", to: "funding_school_designations#index"
           # Add a school: one question per page (academic year → designation →
           # school), then check the school's details and confirm.
           get "/schools/new", to: "funding_schools#start", as: :new_school

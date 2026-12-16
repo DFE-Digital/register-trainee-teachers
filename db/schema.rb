@@ -829,6 +829,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
     t.datetime "updated_at", null: false
     t.string "urn", null: false
     t.index ["close_date"], name: "index_schools_on_close_date", where: "(close_date IS NULL)"
+    t.index ["name"], name: "index_schools_on_name"
     t.index ["searchable"], name: "index_schools_on_searchable", using: :gin
     t.index ["urn"], name: "index_schools_on_urn", unique: true
   end
@@ -1241,7 +1242,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
     t.boolean "system_admin", default: false
     t.datetime "updated_at", null: false
     t.datetime "welcome_email_sent_at", precision: nil
-    t.index ["dfe_sign_in_uid"], name: "index_users_on_dfe_sign_in_uid", unique: true
+    t.index ["dfe_sign_in_uid"], name: "index_unique_active_dfe_sign_in_uids", unique: true, where: "(discarded_at IS NULL)"
     t.index ["discarded_at"], name: "index_users_on_discarded_at"
     t.index ["dttp_id"], name: "index_unique_active_dttp_users", unique: true, where: "(discarded_at IS NULL)"
     t.index ["email"], name: "index_unique_active_users", unique: true, where: "(discarded_at IS NULL)"

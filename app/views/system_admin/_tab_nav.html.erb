@@ -11,6 +11,6 @@
   (if FeatureService.enabled?("funding_management")
      { name: "Funding", url: funding_management_root_path }
    elsif FeatureService.enabled?("funding_uploads")
-     { name: "Funding", url: funding_uploads_path, current: current_page?(relevant_degree_subjects_path) }
+     { name: "Funding", url: funding_uploads_path, current: current_page?(relevant_degree_subjects_path) || current_page?(funding_management_schools_path) }
    end),
 ], size: :compact) %>
