@@ -95,6 +95,33 @@ RSpec.describe SchoolData::ImportService do
         expect(School.find_by(urn: "987645")).to be_nil
       end
 
+      it "keeps schools no longer present in GIAS data that have a funding school designation" do
+        create(:funding_school_designation, school: school_removed_from_gias)
+
+        subject
+
+        expect(School.find_by(urn: "987645")).to be_present
+        expect(school_removed_from_gias.funding_school_designations).to be_present
+      end
+
+      it "keeps schools no longer present in GIAS data that have a training partner" do
+        create(:training_partner, :school, school: school_removed_from_gias)
+
+        subject
+
+        expect(School.find_by(urn: "987645")).to be_present
+        expect(school_removed_from_gias.training_partner).to be_present
+      end
+
+      it "keeps schools no longer present in GIAS data that have a bulk update placement row" do
+        create(:bulk_update_placement_row, school: school_removed_from_gias)
+
+        subject
+
+        expect(School.find_by(urn: "987645")).to be_present
+        expect(BulkUpdate::PlacementRow.where(school: school_removed_from_gias)).to be_present
+      end
+
       it "handles town extraction with fallback logic" do
         subject
 
