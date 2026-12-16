@@ -2573,6 +2573,8 @@ en:
               early_years_invalid: is invalid. It should be `13920` for the training_route provided
               reserved_for_early_years: is invalid. It can only be used for early years training routes
             course_year:
+              not_a_number: is not a valid course year
+              not_an_integer: is not a valid course year
               training_year_invalid: must be the year of training, from 1 to %{training_years}, for the training_route provided
             fund_code:
               ineligible: is not valid for this trainee
@@ -2590,9 +2592,6 @@ en:
                 blank: must be entered if 202 selected for itt_aim
             additional_training_initiative:
               ineligible: "'%{additional_training_initiative}' is not available in academic cycle '%{academic_cycle}'"
-            course_year:
-              not_a_number: is not a valid course year
-              not_an_integer: is not a valid course year
         api/v20270/hesa_trainee_detail_attributes: *v20261_hesa_trainee_detail_attributes_errors
         api/v20261/degree_attributes: &v20261_degree_attributes_errors
           duplicate: This is a duplicate degree
