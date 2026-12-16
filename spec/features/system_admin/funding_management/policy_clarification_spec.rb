@@ -39,7 +39,7 @@ feature "Funding management — policy clarification required", feature_funding_
     visit "/system-admin/funding-management/drafts/#{academic_cycle.start_year}/sign-off/approve"
     expect(page).to have_current_path("/system-admin/funding-management/drafts/#{academic_cycle.start_year}/sign-off")
 
-    within(".govuk-notification-banner") { click_on records.first.reference }
+    within(".govuk-notification-banner", text: "You cannot sign off") { click_on records.first.reference }
     expect(page).to have_css(".govuk-notification-banner", text: "This record needs policy clarification")
     click_on "Answer student finance eligibility"
 
