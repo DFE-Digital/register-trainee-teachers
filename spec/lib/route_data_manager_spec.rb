@@ -51,6 +51,14 @@ describe RouteDataManager do
         end
       end
 
+      context "when an EYTDA trainee has a cohort" do
+        let(:trainee) { create(:trainee, :early_years_teacher_degree_apprenticeship, cohort_number: 2) }
+
+        it "clears it" do
+          expect { subject }.to change { trainee.cohort_number }.from(2).to(nil)
+        end
+      end
+
       context "when the trainee has funding" do
         let(:trainee) { create(:trainee, :assessment_only, :with_funding, :with_tiered_bursary, applying_for_scholarship: true, progress: progress, applying_for_grant: true) }
 

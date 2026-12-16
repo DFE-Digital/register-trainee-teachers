@@ -153,6 +153,16 @@ describe FundingManager do
       end
     end
 
+    context "when the training route is the early years teacher degree apprenticeship" do
+      let(:training_route) { :early_years_teacher_degree_apprenticeship }
+
+      it "returns the EYTDA guidance for training providers" do
+        expect(subject).to eq(
+          "https://www.gov.uk/government/publications/early-years-teacher-degree-apprenticeship-guidance-for-training-providers",
+        )
+      end
+    end
+
     context "when the training route is not an early years route" do
       let(:training_route) { :provider_led_postgrad }
 
@@ -303,7 +313,8 @@ describe FundingManager do
       let(:amount) { 9_000 }
       let(:funding_method) { create(:funding_method, :grant, training_route:, amount:) }
       let(:training_route) do
-        TRAINING_ROUTE_ENUMS.keys.reject { |x| x == :early_years_postgrad }.sample
+        # Routes funded per training year (EYTDA) need a training year on the record.
+        TRAINING_ROUTE_ENUMS.keys.reject { |x| x == :early_years_postgrad || Funding::AmountMatrix::YEARLY_ROUTES.key?(x.to_s) }.sample
       end
 
       before do

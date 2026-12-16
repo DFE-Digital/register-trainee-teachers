@@ -77,7 +77,7 @@ private
   end
 
   def when_i_visit_the_relevant_degrees_page
-    visit "/system-admin/funding-management/relevant-degrees"
+    visit "/system-admin/funding-management/relevant-degree-subjects"
   end
 
   def and_i_click_on_support_for_register
@@ -97,7 +97,7 @@ private
   end
 
   def then_i_am_on_the_relevant_degrees_page
-    expect(page).to have_current_path("/system-admin/funding-management/relevant-degrees")
+    expect(page).to have_current_path("/system-admin/funding-management/relevant-degree-subjects")
     expect(page).to have_css("h1", text: "Relevant degrees")
     expect(page).to have_css("a[aria-current='page']", text: "Funding", exact_text: true)
   end

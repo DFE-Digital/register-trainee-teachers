@@ -1,0 +1,39 @@
+<%# The checked rows of an upload, with the file's columns. last_column is "Notes" or "Reason". A row without an Academic year shows year_label, the year chosen. %>
+<% columns = SystemAdmin::FundingSchoolDesignationBulkForm::COLUMNS.reject { |key, _heading| key == :comments && rows.none? { |row| row.comments.present? } } %>
+<div style="overflow-x:auto;">
+  <table class="govuk-table govuk-!-font-size-16" id="<%= id %>">
+    <caption class="govuk-table__caption govuk-table__caption--m"><%= caption %></caption>
+    <thead class="govuk-table__head">
+      <tr class="govuk-table__row">
+        <th scope="col" class="govuk-table__header">Row</th>
+        <% columns.each_value do |heading| %>
+          <th scope="col" class="govuk-table__header"><%= heading %></th>
+        <% end %>
+        <th scope="col" class="govuk-table__header"><%= last_column %></th>
+      </tr>
+    </thead>
+    <tbody class="govuk-table__body">
+      <% rows.each do |row| %>
+        <tr class="govuk-table__row">
+          <td class="govuk-table__cell govuk-table__cell--numeric"><%= row.line %></td>
+          <% columns.each_key do |key| %>
+            <%= tag.td(key == :academic_year ? (row.academic_year.presence || year_label) : (row.shown(key) || "–"), class: "govuk-table__cell", style: ("white-space:nowrap" if %i[academic_year urn postcode].include?(key))) %>
+          <% end %>
+          <td class="govuk-table__cell">
+            <% if row.addable? %>
+              <% if row.notes.any? %>
+                <ul class="govuk-list govuk-!-font-size-16 govuk-!-margin-bottom-0">
+                  <% row.notes.each do |note| %>
+                    <li><%= note %></li>
+                  <% end %>
+                </ul>
+              <% end %>
+            <% else %>
+              <%= row.reason %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

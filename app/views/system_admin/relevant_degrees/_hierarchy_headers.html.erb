@@ -1,0 +1,4 @@
+<%# The HECoS code and CAH level 3, 2 and 1 code and label columns, as in the CSV. %>
+<% ::Funding::CahReference::HIERARCHY_COLUMNS.each_key do |header| %>
+  <th scope="col" class="govuk-table__header" style="white-space:nowrap"><%= header %></th>
+<% end %>

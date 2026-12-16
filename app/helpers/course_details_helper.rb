@@ -7,6 +7,14 @@ module CourseDetailsHelper
     to_options(course_subjects)
   end
 
+  # "27 months" or "1 month": whole months from the start date to the end date,
+  # in months to match the EYTDA's usual lengths (21 and 33 months).
+  def course_length_text(start_date, end_date)
+    months = ((end_date.year * 12) + end_date.month) - ((start_date.year * 12) + start_date.month)
+    months -= 1 if end_date.day < start_date.day
+    pluralize(months, "month")
+  end
+
   def filter_course_subjects_options
     to_options(all_subjects, first_value: "All subjects")
   end

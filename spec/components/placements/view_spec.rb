@@ -57,5 +57,21 @@ module Placements
         expect(rendered_content).to have_link("Add a placement", href: "/trainees/#{trainee.slug}/placements/new", class: "govuk-button--secondary govuk-button")
       end
     end
+
+    context "with an EYTDA trainee" do
+      let(:trainee) { create(:trainee, :early_years_teacher_degree_apprenticeship, placements:) }
+
+      it "shows the programme's placement requirements, not a number of placements" do
+        expect(rendered_content).to have_text("Trainees must meet the programme’s placement requirements before they can be awarded early years teacher status (EYTS).")
+        expect(rendered_content).not_to have_text("3 placements")
+        expect(rendered_content).not_to have_text("at least 2 schools")
+      end
+
+      it "links to the EYTDA guidance for training providers" do
+        expect(rendered_content).to have_link("Read the EYTDA guidance for training providers (opens in new tab)",
+                                              href: "https://www.gov.uk/government/publications/early-years-teacher-degree-apprenticeship-guidance-for-training-providers")
+        expect(rendered_content).not_to have_link("Read DfE guidance about school placements")
+      end
+    end
   end
 end

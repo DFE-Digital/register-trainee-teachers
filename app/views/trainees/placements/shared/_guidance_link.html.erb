@@ -1,0 +1,8 @@
+<%# The placements guidance: the EYTDA guidance for training providers on the EYTDA, the ITT criteria otherwise. %>
+<p class="govuk-body">
+  <% if trainee.training_route == TRAINING_ROUTE_ENUMS[:early_years_teacher_degree_apprenticeship] %>
+    <%= govuk_link_to(t("views.eytda_guidance.placements_link_text"), t("views.eytda_guidance.url"), new_tab: true) %>
+  <% else %>
+    <%= govuk_link_to("Read DfE guidance about school placements", "https://www.gov.uk/government/publications/initial-teacher-training-criteria/initial-teacher-training-itt-criteria-and-supporting-advice#c23-training-in-schools") %>.
+  <% end %>
+</p>

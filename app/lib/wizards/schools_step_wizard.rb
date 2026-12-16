@@ -15,6 +15,8 @@ module Wizards
 
     def start_point
       return unless forms_to_complete?
+      # The early years teacher degree apprenticeship has no training partner.
+      return edit_trainee_employing_schools_path(trainee) if trainee.requires_employing_setting?
       return edit_trainee_training_partners_path(trainee) unless training_partner_selected?
 
       edit_trainee_employing_schools_path(trainee)
@@ -29,6 +31,8 @@ module Wizards
     end
 
     def redirect_url
+      return edit_trainee_employing_schools_path(trainee) if trainee.requires_employing_setting?
+
       trainee.requires_employing_school? ? edit_trainee_employing_schools_details_path(trainee) : trainee_schools_confirm_path(trainee)
     end
 

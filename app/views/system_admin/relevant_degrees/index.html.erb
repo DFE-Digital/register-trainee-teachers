@@ -1,0 +1,200 @@
+<% page_title = "Relevant degree CAH management" %>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <%= render PageTitle::View.new(text: page_title) %>
+    <h1 class="govuk-heading-l"><%= page_title %></h1>
+
+    <%= render "system_admin/tab_nav" %>
+    <%= render "system_admin/funding_nav", active: :relevant_degrees %>
+
+    <% if flash[:success] %>
+      <%= govuk_notification_banner(title_text: "Success", success: true) { |b| b.with_heading(text: flash[:success]) } %>
+    <% end %>
+    <% if flash[:alert] %>
+      <%= govuk_notification_banner(title_text: "Important") { |b| b.with_heading(text: flash[:alert]) } %>
+    <% end %>
+
+    <p class="govuk-body">
+      The degrees that count as a <strong>relevant degree</strong> for each ITT subject, by academic year. Each row is one
+      HECoS code for one ITT subject, with the CAH level 3, 2 and 1 categories it sits under. Only future academic years can be changed.
+    </p>
+
+    <%# Filters %>
+    <%= form_with url: funding_management_relevant_degrees_path, method: :get, id: "relevant-degrees-filters" do %>
+      <div style="display:flex;flex-wrap:wrap;gap:0 20px;align-items:flex-end;">
+        <div class="govuk-form-group govuk-!-margin-bottom-4">
+          <label class="govuk-label govuk-label--s" for="academic_year">Academic year</label>
+          <select name="academic_year" id="academic_year" class="govuk-select" data-filter-select>
+            <option value="all" <%= "selected" if all_years? %>>All academic years</option>
+            <% AcademicCycle.order(start_date: :desc).each do |cycle| %>
+              <option value="<%= cycle.start_year %>" <%= "selected" if !all_years? && cycle == academic_cycle %>>
+                <%= cycle.label %> &mdash; <%= academic_year_status_label(cycle) %>
+              </option>
+            <% end %>
+          </select>
+        </div>
+        <div class="govuk-form-group govuk-!-margin-bottom-4">
+          <label class="govuk-label govuk-label--s" for="itt_subject">ITT subject</label>
+          <select name="itt_subject" id="itt_subject" class="govuk-select" data-filter-select>
+            <option value="">All ITT subjects</option>
+            <% AllocationSubject.where(deprecated_on: nil).order(:name).each do |subject| %>
+              <option value="<%= subject.id %>" <%= "selected" if subject == filter_subject %>><%= subject.name %></option>
+            <% end %>
+          </select>
+        </div>
+        <div class="govuk-form-group govuk-!-margin-bottom-4">
+          <label class="govuk-label govuk-label--s" for="cah_level_1">CAH level 1</label>
+          <select name="cah_level_1" id="cah_level_1" class="govuk-select" data-filter-select>
+            <option value="">All</option>
+            <% level_1_filter_options.each do |label, code| %>
+              <option value="<%= code %>" <%= "selected" if code == params[:cah_level_1] %>><%= label %></option>
+            <% end %>
+          </select>
+        </div>
+        <div class="govuk-form-group govuk-!-margin-bottom-4">
+          <label class="govuk-label govuk-label--s" for="cah_level_2">CAH level 2</label>
+          <select name="cah_level_2" id="cah_level_2" class="govuk-select" data-filter-select>
+            <option value="">All</option>
+            <% level_2_filter_options.each do |label, code| %>
+              <option value="<%= code %>" <%= "selected" if code == params[:cah_level_2] %>><%= label %></option>
+            <% end %>
+          </select>
+        </div>
+        <div class="govuk-form-group govuk-!-margin-bottom-4">
+          <label class="govuk-label govuk-label--s" for="q">HECoS code or label</label>
+          <input type="text" name="q" id="q" value="<%= params[:q] %>" class="govuk-input govuk-input--width-10" spellcheck="false">
+        </div>
+        <div class="govuk-form-group govuk-!-margin-bottom-4">
+          <button type="submit" class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" data-module="govuk-button">Apply filters</button>
+        </div>
+      </div>
+    <% end %>
+    <%= javascript_tag nonce: true do -%>
+      (function () {
+        document.querySelectorAll('[data-filter-select]').forEach(function (s) {
+          s.addEventListener('change', function () {
+            // A new CAH level 1 has its own level 2 categories.
+            if (this.id === 'cah_level_1') { document.getElementById('cah_level_2').value = ''; }
+            if (this.form.requestSubmit) { this.form.requestSubmit(); } else { this.form.submit(); }
+          });
+        });
+      })();
+    <% end %>
+
+    <% edit_on = FeatureService.enabled?("funding_management_edit") %>
+    <% editable = all_years? ? addable_cycles.any? : can_manage_relevant_degrees?(academic_cycle) %>
+    <% year_param = (academic_cycle&.start_year unless all_years?) %>
+    <% count = @filtered_mappings.size %>
+    <div class="govuk-button-group govuk-!-margin-bottom-4">
+      <% if edit_on && editable %>
+        <%= govuk_button_link_to "Upload an ITT subject list (CSV)", funding_management_bulk_new_relevant_degrees_path(academic_year: year_param, itt_subject: filter_subject&.id) %>
+        <%= govuk_button_link_to "Add relevant degrees", funding_management_new_relevant_degree_path(academic_year: year_param), secondary: true %>
+      <% end %>
+      <% if count.positive? %>
+        <%= govuk_button_link_to "Download these #{count} (CSV)", funding_management_download_relevant_degrees_path(filter_params), secondary: true %>
+      <% end %>
+    </div>
+    <% selectable = edit_on && @mappings.any? { |m| can_manage_relevant_degrees?(m.academic_cycle) } %>
+
+    <% if @mappings.empty? %>
+      <p class="govuk-body">
+        <% if filter_params.except(:academic_year).any? %>
+          No relevant degrees match these filters.
+        <% else %>
+          <%= all_years? ? "No relevant degrees recorded." : "No relevant degrees recorded for #{academic_cycle&.label}." %>
+        <% end %>
+      </p>
+    <% else %>
+      <p class="govuk-body">
+        <strong><%= pluralize(count, "relevant degree") %></strong>
+        <% if filter_subject && !all_years? %>
+          for <%= filter_subject.name %>: <%= relevant_degree_coverage(@filtered_mappings) %>.
+        <% end %>
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table class="govuk-table govuk-!-font-size-16" id="relevant-degrees">
+          <thead class="govuk-table__head">
+            <tr class="govuk-table__row">
+              <% if selectable %>
+                <th scope="col" class="govuk-table__header">
+                  <div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+                    <div class="govuk-checkboxes__item">
+                      <input class="govuk-checkboxes__input" type="checkbox" id="select-all-relevant-degrees" data-select-all-relevant-degrees>
+                      <label class="govuk-label govuk-checkboxes__label" for="select-all-relevant-degrees"><span class="govuk-visually-hidden">Select all relevant degrees on this page</span></label>
+                    </div>
+                  </div>
+                </th>
+              <% end %>
+              <th scope="col" class="govuk-table__header">ID</th>
+              <% if all_years? %>
+                <th scope="col" class="govuk-table__header">Academic year</th>
+              <% end %>
+              <th scope="col" class="govuk-table__header">ITT subject</th>
+              <%= render "hierarchy_headers" %>
+            </tr>
+          </thead>
+          <tbody class="govuk-table__body">
+            <% @mappings.each do |m| %>
+              <tr class="govuk-table__row">
+                <% if selectable %>
+                  <td class="govuk-table__cell">
+                    <% if can_manage_relevant_degrees?(m.academic_cycle) %>
+                      <div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
+                        <div class="govuk-checkboxes__item">
+                          <input class="govuk-checkboxes__input" type="checkbox" name="mapping_ids[]" value="<%= m.id %>" id="select-relevant-degree-<%= m.id %>"
+                                 form="relevant-degrees-selection" data-relevant-degree-select>
+                          <label class="govuk-label govuk-checkboxes__label" for="select-relevant-degree-<%= m.id %>">
+                            <span class="govuk-visually-hidden">Select <%= m.reference %>, <%= m.allocation_subject.name %>, <%= m.hecos_name %></span>
+                          </label>
+                        </div>
+                      </div>
+                    <% end %>
+                  </td>
+                <% end %>
+                <td class="govuk-table__cell govuk-!-font-weight-bold" style="white-space:nowrap"><%= m.reference %></td>
+                <% if all_years? %>
+                  <td class="govuk-table__cell" style="white-space:nowrap"><%= m.academic_cycle.label %></td>
+                <% end %>
+                <td class="govuk-table__cell"><%= m.allocation_subject.name %></td>
+                <%= render "hierarchy_cells", hierarchy: m.hierarchy %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if selectable %>
+        <%# The row checkboxes belong to this form through their form attribute. %>
+        <%= form_with url: funding_management_confirm_remove_relevant_degrees_path, method: :get, id: "relevant-degrees-selection" do %>
+          <% filter_params.each do |key, value| %>
+            <%= hidden_field_tag key, value, id: nil %>
+          <% end %>
+          <button type="submit" class="govuk-button govuk-button--warning" data-module="govuk-button" data-remove-selected>Remove selected</button>
+        <% end %>
+        <%= javascript_tag nonce: true do -%>
+          (function () {
+            var selectAll = document.querySelector('[data-select-all-relevant-degrees]');
+            var boxes = document.querySelectorAll('[data-relevant-degree-select]');
+            var button = document.querySelector('[data-remove-selected]');
+            function update() {
+              var count = Array.prototype.filter.call(boxes, function (b) { return b.checked; }).length;
+              button.textContent = count > 0 ? 'Remove selected (' + count + ')' : 'Remove selected';
+              if (selectAll) selectAll.checked = boxes.length > 0 && count === boxes.length;
+            }
+            if (selectAll) {
+              selectAll.addEventListener('change', function () {
+                boxes.forEach(function (b) { b.checked = selectAll.checked; });
+                update();
+              });
+            }
+            boxes.forEach(function (b) { b.addEventListener('change', update); });
+            update();
+          })();
+        <% end %>
+      <% end %>
+
+      <%= render Paginator::View.new(scope: @mappings) %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,69 @@
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <%= render PageTitle::View.new(text: "Upload relevant degrees for an ITT subject", has_errors: @form.errors.present?) %>
+    <%= govuk_back_link(text: "Back to relevant degrees", href: funding_management_relevant_degrees_path(academic_year: @form.academic_year.presence)) %>
+
+    <span class="govuk-caption-l">Relevant degree CAH management</span>
+    <h1 class="govuk-heading-l">Upload relevant degrees for an ITT subject</h1>
+
+    <p class="govuk-body">Upload one CSV for one ITT subject, with a HECoS code on each row. The file is the full list of relevant degrees for that subject and year, and replaces what’s there now. You’ll see the changes before anything is saved.</p>
+
+    <p class="govuk-body">The CSV has the same columns as the list, in any order:</p>
+    <table class="govuk-table">
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Column</th>
+          <th scope="col" class="govuk-table__header">Needed</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        <tr class="govuk-table__row"><td class="govuk-table__cell">HECoS Code</td><td class="govuk-table__cell">Yes</td></tr>
+        <tr class="govuk-table__row"><td class="govuk-table__cell">HECoS Label</td><td class="govuk-table__cell">No, checked if given</td></tr>
+        <tr class="govuk-table__row"><td class="govuk-table__cell">CAH3 Code, CAH3 Label</td><td class="govuk-table__cell">No, checked if given</td></tr>
+        <tr class="govuk-table__row"><td class="govuk-table__cell">CAH2 Code, CAH2 Label</td><td class="govuk-table__cell">No, checked if given</td></tr>
+        <tr class="govuk-table__row"><td class="govuk-table__cell">CAH1 Code, CAH1 Label</td><td class="govuk-table__cell">No, checked if given</td></tr>
+      </tbody>
+    </table>
+    <p class="govuk-body">CAH codes can be Register’s, such as CAH07-02, or numeric, such as 46060. Case and spacing in labels don’t matter. Other columns, such as ID or Academic year, are ignored, but an ITT subject column must match the subject chosen below.</p>
+    <p class="govuk-body">
+      <%= govuk_link_to "Download a template", funding_management_relevant_degrees_template_path %>,
+      or filter the list to an ITT subject and download it to change it.
+    </p>
+
+    <%= register_form_with model: @form, url: funding_management_bulk_create_relevant_degrees_path, method: :post, multipart: true do |f| %>
+      <%= f.govuk_error_summary %>
+
+      <%= f.govuk_collection_select :academic_year, addable_cycles, :start_year, :label,
+            label: { text: "Which academic year is this for?", size: "s" },
+            hint: { text: "Only future academic years can be changed." } %>
+
+      <%= f.govuk_collection_select :allocation_subject_id, AllocationSubject.where(deprecated_on: nil).order(:name), :id, :name,
+            options: { include_blank: true },
+            label: { text: "Which ITT subject is this for?", size: "s" },
+            hint: { text: "Filled in from the file name if it starts with the subject, for example “Chemistry - relevant degrees.csv”." },
+            data: { relevant_degree_subject: true } %>
+
+      <%= f.govuk_file_field :file, label: { text: "Upload a CSV file", size: "s" }, accept: ".csv,text/csv",
+            data: { relevant_degree_file: true } %>
+
+      <%= f.govuk_submit "Continue" %>
+    <% end %>
+    <%= javascript_tag nonce: true do -%>
+      (function () {
+        var file = document.querySelector('[data-relevant-degree-file]');
+        var subject = document.querySelector('[data-relevant-degree-subject]');
+        if (!file || !subject) return;
+        file.addEventListener('change', function () {
+          if (subject.value || !file.files.length) return;
+          var name = file.files[0].name.replace(/\.[^.]*$/, '').replace(/_/g, ' ').toLowerCase().trim();
+          var best = null;
+          Array.prototype.forEach.call(subject.options, function (option) {
+            var text = option.text.toLowerCase();
+            if (text && name.indexOf(text) === 0 && !/[a-z]/.test(name.charAt(text.length)) && (!best || text.length > best.text.length)) best = option;
+          });
+          if (best) subject.value = best.value;
+        });
+      })();
+    <% end %>
+  </div>
+</div>

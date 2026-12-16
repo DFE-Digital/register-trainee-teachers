@@ -26,6 +26,10 @@ class CourseDetailsForm < TraineeForm
     study_mode
     primary_course_subjects
     training_route
+    extended_course_confirmed
+    course_length_warning_shown
+    cohort_number
+    cohort_question_shown
   ].freeze
 
   COURSE_DATES = %i[
@@ -58,6 +62,8 @@ class CourseDetailsForm < TraineeForm
 
   validate :itt_start_date_valid
   validate :itt_end_date_valid
+  validate :extended_course_confirmed_valid
+  validate :cohort_number_valid
 
   delegate :apply_application?, :requires_study_mode?, to: :trainee
   delegate :training_route, to: :training_routes_form
@@ -89,6 +95,138 @@ class CourseDetailsForm < TraineeForm
     return if end_date_not_required? && end_date_not_provided?
 
     new_date({ year: end_year, month: end_month, day: end_day })
+  end
+
+  # Early years teacher degree apprenticeship: the usual course length in
+  # months. 21 for Year 2 entry, otherwise (including before the Level 5
+  # declaration) 33. Nil on other routes.
+  delegate :level_five_course_months, to: :trainee
+
+  # "21 months" or "33 months".
+  def usual_course_length_text
+    TrainingRouteManager.course_length_text(level_five_course_months) if level_five_course_months
+  end
+
+  # The end date the usual course length gives: the start date plus the course length.
+  # Only used to tell when a course is longer than usual; it isn't filled in.
+  def level_five_end_date
+    start = itt_start_date
+    start + level_five_course_months.months if level_five_course_months && start.is_a?(Date)
+  end
+
+  # Once the Level 5 declaration is answered, the course runs past the usual
+  # length it sets. Any later end date is allowed, with no latest year, but the
+  # provider confirms a longer course.
+  def course_longer_than_usual?
+    return false unless course_length_section? && level_five_end_date && itt_end_date.is_a?(Date)
+
+    itt_end_date > level_five_end_date
+  end
+
+  # The checkbox sends "1" or "0".
+  def extended_course_confirmed?
+    ActiveModel::Type::Boolean.new.cast(extended_course_confirmed) == true
+  end
+
+  # The Course length section is on the page for an EYTDA trainee with the Level 5
+  # question answered. It shows when the course is longer than usual.
+  def course_length_section?
+    trainee.requires_level_five_declaration? && !trainee.level_five_qualification.nil?
+  end
+
+  # The page sends this once the provider has seen the Course length warning.
+  def course_length_warning_shown?
+    ActiveModel::Type::Boolean.new.cast(course_length_warning_shown) == true
+  end
+
+  # The first time a longer course comes up, warn rather than show an error.
+  def warn_about_course_length
+    errors.delete(:extended_course_confirmed) unless course_length_warning_shown?
+  end
+
+  # The radios send "1", "2" and so on.
+  def cohort_number=(value)
+    @cohort_number = value.presence&.to_i
+  end
+
+  # The course starts before Cohort 1, so the provider can leave the cohort blank.
+  def starts_before_cohorts?
+    trainee.requires_level_five_declaration? && itt_start_date.is_a?(Date) && EytdaCohorts.before_first?(itt_start_date)
+  end
+
+  # The provider has carried on without a cohort, and can provide it later.
+  def cohort_not_provided?
+    cohort_question? && selected_cohort.nil? && starts_before_cohorts?
+  end
+
+  # EYTDA: the cohorts for the course start date and the Level 5 declaration.
+  def offered_cohorts
+    offered_cohorts_for(itt_start_date)
+  end
+
+  # The cohort chosen, while it's still offered.
+  def selected_cohort
+    cohort_number if offered_cohorts.include?(cohort_number)
+  end
+
+  # Every cohort the page could need: the page script shows the ones offered as the dates change.
+  def listed_cohorts
+    (1..EytdaCohorts.number_for(EytdaCohorts.last_start_date)).to_a
+  end
+
+  # The question needs both dates, so it isn't asked while the provider is still entering them.
+  def cohort_question?
+    offered_cohorts.any? && itt_end_date.is_a?(Date) && itt_start_date < itt_end_date
+  end
+
+  # The cohort the provider chose, now or before. Not one selected for them.
+  def previous_cohort
+    (cohort_number unless @cohort_preselected) || trainee.cohort_number
+  end
+
+  # Why the cohort has to be chosen again. Nil when it doesn't.
+  def cohort_changed_reason
+    return if starts_before_cohorts?
+    return if previous_cohort.nil? || offered_cohorts.include?(previous_cohort)
+
+    # The dates are saved with the cohort, so if it doesn't fit the saved start date the Level 5 declaration changed.
+    level_five_changed = trainee.cohort_number.present? && offered_cohorts_for(trainee.itt_start_date).exclude?(trainee.cohort_number)
+    level_five_changed ? :level_five_changed : :dates_changed
+  end
+
+  # Needs an answer, before and after the trainee is registered, unless the course starts before Cohort 1.
+  def cohort_required?
+    offered_cohorts.any? && !starts_before_cohorts?
+  end
+
+  # When there's only one cohort, select it for the provider to check. Not when
+  # they had chosen another, so they don't miss the change.
+  def preselect_cohort
+    return unless preselect_cohort? && !cohort_question_shown? && offered_cohorts.one? && !starts_before_cohorts?
+
+    @cohort_preselected = true
+    self.cohort_number = offered_cohorts.first
+    fields[:cohort_number] = cohort_number
+  end
+
+  def preselect_cohort?
+    trainee.draft? && previous_cohort.nil?
+  end
+
+  # The page sends this once the provider has seen the cohort question.
+  def cohort_question_shown?
+    ActiveModel::Type::Boolean.new.cast(cohort_question_shown) == true
+  end
+
+  # The first time the question comes up, ask it rather than show an error.
+  def ask_for_cohort
+    errors.delete(:cohort_number) unless cohort_question_shown?
+  end
+
+  # A cohort that's no longer offered is missing too, though there's one saved.
+  def missing_fields
+    fields = super
+    errors.include?(:cohort_number) ? [fields.flatten | [:cohort_number]] : fields
   end
 
   def save!
@@ -226,6 +364,10 @@ private
       })
     end
 
+    # Kept only while the course is longer than usual.
+    attributes[:extended_course_confirmed] = course_longer_than_usual? && extended_course_confirmed?
+    attributes[:cohort_number] = selected_cohort if trainee.requires_level_five_declaration?
+
     trainee.assign_attributes(attributes)
   end
 
@@ -238,6 +380,8 @@ private
       end_day: trainee.itt_end_date&.day,
       end_month: trainee.itt_end_date&.month,
       end_year: trainee.itt_end_date&.year,
+      extended_course_confirmed: trainee.extended_course_confirmed,
+      cohort_number: trainee.cohort_number,
     }
 
     unless trainee.early_years_route?
@@ -291,13 +435,13 @@ private
 
   def itt_start_date_valid
     if [start_day, start_month, start_year].all?(&:blank?)
-      errors.add(:itt_start_date, :blank)
+      errors.add(:itt_start_date, date_error(:blank))
     elsif start_year.to_i > next_year
-      errors.add(:itt_start_date, :future)
+      errors.add(:itt_start_date, date_error(:future))
     elsif !itt_start_date.is_a?(Date)
-      errors.add(:itt_start_date, :invalid)
+      errors.add(:itt_start_date, date_error(:invalid))
     elsif before_academic_cycle_starts?(itt_start_date)
-      errors.add(:itt_start_date, :too_old)
+      errors.add(:itt_start_date, date_error(:too_old))
     end
   end
 
@@ -305,20 +449,68 @@ private
     return true if end_date_not_required? && end_date_not_provided?
 
     if [end_day, end_month, end_year].all?(&:blank?)
-      errors.add(:itt_end_date, :blank)
-    elsif end_year.to_i > max_years
-      errors.add(:itt_end_date, :future)
-    elsif !itt_end_date.is_a?(Date)
-      errors.add(:itt_end_date, :invalid)
+      errors.add(:itt_end_date, date_error(:blank))
+    elsif (eytda_error = eytda_end_date_error)
+      errors.add(:itt_end_date, eytda_error)
+    elsif end_year.to_i > latest_end_year && !course_length_section?
+      errors.add(:itt_end_date, date_error(:future), year: latest_end_year)
+    elsif !itt_end_date.is_a?(Date) || (course_length_section? && !end_year.to_s.strip.match?(/\A\d{4}\z/))
+      errors.add(:itt_end_date, date_error(:invalid))
     elsif itt_end_date < 10.years.ago
-      errors.add(:itt_end_date, :too_old)
+      errors.add(:itt_end_date, date_error(:too_old))
     end
 
     additional_validation = !errors.attribute_names.intersect?(%i[itt_start_date itt_end_date])
 
     if additional_validation && itt_start_date >= itt_end_date
-      errors.add(:itt_end_date, :before_or_same_as_start_date)
+      errors.add(:itt_end_date, date_error(:before_or_same_as_start_date))
     end
+  end
+
+  # EYTDA: say what to correct in the expected end date, rather than "Enter a valid
+  # expected end date" for every problem. Nil when the date is whole and real.
+  def eytda_end_date_error
+    return unless trainee.requires_level_five_declaration?
+    return :eytda_incomplete if [end_day, end_month, end_year].any?(&:blank?)
+    return :eytda_year_format unless end_year.to_s.strip.match?(/\A\d{4}\z/)
+
+    :eytda_not_real unless itt_end_date.is_a?(Date)
+  end
+
+  # The EYTDA error says "course start date" rather than "ITT start date".
+  def date_error(type)
+    RouteTerminology.error_type(trainee, type)
+  end
+
+  # The latest year an expected end date can be in. An EYTDA course with the
+  # Level 5 question answered has no latest year.
+  def latest_end_year
+    next_year + MAX_END_YEARS
+  end
+
+  def fields_to_ignore_before_stash
+    %i[course_length_warning_shown cohort_question_shown]
+  end
+
+  # A course longer than the usual 21 or 33 months needs the provider to confirm it.
+  def extended_course_confirmed_valid
+    return if errors.include?(:itt_start_date) || errors.include?(:itt_end_date)
+    return unless course_longer_than_usual? && !extended_course_confirmed?
+
+    errors.add(:extended_course_confirmed, :blank, length: usual_course_length_text)
+  end
+
+  def cohort_number_valid
+    return if errors.include?(:itt_start_date) || errors.include?(:itt_end_date)
+    return if selected_cohort || !cohort_required?
+
+    errors.add(:cohort_number, cohort_changed_reason || :blank)
+  end
+
+  def offered_cohorts_for(start_date)
+    return [] unless trainee.requires_level_five_declaration?
+
+    EytdaCohorts.offered(start_date: start_date, year_two_entry: trainee.level_five_qualification == true)
   end
 
   def course_subject_two_valid
@@ -335,10 +527,6 @@ private
 
   def next_year
     Time.zone.now.year.next
-  end
-
-  def max_years
-    next_year + MAX_END_YEARS
   end
 
   def before_academic_cycle_starts?(date)

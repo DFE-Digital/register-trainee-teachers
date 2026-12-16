@@ -57,7 +57,7 @@ private
   end
 
   def link_path(field)
-    if employing_school_missing_field?(field) && trainee.requires_assessment_only_employing_school?
+    if employing_school_missing_field?(field) && (trainee.requires_assessment_only_employing_school? || trainee.requires_employing_setting?)
       return edit_trainee_employing_schools_path(trainee)
     end
 
@@ -87,6 +87,9 @@ private
       employing_school_name
       employing_school_urn
       employing_school_postcode
+      employing_school_address_line_one
+      employing_school_address_line_two
+      employing_school_town
       query
     ].include?(field.to_sym)
   end

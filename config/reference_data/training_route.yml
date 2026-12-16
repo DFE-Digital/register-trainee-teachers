@@ -103,3 +103,10 @@ data:
     start_year: 2027
     hesa_codes:
       - "22"
+  - id: 16
+    name: "early_years_teacher_degree_apprenticeship"
+    display_name: "Early Years Teacher Degree Apprenticeship"
+    description: "Early Years Teacher Degree Apprenticeship"
+    start_year: 2027
+    hesa_codes:
+      - "23"

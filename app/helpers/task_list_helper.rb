@@ -70,7 +70,8 @@ module TaskListHelper
     when :training_partner_and_employing_school_details
       {
         task_name: training_partner_and_employing_school_details_title(trainee.training_route),
-        path: edit_trainee_training_partners_details_path(trainee),
+        # The early years teacher degree apprenticeship has no training partner.
+        path: trainee.requires_employing_setting? ? edit_trainee_employing_schools_path(trainee) : edit_trainee_training_partners_details_path(trainee),
         confirm_path: trainee_schools_confirm_path(trainee),
         classes: "school-details",
         status: ProgressService.call(
@@ -143,7 +144,7 @@ module TaskListHelper
     when :funding_active
       {
         task_name: "Funding",
-        path: edit_trainee_funding_training_initiative_path(trainee),
+        path: funding_start_path(trainee),
         confirm_path: trainee_funding_confirm_path(trainee),
         status: ProgressService.call(
           validator: Funding::FormValidator.new(trainee),
@@ -163,6 +164,18 @@ module TaskListHelper
         active: false,
       }
 
+    when :level_five_declaration_details
+      {
+        task_name: "Level 5 declaration",
+        path: edit_trainee_level_five_declaration_path(trainee),
+        confirm_path: trainee_level_five_declaration_confirm_path(trainee),
+        status: ProgressService.call(
+          validator: LevelFiveDeclarationForm.new(trainee),
+          progress_value: trainee.progress.level_five_declaration,
+        ).status,
+        classes: "level-five-declaration-details",
+      }
+
     when :iqts_country_details
       {
         task_name: "International training details",
@@ -179,6 +192,16 @@ module TaskListHelper
   end
 
 private
+
+  # The first funding page: the eligibility question, or (without it) the
+  # training initiative. The early years teacher degree apprenticeship isn't
+  # asked about initiatives, so it starts at the funding type, if there's one to choose.
+  def funding_start_path(trainee)
+    return edit_trainee_funding_funding_eligibility_path(trainee) if FeatureService.enabled?(:funding_eligibility_step)
+    return edit_trainee_funding_training_initiative_path(trainee) if trainee.requires_training_initiative?
+
+    FundingManager.new(trainee).can_apply_for_funding_type? ? edit_trainee_funding_bursary_path(trainee) : trainee_funding_confirm_path(trainee)
+  end
 
   def training_partner_and_employing_school_details_title(route)
     I18n.t("components.review_draft.draft.schools.titles.#{route}")

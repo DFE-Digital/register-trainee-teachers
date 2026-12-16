@@ -1,0 +1,38 @@
+<% question = @form.question %>
+<% page_title = "Answer a policy clarification" %>
+<% others = @form.records.map(&:reference) - [@funding_method.reference] %>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <%= render PageTitle::View.new(text: page_title, has_errors: @form.errors.present?) %>
+    <%= govuk_back_link(href: funding_management_entry_path(@funding_method.id, academic_year: academic_cycle.start_year)) %>
+
+    <%= register_form_with model: @form,
+          url: funding_management_policy_clarification_path(@funding_method.id, question, academic_year: academic_cycle.start_year),
+          method: :patch do |f| %>
+      <%= f.govuk_error_summary %>
+
+      <span class="govuk-caption-l"><%= @funding_method.reference %></span>
+      <h1 class="govuk-heading-l"><%= page_title %></h1>
+
+      <div class="govuk-inset-text">
+        <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1">What needed clarifying</p>
+        <p class="govuk-body govuk-!-margin-0"><%= @form.note %></p>
+      </div>
+
+      <% if others.any? %>
+        <p class="govuk-body">This answer also applies to <%= others.to_sentence %>, which were added with the same question.</p>
+      <% end %>
+
+      <% if question == "education_phase" %>
+        <%= f.govuk_collection_radio_buttons :answer, education_phase_options, :first, :last,
+              legend: { text: "Which education phase does this funding apply to?", size: "m" } %>
+      <% else %>
+        <%= f.govuk_collection_radio_buttons :answer, student_finance_options, :first, :last,
+              legend: { text: "Does student finance eligibility apply?", size: "m" },
+              hint: { text: "Trainees are only eligible for a #{Funding::AmountMatrix.funding_type_word(@funding_method.funding_type)} if they qualify for student finance." } %>
+      <% end %>
+
+      <%= f.govuk_submit "Save answer" %>
+    <% end %>
+  </div>
+</div>

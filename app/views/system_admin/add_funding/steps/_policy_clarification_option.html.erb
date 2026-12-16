@@ -1,0 +1,12 @@
+<%# The "Policy clarification required" answer, after an "or" divider, with a %>
+<%# box for what needs clarifying. locals: f, attribute, note_attribute. %>
+<%= f.govuk_radio_divider %>
+<%= f.govuk_radio_button attribute, FundingMethod::POLICY_CLARIFICATION,
+      label: { text: SystemAdmin::FundingMethodsHelper::POLICY_CLARIFICATION_LABEL },
+      hint: { text: SystemAdmin::FundingMethodsHelper::POLICY_CLARIFICATION_HINT } do %>
+  <%= f.govuk_text_area note_attribute,
+        label: { text: "What needs clarifying?" },
+        hint: { text: "This is shown to whoever answers it later." },
+        rows: 4,
+        max_chars: SystemAdmin::AddFundingStepForm::CLARIFICATION_MAX_LENGTH %>
+<% end %>

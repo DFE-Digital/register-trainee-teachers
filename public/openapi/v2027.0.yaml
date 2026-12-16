@@ -2462,6 +2462,14 @@ paths:
                             type: string
                           urn:
                             type: string
+                          postcode:
+                            type: string
+                          address_line_one:
+                            type: string
+                          address_line_two:
+                            type: string
+                          town_city:
+                            type: string
                         required:
                         - urn
                     provider_trainee_id:
@@ -5080,6 +5088,18 @@ paths:
                       properties:
                         address:
                           type: string
+                        address_line_one:
+                          type:
+                          - string
+                          - 'null'
+                        address_line_two:
+                          type:
+                          - string
+                          - 'null'
+                        town_city:
+                          type:
+                          - string
+                          - 'null'
                         created_at:
                           type: string
                         name:
@@ -5134,6 +5154,18 @@ paths:
                     properties:
                       address:
                         type: string
+                      address_line_one:
+                        type:
+                        - string
+                        - 'null'
+                      address_line_two:
+                        type:
+                        - string
+                        - 'null'
+                      town_city:
+                        type:
+                        - string
+                        - 'null'
                       created_at:
                         type: string
                       name:
@@ -5234,6 +5266,15 @@ paths:
                       type: string
                     postcode:
                       type: string
+                    address_line_one:
+                      type: string
+                      maxLength: 255
+                    address_line_two:
+                      type: string
+                      maxLength: 255
+                    town_city:
+                      type: string
+                      maxLength: 255
               required:
               - data
             example:
@@ -5407,6 +5448,18 @@ paths:
                           properties:
                             address:
                               type: string
+                            address_line_one:
+                              type:
+                              - string
+                              - 'null'
+                            address_line_two:
+                              type:
+                              - string
+                              - 'null'
+                            town_city:
+                              type:
+                              - string
+                              - 'null'
                             created_at:
                               type: string
                             name:
@@ -5669,6 +5722,18 @@ paths:
                     properties:
                       address:
                         type: string
+                      address_line_one:
+                        type:
+                        - string
+                        - 'null'
+                      address_line_two:
+                        type:
+                        - string
+                        - 'null'
+                      town_city:
+                        type:
+                        - string
+                        - 'null'
                       created_at:
                         type: string
                       name:
@@ -5761,6 +5826,18 @@ paths:
                     properties:
                       address:
                         type: string
+                      address_line_one:
+                        type:
+                        - string
+                        - 'null'
+                      address_line_two:
+                        type:
+                        - string
+                        - 'null'
+                      town_city:
+                        type:
+                        - string
+                        - 'null'
                       created_at:
                         type: string
                       name:
@@ -5861,6 +5938,15 @@ paths:
                       type: string
                     postcode:
                       type: string
+                    address_line_one:
+                      type: string
+                      maxLength: 255
+                    address_line_two:
+                      type: string
+                      maxLength: 255
+                    town_city:
+                      type: string
+                      maxLength: 255
               required:
               - data
             example:
@@ -6040,6 +6126,18 @@ paths:
                           properties:
                             address:
                               type: string
+                            address_line_one:
+                              type:
+                              - string
+                              - 'null'
+                            address_line_two:
+                              type:
+                              - string
+                              - 'null'
+                            town_city:
+                              type:
+                              - string
+                              - 'null'
                             created_at:
                               type: string
                             name:

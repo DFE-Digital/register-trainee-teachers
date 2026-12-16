@@ -1,0 +1,10 @@
+<%= render layout: "system_admin/add_funding/steps/wrapper", locals: { title: "Education phase", step: "education_phase" } do |f| %>
+  <%= f.govuk_radio_buttons_fieldset :education_phase,
+        legend: { text: "Which education phase does this funding apply to?", size: "l", tag: "h1" } do %>
+    <% education_phase_options.each_with_index do |(value, label), index| %>
+      <%= f.govuk_radio_button :education_phase, value, label: { text: label }, link_errors: index.zero? %>
+    <% end %>
+    <%= render "system_admin/add_funding/steps/policy_clarification_option",
+          f:, attribute: :education_phase, note_attribute: :education_phase_clarification %>
+  <% end %>
+<% end %>

@@ -265,6 +265,21 @@ module CourseDetails
       end
     end
 
+    context "early years teacher degree apprenticeship" do
+      let(:trainee) { create(:trainee, :early_years_teacher_degree_apprenticeship, study_mode: "full_time") }
+
+      before do
+        render_inline(View.new(data_model: trainee, editable: true))
+      end
+
+      it "shows the full time only study mode with no change link" do
+        expect(rendered_content).to have_css(".govuk-summary-list__row.study-mode .govuk-summary-list__key", text: "Study mode")
+        expect(rendered_content).to have_css(".govuk-summary-list__row.study-mode .govuk-summary-list__value", text: "Full-time")
+        expect(rendered_content).not_to have_css(".govuk-summary-list__row.study-mode .govuk-summary-list__actions a")
+        expect(rendered_content).not_to have_text("Full time or part time")
+      end
+    end
+
     context "route without study_mode" do
       let(:trainee) { create(:trainee, :assessment_only, study_mode: nil) }
 
@@ -293,6 +308,66 @@ module CourseDetails
         expect(rendered_content)
           .to have_text("Primary with drama")
       end
+    end
+
+    context "with an EYTDA trainee's cohort" do
+      let(:state) { :incomplete_draft }
+      let(:start_date) { Date.new(2027, 9, 1) }
+      let(:cohort_number) { 1 }
+      let(:trainee) do
+        create(:trainee, :early_years_teacher_degree_apprenticeship, state, level_five_qualification: true, cohort_number: cohort_number,
+                                                                            itt_start_date: start_date, itt_end_date: start_date + 21.months)
+      end
+
+      before { render_inline(View.new(data_model: trainee, editable: true)) }
+
+      it "shows the cohort and its academic year, with a change link" do
+        expect(rendered_content).to have_css(".govuk-summary-list__row.cohort", text: "Cohort 1")
+        expect(rendered_content).to have_css(".govuk-summary-list__row.cohort .govuk-hint", text: "Academic year 2026 to 2027")
+        expect(rendered_content).to have_css(".govuk-summary-list__row.cohort a", text: "Change cohort")
+      end
+
+      context "when a draft doesn't have one" do
+        let(:cohort_number) { nil }
+
+        it { expect(rendered_content).to have_text("Cohort is missing") }
+      end
+
+      context "when the saved one is no longer offered" do
+        let(:cohort_number) { 3 }
+
+        it { expect(rendered_content).to have_text("Cohort is missing") }
+      end
+
+      context "when a registered trainee hasn't got an answer" do
+        let(:state) { :trn_received }
+        let(:cohort_number) { nil }
+
+        it { expect(rendered_content).to have_css(".govuk-summary-list__row.cohort", text: /Cohort is missing\s+Enter an answer/) }
+      end
+
+      context "when the record can't be changed any more" do
+        let(:state) { :awarded }
+        let(:cohort_number) { nil }
+
+        it { expect(rendered_content).to have_css(".govuk-summary-list__row.cohort", text: "Cohort information not provided") }
+      end
+
+      context "when the course started before Cohort 1" do
+        let(:start_date) { Date.new(2025, 9, 1) }
+        let(:cohort_number) { nil }
+
+        it "says so, and can be changed" do
+          expect(rendered_content).to have_css(".govuk-summary-list__row.cohort", text: "Cohort information not provided")
+          expect(rendered_content).to have_css(".govuk-summary-list__row.cohort a", text: "Change cohort")
+        end
+      end
+    end
+
+    context "with another route" do
+      before { render_inline(View.new(data_model: create(:trainee, :early_years_undergrad), editable: true)) }
+
+      it { expect(rendered_content).not_to have_css(".govuk-summary-list__row.cohort") }
     end
 
     context "trainee with Apply application changes course" do

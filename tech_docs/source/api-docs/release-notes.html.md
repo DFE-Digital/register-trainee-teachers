@@ -15,6 +15,14 @@ weight: 2
 * Added support for the Teach Learn Change training route ([HESA code `22`](/reference-data/v2027.0/training-route.html)) for trainees starting from the 2027 to 2028 academic year. `hesa_id` is not required for this route, matching iQTS and HPITT.
 * Removed the `ni_number` field.
 
+## Upcoming — 2027 to 2028 academic year
+
+### Changes
+
+* Added support for the Early years teacher degree apprenticeship training route ([HESA code `23`](/reference-data/v2026.1/training-route.html)), for trainees starting in the 2027 to 2028 academic year or later
+* `course_year` must be `1` to `3` for the Early years teacher degree apprenticeship. It decides which training year's grant applies.
+* `employing_school_urn` is required for the Early years teacher degree apprenticeship
+
 ## v2026.1 — 20 March 2026
 
 ### Changes

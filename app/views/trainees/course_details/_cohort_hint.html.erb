@@ -1,0 +1,7 @@
+<%# What the cohorts are based on or, for a course that starts before Cohort 1, that one isn't needed. %>
+<% scope = "trainees.course_details.edit.eytda.cohort" %>
+<%= tag.span(t("#{scope}.hint"), hidden: before_first, data: { cohort_hint: true }) %>
+<%= tag.div(hidden: !before_first, data: { cohort_before_first: true }) do %>
+  <%= govuk_warning_text(text: t("#{scope}.before_first")) %>
+  <p class="govuk-body"><%= t("#{scope}.before_first_optional") %></p>
+<% end %>
