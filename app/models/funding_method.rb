@@ -4,19 +4,23 @@
 #
 # Table name: funding_methods
 #
-#  id                  :bigint           not null, primary key
-#  amount              :integer
-#  availability        :integer          default(0), not null
-#  degree_relevance    :integer
-#  funding_method      :string
-#  funding_type        :integer
-#  reference_number    :integer
-#  school_disadvantage :integer
-#  training_route      :string           not null
-#  training_year       :integer
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  academic_cycle_id   :bigint
+#  id                       :bigint           not null, primary key
+#  amount                   :integer
+#  availability             :integer          default(0), not null
+#  degree_relevance         :integer
+#  education_phase          :integer
+#  eligible_qualifications  :string           default([]), not null, is an Array
+#  funding_method           :string
+#  funding_type             :integer
+#  policy_clarifications    :jsonb            not null
+#  reference_number         :integer
+#  school_disadvantage      :integer
+#  student_finance_required :boolean
+#  training_route           :string           not null
+#  training_year            :integer
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  academic_cycle_id        :bigint
 #
 # Indexes
 #
@@ -72,7 +76,66 @@ class FundingMethod < ApplicationRecord
 
   def not_available_label = self.class.not_available_label(funding_type)
 
+  # The qualifications that make trainees eligible for a postgraduate bursary
+  # or scholarship, as offered on the Add funding wizard.
+  QUALIFICATION_LABELS = {
+    "degree_first_to_2_2" => "1st, 2:1 or 2:2 undergraduate degree",
+    "degree_first_or_2_1" => "1st or 2:1 undergraduate degree",
+    "masters" => "Master’s degree",
+    "phd" => "PhD",
+    "degree_2_2_with_experience" => "2:2 undergraduate degree with significant relevant experience",
+  }.freeze
+
+  QUALIFICATIONS_BY_FUNDING_TYPE = {
+    "bursary" => %w[degree_first_to_2_2 masters phd],
+    "scholarship" => %w[degree_first_or_2_1 masters phd degree_2_2_with_experience],
+  }.freeze
+
+  QUALIFICATION_HINTS = { "degree_2_2_with_experience" => "In exceptional circumstances only." }.freeze
+
+  # The school phase the funding is for. Early years routes are Not applicable.
+  enum :education_phase, { primary: 0, secondary: 1, both: 2, not_applicable: 3 }, prefix: true
+
+  # The answer an admin gives on Add funding when policy hasn't settled a
+  # question yet. The record keeps what needs clarifying for each open question
+  # in policy_clarifications, and the year can't be signed off until each one
+  # is answered.
+  POLICY_CLARIFICATION = "policy_clarification"
+  CLARIFIABLE_QUESTIONS = %w[education_phase student_finance].freeze
+
+  scope :needing_policy_clarification, -> { where("funding_methods.policy_clarifications <> '{}'::jsonb") }
+
+  validate :eligible_qualifications_known
+  validate :policy_clarifications_known
+
+  def self.qualification_codes(funding_type) = QUALIFICATIONS_BY_FUNDING_TYPE.fetch(funding_type.to_s, [])
+
+  def self.qualification_label(code) = QUALIFICATION_LABELS[code.to_s]
+
+  def eligible_qualification_labels
+    eligible_qualifications.filter_map { |code| self.class.qualification_label(code) }
+  end
+
+  def policy_clarification_required? = policy_clarifications.present?
+
+  def policy_clarification_for(question) = policy_clarifications[question.to_s]
+
+  def open_policy_questions = CLARIFIABLE_QUESTIONS & policy_clarifications.keys
+
 private
+
+  def eligible_qualifications_known
+    unknown = Array(eligible_qualifications) - QUALIFICATION_LABELS.keys
+    errors.add(:eligible_qualifications, :inclusion) if unknown.any?
+  end
+
+  def policy_clarifications_known
+    return if policy_clarifications.is_a?(Hash) &&
+      (policy_clarifications.keys - CLARIFIABLE_QUESTIONS).empty? &&
+      policy_clarifications.values.all? { |note| note.is_a?(String) && note.strip.present? }
+
+    errors.add(:policy_clarifications, :invalid)
+  end
 
   # Next sequence within the academic cycle (max + 1), so numbers never reuse
   # after a delete. Assigned to seeded, wizard-created and factory records alike.

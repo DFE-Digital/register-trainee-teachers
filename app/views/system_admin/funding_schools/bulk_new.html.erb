@@ -1,16 +1,35 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
     <%= render PageTitle::View.new(text: "Bulk upload schools", has_errors: @form.errors.present?) %>
-    <%= govuk_back_link(text: "Back to funding schools", href: funding_management_schools_path) %>
+    <%= govuk_back_link(text: "Back to funding schools", href: funding_management_schools_path(academic_year: @form.academic_year.presence)) %>
 
     <span class="govuk-caption-l">Funding schools management</span>
     <h1 class="govuk-heading-l">Bulk upload schools (CSV)</h1>
 
-    <p class="govuk-body">
-      Upload a CSV file of school URNs (one URN per line, or a single <code>urn</code> column).
-      Every URN is checked the same way as a single add — it must be a real, open school in
-      Register. Rows that fail are reported and skipped; the rest are added.
-    </p>
+    <p class="govuk-body">Upload a CSV of schools for one academic year and designation. You’ll see every row checked before anything is added.</p>
+
+    <p class="govuk-body">The CSV has these columns, in any order. Apart from Academic year, they’re the columns in a Get Information about Schools (GIAS) download.</p>
+    <table class="govuk-table" id="upload-columns">
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Column</th>
+          <th scope="col" class="govuk-table__header">How it’s used</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        <tr class="govuk-table__row"><td class="govuk-table__cell">Academic year</td><td class="govuk-table__cell">Optional. Must be the year chosen below, for example “2027 to 2028” or “2027/28”.</td></tr>
+        <tr class="govuk-table__row"><td class="govuk-table__cell">URN</td><td class="govuk-table__cell">Needed. Finds the school in Register, or adds it to Register if it isn’t there yet.</td></tr>
+        <tr class="govuk-table__row"><td class="govuk-table__cell">Establishment Name</td><td class="govuk-table__cell">Needed for a school not in Register yet. Otherwise checked against Register’s name.</td></tr>
+        <tr class="govuk-table__row"><td class="govuk-table__cell">Establishment Status</td><td class="govuk-table__cell">Any status other than Open, such as Closed, gives a note</td></tr>
+        <tr class="govuk-table__row"><td class="govuk-table__cell">Region</td><td class="govuk-table__cell">Saved if Register doesn’t have it, otherwise checked against Register’s</td></tr>
+        <tr class="govuk-table__row"><td class="govuk-table__cell">LA Name</td><td class="govuk-table__cell">Saved if Register doesn’t have it, otherwise checked against Register’s</td></tr>
+        <tr class="govuk-table__row"><td class="govuk-table__cell">Town</td><td class="govuk-table__cell">Saved for a school not in Register yet. Otherwise checked against Register’s town.</td></tr>
+        <tr class="govuk-table__row"><td class="govuk-table__cell">Postcode</td><td class="govuk-table__cell">Saved for a school not in Register yet. Otherwise checked against Register’s postcode.</td></tr>
+        <tr class="govuk-table__row"><td class="govuk-table__cell">Comments</td><td class="govuk-table__cell">Optional. Saved with the school on the list, after the notes from the check page.</td></tr>
+      </tbody>
+    </table>
+    <p class="govuk-body">A school not in Register yet is added to Register from the file. A school closed in Register is added with a note. Each school’s notes are saved as its comments on the list. A detail that differs from Register’s doesn’t stop the school being added, but you’ll see a note. A file with one URN on each line also works.</p>
+    <p class="govuk-body"><%= govuk_link_to "Download a template", funding_management_bulk_template_schools_path %></p>
 
     <%= register_form_with model: @form, url: funding_management_bulk_create_schools_path, method: :post, multipart: true do |f| %>
       <%= f.govuk_error_summary %>
@@ -23,7 +42,7 @@
             [["disadvantaged", "Disadvantaged school"], ["special", "Special school"]], :first, :last,
             legend: { text: "How are these schools designated?", size: "s" } %>
 
-      <%= f.govuk_file_field :file, label: { text: "CSV file of URNs", size: "s" } %>
+      <%= f.govuk_file_field :file, label: { text: "Upload a CSV file", size: "s" }, accept: ".csv,text/csv" %>
 
       <%= f.govuk_submit "Upload and check" %>
     <% end %>

@@ -27,6 +27,7 @@ module CourseDetails
         study_mode_row,
         course_date_row(itt_start_date, :start),
         course_date_row(itt_end_date, :end),
+        cohort_row,
         course_length_row,
       ].compact
     end
@@ -90,6 +91,32 @@ module CourseDetails
 
     def course_date_row(value, context)
       default_mappable_field(value, RouteTerminology.t(data_model, "components.course_detail.itt_#{context}_date").html_safe)
+    end
+
+    # EYTDA: the cohort, once there's a start date. It's missing until it's answered,
+    # unless the course starts before Cohort 1 or the record can't be changed any more.
+    def cohort_row
+      return unless trainee.requires_level_five_declaration? && data_model.itt_start_date.is_a?(Date)
+
+      offered = EytdaCohorts.offered(start_date: data_model.itt_start_date, year_two_entry: trainee.level_five_qualification == true)
+      label = t("components.course_detail.cohort")
+      not_provided = t("components.course_detail.cohort_not_provided")
+      return { field_value: not_provided, field_label: label, action_url: nil } if offered.none?
+
+      if offered.include?(data_model.cohort_number)
+        default_mappable_field(cohort_text(data_model.cohort_number), label)
+      else
+        default_mappable_field(cohort_missing? ? nil : not_provided, label)
+      end
+    end
+
+    def cohort_missing?
+      trainee.awaiting_action? && !EytdaCohorts.before_first?(data_model.itt_start_date)
+    end
+
+    def cohort_text(number)
+      tag.div(t("components.course_detail.cohort_name", number:)) +
+        tag.span(t("components.course_detail.cohort_year", year: EytdaCohorts.academic_year(number)), class: "govuk-hint")
     end
 
     # EYTDA: a course the provider confirmed is longer than the usual 21 or 33 months.

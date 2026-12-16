@@ -328,10 +328,14 @@ en:
       age_range: Age range
       itt_start_date: ITT start date
       itt_end_date: Expected end date
-      course_length: Course length
+      course_length: &course_length Course length
       course_length_confirmed:
         level_five: Confirmed as longer than the usual %{length} for Year 2 entry
         no_level_five: Confirmed as longer than the usual %{length}
+      cohort: &cohort Cohort
+      cohort_name: Cohort %{number}
+      cohort_year: Academic year %{year}
+      cohort_not_provided: Cohort information not provided
       route: Training route
       course_details: Course details
       details_not_on_publish: Course details added manually
@@ -809,6 +813,8 @@ en:
         course_subject_three: *course_path
         itt_start_date: *course_path
         itt_end_date: *course_path
+        cohort_number: *course_path
+        extended_course_confirmed: *course_path
         main_age_range: *course_path
         funding_eligibility: edit_trainee_funding_funding_eligibility_path
         training_initiative: edit_trainee_funding_training_initiative_path
@@ -874,6 +880,8 @@ en:
         main_age_range: *course_age_range
         itt_start_date: *itt_start_date
         itt_end_date: *itt_end_date
+        cohort_number: *cohort
+        extended_course_confirmed: *course_length
         funding_eligibility: *funding_eligibility
         training_initiative: *training_initiative
         applying_for_bursary: *funding_method
@@ -1088,6 +1096,12 @@ en:
           provider_led_undergrad: primary and secondary undergrad
           teacher_degree_apprenticeship: teaching apprenticeship
       # Trainees::CoursePrerequisites: what course details depend on.
+      # EYTDA: the provider carried on without a cohort.
+      course_details:
+        cohort_not_provided:
+          draft: You have not provided cohort information. You can still complete this section and provide it later.
+          registered: You have not provided cohort information. You can provide it later.
+          link: Choose a cohort
       course_prerequisites:
         level_five_declaration:
           summary: Complete the Level 5 declaration before you add course details
@@ -1167,9 +1181,9 @@ en:
             description_html: >-
               Bursaries and scholarships are available to trainees on tuition-fee-based teacher training courses in England that lead to the award of qualified teacher status (QTS).
             student_finance_html: >-
-              Trainees are only eligible for a bursary or scholarship if they <a class="govuk-link" href="https://www.gov.uk/student-finance/who-qualifies">qualify for student finance criteria</a>.
+              Trainees are only eligible for a %{funding} if they <a class="govuk-link" href="https://www.gov.uk/student-finance/who-qualifies">qualify for student finance criteria</a>.
             student_finance_offer_exception_html: >-
-              Trainees are only eligible for a bursary or scholarship if they <a class="govuk-link" href="https://www.gov.uk/student-finance/who-qualifies">qualify for student finance criteria</a>, unless they received an offer for a languages or physics course before 5pm on 7 May 2026.
+              Trainees are only eligible for a %{funding} if they <a class="govuk-link" href="https://www.gov.uk/student-finance/who-qualifies">qualify for student finance criteria</a>, unless they received an offer for a languages or physics course before 5pm on 7 May 2026.
             guidance_intro: "For information about how to determine if a trainee qualifies for bursary or scholarship funding, refer to the guidance:"
             guidance_link_text: "Funding: initial teacher training (ITT), academic year %{academic_year}"
           grant:
@@ -1461,6 +1475,14 @@ en:
           study_mode: Full-time
           itt_start_date_label: Course start date
           itt_end_date_label: Expected end date
+          cohort:
+            question: Which cohort is the trainee joining?
+            hint: The cohorts shown are based on the course start date and the Level 5 declaration.
+            name: Cohort %{number}
+            year: Academic year %{year}
+            year_started: Academic year %{year} (already started)
+            before_first: The course start date is before 1 August 2026, when Cohort 1 starts.
+            before_first_optional: You can continue without choosing a cohort.
       primary_phase:
         subject_label: Subject
         primary_with_another_label: Primary with another subject
@@ -2259,6 +2281,11 @@ en:
                 - Check the expected end date. If it’s right, confirm the longer course.
               legend: Course length
               label: I confirm the EYTDA will take longer than %{length}
+            # EYTDA: the cohort is missing, or a change means the one chosen is no longer offered.
+            cohort_number:
+              blank: Select the cohort the trainee is joining.
+              dates_changed: The course dates have changed. Select the cohort the trainee is joining.
+              level_five_changed: The Level 5 declaration has changed. Select the cohort the trainee is joining.
         publish_course_details_form:
           attributes:
             course_uuid:
@@ -2631,9 +2658,6 @@ en:
     funding_schools:
       destroy:
         locked: This year's school list is locked and cannot be changed.
-    relevant_degrees:
-      destroy:
-        locked: This year is locked and cannot be changed.
     users:
       create:
         success: User has been successfully added.

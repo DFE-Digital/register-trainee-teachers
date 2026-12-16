@@ -268,6 +268,23 @@ class FundingManager
     FundCodeException.applies_to?(allocation_subject:, academic_cycle:)
   end
 
+  STUDENT_FINANCE_FUNDING_TYPES = %w[bursary scholarship].freeze
+
+  # Whether the eligibility page says trainees must qualify for student finance.
+  # Funding added before Funding management asked the question has no answer,
+  # so the page keeps saying it does.
+  def student_finance_required?
+    student_finance_funding_types.any? || student_finance_unanswered?
+  end
+
+  # "bursary", "scholarship" or "bursary or scholarship": the funding the
+  # student finance sentence is about. Funding without an answer counts as
+  # requiring student finance, as it did before the question was asked.
+  def student_finance_funding_word
+    types = student_finance_unanswered? ? STUDENT_FINANCE_FUNDING_TYPES : student_finance_funding_types
+    types.join(" or ")
+  end
+
   def funding_available?
     Rails.cache.fetch("FundingManager.funding_available?/#{training_route}/#{academic_cycle&.id}", expires_in: 1.day) do
       funding_methods = academic_cycle.nil? ? FundingMethod.all : academic_cycle.funding_methods
@@ -419,6 +436,21 @@ private
     # Records that fit the trainee's degree and employing school; "not available"
     # ones give no amount. While either isn't known, the highest available amount ("up to").
     @available_amounts[funding_type] = matching_funding_methods(funding_type).select(&:available?).filter_map(&:amount).max
+  end
+
+  # The trainee's available bursary and scholarship records, by funding type.
+  def student_finance_funding_methods
+    @student_finance_funding_methods ||= STUDENT_FINANCE_FUNDING_TYPES.index_with do |funding_type|
+      allocation_subject && funding_cycle ? matching_funding_methods(funding_type).select(&:available?) : []
+    end
+  end
+
+  def student_finance_funding_types
+    student_finance_funding_methods.select { |_type, methods| methods.any? { |method| method.student_finance_required != false } }.keys
+  end
+
+  def student_finance_unanswered?
+    student_finance_funding_methods.values.flatten.all? { |method| method.student_finance_required.nil? }
   end
 
   def matching_funding_methods(funding_type)

@@ -1,0 +1,49 @@
+<% count = @mappings.size %>
+<% page_title = "Remove #{pluralize(count, 'relevant degree')}" %>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <%= render PageTitle::View.new(text: page_title) %>
+    <%= govuk_back_link(text: "Back to relevant degrees", href: funding_management_relevant_degrees_path(filter_params)) %>
+
+    <span class="govuk-caption-l">Relevant degree CAH management</span>
+    <h1 class="govuk-heading-l">Are you sure you want to remove <%= count == 1 ? "this relevant degree" : "these #{count} relevant degrees" %>?</h1>
+
+    <%= govuk_warning_text(text: "Trainees with these degrees will no longer count as having a relevant degree for the ITT subject, in the academic years shown.") %>
+
+    <div style="overflow-x:auto;">
+      <table class="govuk-table govuk-!-font-size-16">
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">ID</th>
+            <th scope="col" class="govuk-table__header">Academic year</th>
+            <th scope="col" class="govuk-table__header">ITT subject</th>
+            <%= render "hierarchy_headers" %>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          <% @mappings.each do |m| %>
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell govuk-!-font-weight-bold" style="white-space:nowrap"><%= m.reference %></td>
+              <td class="govuk-table__cell" style="white-space:nowrap"><%= m.academic_cycle.label %></td>
+              <td class="govuk-table__cell"><%= m.allocation_subject.name %></td>
+              <%= render "hierarchy_cells", hierarchy: m.hierarchy %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <%= form_with url: funding_management_remove_relevant_degrees_path, method: :delete do %>
+      <% @mappings.each do |m| %>
+        <%= hidden_field_tag "mapping_ids[]", m.id, id: nil %>
+      <% end %>
+      <% filter_params.each do |key, value| %>
+        <%= hidden_field_tag key, value, id: nil %>
+      <% end %>
+      <div class="govuk-button-group">
+        <button type="submit" class="govuk-button govuk-button--warning" data-module="govuk-button"><%= page_title %></button>
+        <%= govuk_link_to "Cancel", funding_management_relevant_degrees_path(filter_params), no_visited_state: true %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -25,13 +25,35 @@
 
     <%= govuk_summary_list do |sl| %>
       <% sl.with_row do |row| %>
+        <% row.with_key(text: "Academic year") %>
+        <% row.with_value(text: @form.academic_cycle&.label) %>
+        <% row.with_action(**change.call("academic_year", "academic year")) %>
+      <% end %>
+      <% sl.with_row do |row| %>
+        <% row.with_key(text: "URN") %>
+        <% row.with_value(text: school&.urn) %>
+      <% end %>
+      <% sl.with_row do |row| %>
         <% row.with_key(text: "School") %>
         <% row.with_value(text: school&.name) %>
         <% row.with_action(**change.call("school", "school")) %>
       <% end %>
       <% sl.with_row do |row| %>
-        <% row.with_key(text: "URN") %>
-        <% row.with_value(text: school&.urn) %>
+        <% row.with_key(text: "Designation") %>
+        <% row.with_value(text: @form.designation_label) %>
+        <% row.with_action(**change.call("designation", "designation")) %>
+      <% end %>
+      <% sl.with_row do |row| %>
+        <% row.with_key(text: "Status") %>
+        <% row.with_value(text: school&.close_date ? govuk_tag(text: "Closed", colour: "grey") : govuk_tag(text: "Open", colour: "green")) %>
+      <% end %>
+      <% sl.with_row do |row| %>
+        <% row.with_key(text: "Region") %>
+        <% row.with_value(text: school&.region.presence || "—") %>
+      <% end %>
+      <% sl.with_row do |row| %>
+        <% row.with_key(text: "LA name") %>
+        <% row.with_value(text: school&.la_name.presence || "—") %>
       <% end %>
       <% sl.with_row do |row| %>
         <% row.with_key(text: "Town") %>
@@ -40,20 +62,6 @@
       <% sl.with_row do |row| %>
         <% row.with_key(text: "Postcode") %>
         <% row.with_value(text: school&.postcode.presence || "—") %>
-      <% end %>
-      <% sl.with_row do |row| %>
-        <% row.with_key(text: "Status") %>
-        <% row.with_value(text: school&.close_date ? govuk_tag(text: "Closed", colour: "grey") : govuk_tag(text: "Open", colour: "green")) %>
-      <% end %>
-      <% sl.with_row do |row| %>
-        <% row.with_key(text: "Academic year") %>
-        <% row.with_value(text: @form.academic_cycle&.label) %>
-        <% row.with_action(**change.call("academic_year", "academic year")) %>
-      <% end %>
-      <% sl.with_row do |row| %>
-        <% row.with_key(text: "Designation") %>
-        <% row.with_value(text: @form.designation_label) %>
-        <% row.with_action(**change.call("designation", "designation")) %>
       <% end %>
     <% end %>
 

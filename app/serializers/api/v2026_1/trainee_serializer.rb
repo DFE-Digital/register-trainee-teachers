@@ -46,6 +46,7 @@ module Api
         bursary_tier
         level_five_qualification
         extended_course_confirmed
+        cohort_number
         employing_school_address_line_one
         employing_school_address_line_two
         employing_school_town

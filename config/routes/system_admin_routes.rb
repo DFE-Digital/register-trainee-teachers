@@ -74,15 +74,32 @@ module SystemAdminRoutes
           post "/schools/confirm", to: "funding_schools#save", as: :save_school
           get "/schools/bulk-upload", to: "funding_schools#bulk_new", as: :bulk_new_schools
           post "/schools/bulk-upload", to: "funding_schools#bulk_create", as: :bulk_create_schools
+          post "/schools/bulk-upload/save", to: "funding_schools#bulk_save", as: :bulk_save_schools
+          get "/schools/bulk-upload/template", to: "funding_schools#bulk_template", as: :bulk_template_schools
+          get "/schools/download", to: "funding_schools#download", as: :download_schools
+          get "/schools/remove", to: "funding_schools#confirm_bulk_destroy", as: :confirm_remove_schools
+          delete "/schools/remove", to: "funding_schools#bulk_destroy", as: :remove_schools
           delete "/schools/:id", to: "funding_schools#destroy", as: :school, constraints: { id: /\d+/ }
           get "/relevant-degrees", to: "relevant_degrees#index", as: :relevant_degrees
+          get "/relevant-degrees/download", to: "relevant_degrees#download", as: :download_relevant_degrees
           get "/relevant-degrees/add", to: "relevant_degrees#start", as: :new_relevant_degree
+          get "/relevant-degrees/bulk-upload", to: "relevant_degrees#bulk_new", as: :bulk_new_relevant_degrees
+          post "/relevant-degrees/bulk-upload", to: "relevant_degrees#bulk_create", as: :bulk_create_relevant_degrees
+          get "/relevant-degrees/bulk-upload/template", to: "relevant_degrees#bulk_template", as: :relevant_degrees_template
+          get "/relevant-degrees/bulk-upload/check", to: "relevant_degrees#bulk_check", as: :bulk_check_relevant_degrees
+          post "/relevant-degrees/bulk-upload/check", to: "relevant_degrees#bulk_save", as: :bulk_save_relevant_degrees
+          get "/relevant-degrees/remove", to: "relevant_degrees#confirm_bulk_destroy", as: :confirm_remove_relevant_degrees
+          delete "/relevant-degrees/remove", to: "relevant_degrees#bulk_destroy", as: :remove_relevant_degrees
           get "/relevant-degrees/add/check-answers", to: "relevant_degrees#check", as: :relevant_degree_check
           post "/relevant-degrees", to: "relevant_degrees#create"
           get "/relevant-degrees/add/:step", to: "relevant_degrees#show", as: :relevant_degree_step
           patch "/relevant-degrees/add/:step", to: "relevant_degrees#update"
-          delete "/relevant-degrees/:id", to: "relevant_degrees#destroy", as: :relevant_degree, constraints: { id: /\d+/ }
           get "/entries/:id", to: "funding_methods#entry", as: :entry, constraints: { id: /\d+/ }
+          # Answer a question left as "Policy clarification required" (draft years only).
+          constraints(id: /\d+/, question: /education_phase|student_finance/) do
+            get "/entries/:id/policy-clarification/:question", to: "policy_clarifications#edit", as: :policy_clarification
+            patch "/entries/:id/policy-clarification/:question", to: "policy_clarifications#update"
+          end
           get "/subjects/:id", to: "funding_methods#subject", as: :subject, constraints: { id: /\d+/ }
           get "/:training_route", to: "funding_methods#show", as: :funding_method, constraints: { training_route: /[a-z_]+/ }
         end

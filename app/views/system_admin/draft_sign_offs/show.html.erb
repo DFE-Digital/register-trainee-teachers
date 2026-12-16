@@ -29,15 +29,34 @@
           <% end %>
         <% end %>
 
-        <p class="govuk-body">Check each funding requirement below before you sign off.</p>
+        <% if @needing_clarification.any? %>
+          <%= govuk_notification_banner(title_text: "Important") do |banner| %>
+            <% banner.with_heading(text: "You cannot sign off #{name} yet") %>
+            <p class="govuk-body"><%= pluralize(@needing_clarification.size, "entry") %> <%= @needing_clarification.size == 1 ? "needs" : "need" %> policy clarification:</p>
+            <ul class="govuk-list govuk-list--bullet">
+              <% @needing_clarification.each do |record| %>
+                <li>
+                  <%= govuk_link_to record.reference, funding_management_entry_path(record.id, academic_year: academic_cycle.start_year), class: "govuk-notification-banner__link" %>
+                  – <%= record.open_policy_questions.map { |question| policy_question_label(question).downcase }.to_sentence %>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+        <% else %>
+          <p class="govuk-body">Check each funding requirement below before you sign off.</p>
+        <% end %>
       </div>
     </div>
 
     <%= render "system_admin/funding_methods/entries_table", entries: @entries %>
 
     <div class="app-button-row">
-      <%= govuk_button_link_to "Sign off", funding_management_approve_draft_sign_off_path(academic_year: academic_cycle.start_year) %>
-      <%= govuk_button_link_to "Cancel", funding_management_drafts_path, secondary: true %>
+      <% if @needing_clarification.any? %>
+        <%= govuk_button_link_to "Back to drafts", funding_management_drafts_path, secondary: true %>
+      <% else %>
+        <%= govuk_button_link_to "Sign off", funding_management_approve_draft_sign_off_path(academic_year: academic_cycle.start_year) %>
+        <%= govuk_button_link_to "Cancel", funding_management_drafts_path, secondary: true %>
+      <% end %>
     </div>
   </div>
 </div>

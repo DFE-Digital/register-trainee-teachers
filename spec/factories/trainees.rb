@@ -440,6 +440,7 @@ FactoryBot.define do
     trait :early_years_teacher_degree_apprenticeship do
       training_route { TRAINING_ROUTE_ENUMS[:early_years_teacher_degree_apprenticeship] }
       with_early_years_course_details
+      cohort_number { EytdaCohorts.offered(start_date: itt_start_date, year_two_entry: false).first }
     end
 
     trait :iqts do

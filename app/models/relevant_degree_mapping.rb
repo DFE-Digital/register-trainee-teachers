@@ -56,6 +56,17 @@ class RelevantDegreeMapping < ApplicationRecord
   def cah_level_2_name = ::Funding::CahReference.level_2_name(cah_level_2_code)
   def hecos_name = ::Funding::CahReference.hecos_name(hecos_code)
 
+  # The HECoS code with the CAH level 3, 2 and 1 categories it sits under, keyed
+  # as Funding::CahReference::HIERARCHY_COLUMNS. Falls back to the stored codes
+  # for a HECoS code the reference data no longer maps.
+  def hierarchy
+    @hierarchy ||= ::Funding::CahReference.hierarchy_for(hecos_code) || {
+      hecos_code: hecos_code, hecos_label: hecos_name,
+      cah_level_2_code: cah_level_2_code, cah_level_2_name: cah_level_2_name,
+      cah_level_1_code: cah_level_1_code, cah_level_1_name: cah_level_1_name
+    }
+  end
+
 private
 
   def assign_reference_number

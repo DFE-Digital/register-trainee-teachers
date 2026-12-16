@@ -134,11 +134,15 @@ shared:
     - availability
     - created_at
     - degree_relevance
+    - education_phase
+    - eligible_qualifications
     - funding_method
     - funding_type
     - id
+    - policy_clarifications
     - reference_number
     - school_disadvantage
+    - student_finance_required
     - training_route
     - training_year
     - updated_at
@@ -225,9 +229,11 @@ shared:
     - close_date
     - created_at
     - id
+    - la_name
     - name
     - open_date
     - postcode
+    - region
     - town
     - updated_at
     - urn
@@ -326,6 +332,7 @@ shared:
     - last_name
     - level_five_qualification
     - extended_course_confirmed
+    - cohort_number
     - middle_names
     - training_partner_id
     - placement_detail

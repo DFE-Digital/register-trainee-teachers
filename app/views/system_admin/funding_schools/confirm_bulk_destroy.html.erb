@@ -1,0 +1,56 @@
+<% count = @designations.size %>
+<% page_title = "Remove #{pluralize(count, 'school')}" %>
+<% back_path = funding_management_schools_path(academic_year: params[:academic_year].presence) %>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <%= render PageTitle::View.new(text: page_title) %>
+    <%= govuk_back_link(text: "Back to funding schools", href: back_path) %>
+
+    <span class="govuk-caption-l">Funding schools management</span>
+    <h1 class="govuk-heading-l">Are you sure you want to remove <%= count == 1 ? "this school" : "these #{count} schools" %>?</h1>
+
+    <%= govuk_warning_text(text: "Trainees placed at these schools will no longer count as being at a disadvantaged or special school for funding, in the academic years shown.") %>
+
+    <div style="overflow-x:auto;">
+      <table class="govuk-table">
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">Academic year</th>
+            <th scope="col" class="govuk-table__header">URN</th>
+            <th scope="col" class="govuk-table__header">School</th>
+            <th scope="col" class="govuk-table__header">Designation</th>
+            <th scope="col" class="govuk-table__header">Region</th>
+            <th scope="col" class="govuk-table__header">LA name</th>
+            <th scope="col" class="govuk-table__header">Town</th>
+            <th scope="col" class="govuk-table__header">Postcode</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          <% @designations.each do |d| %>
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell" style="white-space:nowrap"><%= d.academic_cycle.label %></td>
+              <td class="govuk-table__cell"><%= d.school.urn %></td>
+              <td class="govuk-table__cell"><%= d.school.name %></td>
+              <td class="govuk-table__cell"><%= govuk_tag(text: d.designation_label, colour: d.disadvantaged? ? "magenta" : "purple") %></td>
+              <td class="govuk-table__cell"><%= d.school.region %></td>
+              <td class="govuk-table__cell"><%= d.school.la_name %></td>
+              <td class="govuk-table__cell"><%= d.school.town %></td>
+              <td class="govuk-table__cell" style="white-space:nowrap"><%= d.school.postcode %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <%= form_with url: funding_management_remove_schools_path, method: :delete do %>
+      <% @designations.each do |d| %>
+        <%= hidden_field_tag "designation_ids[]", d.id, id: nil %>
+      <% end %>
+      <%= hidden_field_tag :academic_year, params[:academic_year], id: nil %>
+      <div class="govuk-button-group">
+        <button type="submit" class="govuk-button govuk-button--warning" data-module="govuk-button"><%= page_title %></button>
+        <%= govuk_link_to "Cancel", back_path, no_visited_state: true %>
+      </div>
+    <% end %>
+  </div>
+</div>

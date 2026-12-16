@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "citext"
@@ -492,10 +492,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
     t.integer "availability", default: 0, null: false
     t.datetime "created_at", null: false
     t.integer "degree_relevance"
+    t.integer "education_phase"
+    t.string "eligible_qualifications", default: [], null: false, array: true
     t.string "funding_method"
     t.integer "funding_type"
+    t.jsonb "policy_clarifications", default: {}, null: false
     t.integer "reference_number"
     t.integer "school_disadvantage"
+    t.boolean "student_finance_required"
     t.string "training_route", null: false
     t.integer "training_year"
     t.datetime "updated_at", null: false
@@ -546,6 +550,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
 
   create_table "funding_school_designations", force: :cascade do |t|
     t.bigint "academic_cycle_id", null: false
+    t.text "comments"
     t.datetime "created_at", null: false
     t.bigint "created_by_id"
     t.integer "designation", null: false
@@ -814,9 +819,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
   create_table "schools", force: :cascade do |t|
     t.date "close_date"
     t.datetime "created_at", null: false
+    t.string "la_name"
     t.string "name", null: false
     t.date "open_date"
     t.string "postcode"
+    t.string "region"
     t.tsvector "searchable"
     t.string "town"
     t.datetime "updated_at", null: false
@@ -1074,6 +1081,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_100000) do
     t.boolean "applying_for_scholarship"
     t.datetime "awarded_at", precision: nil
     t.integer "bursary_tier"
+    t.integer "cohort_number"
     t.integer "commencement_status"
     t.bigint "course_allocation_subject_id"
     t.integer "course_education_phase"

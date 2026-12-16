@@ -10,11 +10,13 @@ module SystemAdmin
     before_action { require_feature_flag(:funding_management_edit) }
     before_action :set_academic_cycle
     before_action :require_signable, only: %i[show approve create]
+    before_action :require_policy_clarified, only: %i[approve create]
 
     helper_method :academic_cycle
 
     def show
       @entries = draft_entries
+      @needing_clarification = needing_clarification
     end
 
     def approve
@@ -68,6 +70,22 @@ module SystemAdmin
       return if academic_cycle.eytda_funding_draftable? && academic_cycle.draft_funding_methods.exists?
 
       drafts_redirect(alert: "#{name} cannot be signed off.")
+    end
+
+    # A question left as "Policy clarification required" must be answered
+    # before the year can be signed off.
+    def require_policy_clarified
+      return if needing_clarification.empty?
+
+      redirect_to(funding_management_draft_sign_off_path(academic_year: academic_cycle.start_year))
+    end
+
+    # The records being signed off that still have an open question.
+    def needing_clarification
+      @needing_clarification ||= begin
+        ids = draft_entries.map { |entry| entry[:funding_method_id] }.uniq
+        academic_cycle.funding_methods.needing_policy_clarification.where(id: ids).order(:reference_number).to_a
+      end
     end
 
     # The entries being signed off: EYTDA's only, in a year that's EYTDA only.

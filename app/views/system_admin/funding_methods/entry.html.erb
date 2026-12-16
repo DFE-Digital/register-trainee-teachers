@@ -7,6 +7,20 @@
     <span class="govuk-caption-l">Funding entry</span>
     <h1 class="govuk-heading-l"><%= @funding_method.reference %></h1>
 
+    <% if flash[:success] %>
+      <%= govuk_notification_banner(title_text: "Success", success: true) do |banner| %>
+        <% banner.with_heading(text: flash[:success]) %>
+      <% end %>
+    <% end %>
+
+    <% can_answer = can_delete_draft? %>
+    <% if @funding_method.policy_clarification_required? %>
+      <%= govuk_notification_banner(title_text: "Important") do |banner| %>
+        <% banner.with_heading(text: "This record needs policy clarification") %>
+        <p class="govuk-body">Answer the questions marked below before <%= short_academic_year(academic_cycle) %> funding requirements can be signed off.</p>
+      <% end %>
+    <% end %>
+
     <%= govuk_summary_list do |sl| %>
       <% sl.with_row do |row| %>
         <% row.with_key(text: "Entry ID") %>
@@ -45,6 +59,42 @@
       <% sl.with_row do |row| %>
         <% row.with_key(text: "Amount") %>
         <% row.with_value(text: funding_amount_display(@funding_method.amount, funding_type: @funding_method.funding_type, availability: @funding_method.availability)) %>
+      <% end %>
+      <% answer_action = lambda do |row, question|
+           if can_answer
+             row.with_action(text: "Answer", href: funding_management_policy_clarification_path(@funding_method.id, question, academic_year: academic_cycle.start_year),
+                             visually_hidden_text: policy_question_label(question).downcase)
+           end
+         end %>
+      <% if (note = @funding_method.policy_clarification_for("education_phase")) %>
+        <% sl.with_row do |row| %>
+          <% row.with_key(text: "Education phase") %>
+          <% row.with_value(text: policy_clarification_value(note)) %>
+          <% answer_action.call(row, "education_phase") %>
+        <% end %>
+      <% elsif @funding_method.education_phase %>
+        <% sl.with_row do |row| %>
+          <% row.with_key(text: "Education phase") %>
+          <% row.with_value(text: education_phase_label(@funding_method.education_phase)) %>
+        <% end %>
+      <% end %>
+      <% if (note = @funding_method.policy_clarification_for("student_finance")) %>
+        <% sl.with_row do |row| %>
+          <% row.with_key(text: "Student finance eligibility") %>
+          <% row.with_value(text: policy_clarification_value(note)) %>
+          <% answer_action.call(row, "student_finance") %>
+        <% end %>
+      <% elsif !@funding_method.student_finance_required.nil? %>
+        <% sl.with_row do |row| %>
+          <% row.with_key(text: "Student finance eligibility") %>
+          <% row.with_value(text: student_finance_required_label(@funding_method.student_finance_required)) %>
+        <% end %>
+      <% end %>
+      <% if @funding_method.eligible_qualifications.any? %>
+        <% sl.with_row do |row| %>
+          <% row.with_key(text: "Eligible qualifications") %>
+          <% row.with_value(text: tag.ul(safe_join(@funding_method.eligible_qualification_labels.map { |label| tag.li(label) }), class: "govuk-list govuk-!-margin-0")) %>
+        <% end %>
       <% end %>
     <% end %>
 

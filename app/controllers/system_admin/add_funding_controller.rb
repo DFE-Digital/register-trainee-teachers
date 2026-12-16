@@ -17,13 +17,22 @@ module SystemAdmin
       "funding_type" => %i[funding_type],
       "funding_method" => %i[funding_method],
       "financial_incentives" => %i[financial_incentives],
-      "education_phase" => %i[education_phase],
+      "education_phase" => %i[education_phase education_phase_clarification],
       "exception" => %i[student_finance_exception],
       "training_routes" => [{ training_routes: [] }],
       "amount" => %i[amount amount_relevant amount_unrelated amount_unrelated_available amount_disadvantaged amount_non_disadvantaged
                      amount_tier_one amount_tier_two amount_tier_three
                      amount_year_1 amount_year_2 amount_year_3 amount_year_4],
       "subjects" => [{ allocation_subject_ids: [] }],
+      "student_finance" => %i[student_finance_required student_finance_clarification],
+      "eligible_qualifications" => [{ eligible_qualifications: [] }],
+    }.freeze
+
+    # What needs clarifying is only kept while its question is answered
+    # "Policy clarification required".
+    CLARIFICATION_NOTES = {
+      "education_phase" => "education_phase_clarification",
+      "student_finance_required" => "student_finance_clarification",
     }.freeze
 
     helper_method :draft, :editing?, :route_applicability
@@ -79,16 +88,20 @@ module SystemAdmin
         early_years_routes_before = Wizards::AddFundingWizard.early_years_routes?(draft)
         amount_keys_before = amount_keys
         funding_type_before = draft["funding_type"]
+        eligibility_questions_before = eligibility_questions
         merge_into_draft(submitted)
         apply_funding_method_answers if @step == "funding_type"
         apply_early_years_tiered_answers(tiered_before) if %w[funding_type funding_method].include?(@step)
         apply_early_years_route_answers(early_years_routes_before)
         apply_early_years_subject(early_years_before)
+        apply_eligibility_questions(eligibility_questions_before)
+        drop_unused_clarifications
         steps_changed = funding_type_before != draft["funding_type"] ||
           tiered_before != Wizards::AddFundingWizard.early_years_tiered?(draft) ||
           early_years_before != early_years_subject_automatic? ||
           early_years_routes_before != Wizards::AddFundingWizard.early_years_routes?(draft) ||
-          amount_keys_before != amount_keys
+          amount_keys_before != amount_keys ||
+          eligibility_questions_before != eligibility_questions
         # Switching to or from the tiered bursary or an early years route, or a
         # change to which amounts are needed, alters the later steps, so walk them
         # instead of returning to Check answers.
@@ -158,7 +171,8 @@ module SystemAdmin
          amount amount_relevant amount_unrelated amount_unrelated_available amount_disadvantaged amount_non_disadvantaged
          amount_tier_one amount_tier_two amount_tier_three
          amount_year_1 amount_year_2 amount_year_3 amount_year_4
-         allocation_subject_ids]
+         allocation_subject_ids student_finance_required eligible_qualifications
+         education_phase_clarification student_finance_clarification]
     end
 
     def submitted_params
@@ -223,6 +237,30 @@ module SystemAdmin
       end
     end
 
+    # The student finance and qualification questions this funding is asked,
+    # and which qualifications are offered (they differ for bursaries and
+    # scholarships).
+    def eligibility_questions
+      [
+        Wizards::AddFundingWizard.student_finance_applicable?(draft),
+        Wizards::AddFundingWizard.eligible_qualifications_applicable?(draft) && FundingMethod.qualification_codes(draft["funding_type"]),
+      ]
+    end
+
+    # A change of funding type or method that changes these questions clears
+    # the old answers, so the questions are asked again.
+    def apply_eligibility_questions(before)
+      student_finance_before, qualifications_before = before
+      student_finance_now, qualifications_now = eligibility_questions
+      session[DRAFT_KEY] = draft.except("student_finance_required") if student_finance_before != student_finance_now
+      session[DRAFT_KEY] = draft.except("eligible_qualifications") if qualifications_before != qualifications_now
+    end
+
+    def drop_unused_clarifications
+      unused = CLARIFICATION_NOTES.filter_map { |answer, note| note if draft[answer].to_s != FundingMethod::POLICY_CLARIFICATION }
+      session[DRAFT_KEY] = draft.except(*unused)
+    end
+
     def next_screen_path(editing: editing?)
       wizard = Wizards::AddFundingWizard.new(@step, editing:, draft:)
       next_step = wizard.next_step
@@ -244,7 +282,8 @@ module SystemAdmin
          amount amount_relevant amount_unrelated amount_unrelated_available amount_disadvantaged amount_non_disadvantaged
          amount_tier_one amount_tier_two amount_tier_three
          amount_year_1 amount_year_2 amount_year_3 amount_year_4
-         allocation_subject_ids]
+         allocation_subject_ids student_finance_required eligible_qualifications
+         education_phase_clarification student_finance_clarification]
     end
   end
 end

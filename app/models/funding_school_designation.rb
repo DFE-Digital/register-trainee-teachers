@@ -10,6 +10,7 @@
 # Table name: funding_school_designations
 #
 #  id                :bigint           not null, primary key
+#  comments          :text
 #  designation       :integer          not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null

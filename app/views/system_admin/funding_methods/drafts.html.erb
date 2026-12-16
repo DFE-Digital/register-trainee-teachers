@@ -50,7 +50,15 @@
                 </th>
                 <td class="govuk-table__cell"><%= cycle.label %></td>
                 <td class="govuk-table__cell govuk-table__cell--numeric"><%= number_with_delimiter(@entry_counts.fetch(cycle.id, 0)) %></td>
-                <td class="govuk-table__cell"><%= draft_status_tag(cycle) %></td>
+                <td class="govuk-table__cell">
+                  <%= draft_status_tag(cycle) %>
+                  <% open_count = @clarification_counts.fetch(cycle.id, 0) %>
+                  <% if open_count.positive? && (cycle.draft? || cycle.eytda_funding_draftable?) %>
+                    <br><%= govuk_link_to "#{pluralize(open_count, 'entry')} #{open_count == 1 ? 'needs' : 'need'} policy clarification",
+                                          funding_management_draft_sign_off_path(academic_year: cycle.start_year), no_visited_state: true,
+                                          class: "govuk-!-display-inline-block govuk-!-margin-top-1" %>
+                  <% end %>
+                </td>
                 <td class="govuk-table__cell">
                   <ul class="govuk-list govuk-!-margin-0 app-button-row">
                     <% if edit_on && (cycle.draft? || cycle.eytda_funding_draftable?) %>

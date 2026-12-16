@@ -8,6 +8,7 @@ module SystemAdmin
     include ActiveModel::Model
 
     YEARLY_ROUTE_ALONE_MESSAGE = "Add Early years teacher degree apprenticeship funding on its own"
+    CLARIFICATION_MAX_LENGTH = 500
 
     attr_accessor :step, :academic_year, :funding_type, :funding_method,
                   :education_phase, :student_finance_exception,
@@ -15,8 +16,9 @@ module SystemAdmin
                   :amount, :amount_relevant, :amount_unrelated, :amount_unrelated_available,
                   :amount_disadvantaged, :amount_non_disadvantaged,
                   :amount_tier_one, :amount_tier_two, :amount_tier_three,
-                  :amount_year_1, :amount_year_2, :amount_year_3, :amount_year_4
-    attr_writer :allocation_subject_ids
+                  :amount_year_1, :amount_year_2, :amount_year_3, :amount_year_4,
+                  :student_finance_required, :education_phase_clarification, :student_finance_clarification
+    attr_writer :allocation_subject_ids, :eligible_qualifications
 
     validate :validate_current_step
 
@@ -28,6 +30,11 @@ module SystemAdmin
     def allocation_subject_ids = Array(@allocation_subject_ids).compact_blank.map(&:to_i)
 
     def selected_routes = Array(training_routes).compact_blank
+
+    def eligible_qualifications = Array(@eligible_qualifications).compact_blank
+
+    # The qualifications offered for this funding type (bursary or scholarship).
+    def qualification_codes = FundingMethod.qualification_codes(funding_type)
     def selected_subject_ids = Array(allocation_subject_ids).compact_blank
 
     # The chosen year, when it has gone live and only EYTDA funding can be added (2026 to 2027).
@@ -74,11 +81,43 @@ module SystemAdmin
     end
 
     def validate_education_phase
-      errors.add(:education_phase, "Select an education phase") if education_phase.blank?
+      if %w[primary secondary both].exclude?(education_phase.to_s) && !policy_clarification?(education_phase)
+        errors.add(:education_phase, "Select an education phase")
+      elsif policy_clarification?(education_phase)
+        validate_clarification(:education_phase_clarification)
+      end
     end
 
     def validate_exception
       errors.add(:student_finance_exception, "Select yes or no") if student_finance_exception.blank?
+    end
+
+    def validate_student_finance
+      if policy_clarification?(student_finance_required)
+        validate_clarification(:student_finance_clarification)
+      elsif %w[yes no].exclude?(student_finance_required.to_s)
+        errors.add(:student_finance_required, "Select whether student finance eligibility applies")
+      end
+    end
+
+    def policy_clarification?(answer) = answer.to_s == FundingMethod::POLICY_CLARIFICATION
+
+    # "Policy clarification required" needs a note of what to clarify.
+    def validate_clarification(attribute)
+      note = public_send(attribute).to_s.strip
+      if note.blank?
+        errors.add(attribute, "Enter what needs clarifying")
+      elsif note.length > CLARIFICATION_MAX_LENGTH
+        errors.add(attribute, "What needs clarifying must be #{CLARIFICATION_MAX_LENGTH} characters or fewer")
+      end
+    end
+
+    def validate_eligible_qualifications
+      if eligible_qualifications.empty?
+        errors.add(:eligible_qualifications, "Select at least one qualification")
+      elsif (eligible_qualifications - qualification_codes).any?
+        errors.add(:eligible_qualifications, "Select a valid qualification")
+      end
     end
 
     def validate_training_routes

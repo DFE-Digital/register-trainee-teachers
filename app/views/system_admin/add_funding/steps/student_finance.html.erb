@@ -1,0 +1,12 @@
+<% funding_word = Funding::AmountMatrix.funding_type_word(draft["funding_type"]) %>
+<%= render layout: "system_admin/add_funding/steps/wrapper", locals: { title: "Does student finance eligibility apply?", step: "student_finance" } do |f| %>
+  <%= f.govuk_radio_buttons_fieldset :student_finance_required,
+        legend: { text: "Does student finance eligibility apply?", size: "l", tag: "h1" },
+        hint: { text: "Trainees are only eligible for a #{funding_word} if they qualify for student finance." } do %>
+    <% student_finance_options.each_with_index do |(value, label), index| %>
+      <%= f.govuk_radio_button :student_finance_required, value, label: { text: label }, link_errors: index.zero? %>
+    <% end %>
+    <%= render "system_admin/add_funding/steps/policy_clarification_option",
+          f:, attribute: :student_finance_required, note_attribute: :student_finance_clarification %>
+  <% end %>
+<% end %>

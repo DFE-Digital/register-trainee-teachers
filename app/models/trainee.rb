@@ -12,6 +12,7 @@
 #  applying_for_scholarship          :boolean
 #  awarded_at                        :datetime
 #  bursary_tier                      :integer
+#  cohort_number                     :integer
 #  commencement_status               :integer
 #  course_education_phase            :integer
 #  course_max_age                    :integer

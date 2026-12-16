@@ -1,0 +1,50 @@
+<% subject_name = @form.allocation_subject.name %>
+<% count = @form.row_errors.size %>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <%= render PageTitle::View.new(text: "Fix the file and upload it again", has_errors: true) %>
+    <%= govuk_back_link(text: "Back", href: funding_management_bulk_new_relevant_degrees_path(academic_year: @form.academic_cycle.start_year, itt_subject: @form.allocation_subject.id)) %>
+
+    <div class="govuk-error-summary" data-module="govuk-error-summary">
+      <div role="alert">
+        <h2 class="govuk-error-summary__title">There is a problem</h2>
+        <div class="govuk-error-summary__body">
+          <ul class="govuk-list govuk-error-summary__list">
+            <li><a href="#rows-to-fix"><%= pluralize(count, "row") %> in the file <%= count == 1 ? "needs" : "need" %> fixing. Nothing has been saved.</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <span class="govuk-caption-l"><%= subject_name %>, <%= @form.academic_cycle.label %></span>
+    <h1 class="govuk-heading-l">Fix the file and upload it again</h1>
+
+    <p class="govuk-body">The file replaces <%= subject_name %>’s whole list, so it’s only saved when every row is right. Rows are numbered as in the file, with the header as row 1. Each row is shown as it is in the file.</p>
+
+    <div style="overflow-x:auto;">
+      <table class="govuk-table govuk-!-font-size-16" id="rows-to-fix">
+        <caption class="govuk-table__caption govuk-table__caption--m">Rows to fix (<%= count %>)</caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header govuk-table__header--numeric">Row</th>
+            <%= render "hierarchy_headers" %>
+            <th scope="col" class="govuk-table__header">Problem</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          <% @form.row_errors.each do |row| %>
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell govuk-table__cell--numeric"><%= row[:line] %></td>
+              <% SystemAdmin::RelevantDegreeBulkForm::FILE_KEYS.each_value do |key| %>
+                <%= tag.td(row[:cells][key], class: "govuk-table__cell", style: ("white-space:nowrap" if key.end_with?("_code"))) %>
+              <% end %>
+              <td class="govuk-table__cell govuk-!-font-weight-bold" style="min-width:16em;color:#d4351c;"><%= row[:error] %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <%= govuk_button_link_to "Upload a corrected file", funding_management_bulk_new_relevant_degrees_path(academic_year: @form.academic_cycle.start_year, itt_subject: @form.allocation_subject.id) %>
+  </div>
+</div>

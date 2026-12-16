@@ -128,7 +128,7 @@ feature "Funding schools management", feature_funding_management: true, feature_
     expect(page).to have_text("Removable School removed from the funding schools list")
   end
 
-  scenario "bulk uploads a CSV, adding valid URNs and reporting the rest" do
+  scenario "bulk uploads a CSV of URNs, checks it, then adds the valid ones" do
     create(:school, urn: "444444", name: "Alpha School")
     create(:school, :closed, urn: "555555", name: "Closed School")
     # 666666 does not exist
@@ -140,16 +140,23 @@ feature "Funding schools management", feature_funding_management: true, feature_
     visit "/system-admin/funding-management/schools/bulk-upload"
     select future_cycle.label, from: "Which academic year does this apply to?"
     choose "Disadvantaged school"
-    attach_file "CSV file of URNs", csv.path
+    attach_file "Upload a CSV file", csv.path
     click_on "Upload and check"
 
-    expect(page).to have_text("Bulk upload results")
-    expect(page).to have_text("Alpha School")            # added
-    expect(page).to have_text("Closed School")           # skipped, closed
-    expect(page).to have_text("No school with URN 666666") # skipped, missing
+    expect(page).to have_css("h1", text: "Check the schools before adding them")
+    expect(page).to have_css("#rows-to-add tbody tr", text: "Alpha School")
+    expect(page).to have_css("#rows-to-add tbody tr", text: "Closed School")
+    expect(page).to have_css("#rows-to-add tbody tr", text: "Closed in Register on")
+    expect(page).to have_css("#rows-not-added tbody tr", text: "URN 666666 isn’t in Register. Add its Establishment Name")
+    expect(FundingSchoolDesignation.count).to eq(0)
 
-    expect(FundingSchoolDesignation.count).to eq(1)
-    expect(FundingSchoolDesignation.last.school.urn).to eq("444444")
+    click_on "Add 2 schools"
+
+    expect(page).to have_text("2 schools added to the #{future_cycle.label} disadvantaged school list")
+    expect(FundingSchoolDesignation.joins(:school).pluck("schools.urn")).to contain_exactly("444444", "555555")
+    expect(FundingSchoolDesignation.joins(:school).find_by(schools: { urn: "555555" }).comments).to start_with("Closed in Register on")
+    expect(page).to have_css("tbody tr", text: "Closed School")
+    expect(page).to have_css("tbody tr", text: "Closed in Register on")
   ensure
     csv&.close!
   end

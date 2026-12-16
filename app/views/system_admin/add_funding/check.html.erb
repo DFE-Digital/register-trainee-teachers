@@ -65,6 +65,9 @@
         <% row.with_key(text: "Education phase") %>
         <% if early_years %>
           <% row.with_value(text: safe_join([education_phase_label(draft["education_phase"]), content_tag(:span, "Set by the early years training route", class: "govuk-hint govuk-!-margin-0")], tag.br)) %>
+        <% elsif @form.education_phase_clarification? %>
+          <% row.with_value(text: policy_clarification_value(draft["education_phase_clarification"])) %>
+          <% row.with_action(**change.call("education_phase", "education phase")) %>
         <% else %>
           <% row.with_value(text: education_phase_label(draft["education_phase"])) %>
           <% row.with_action(**change.call("education_phase", "education phase")) %>
@@ -132,6 +135,31 @@
           <% row.with_action(**change.call("amount", "amount")) %>
         <% end %>
       <% end %>
+
+      <% if Wizards::AddFundingWizard.applicable_step?("student_finance", draft) %>
+        <% sl.with_row do |row| %>
+          <% row.with_key(text: "Student finance eligibility") %>
+          <% if @form.student_finance_clarification? %>
+            <% row.with_value(text: policy_clarification_value(draft["student_finance_clarification"])) %>
+          <% else %>
+            <% row.with_value(text: student_finance_required_label(draft["student_finance_required"])) %>
+          <% end %>
+          <% row.with_action(**change.call("student_finance", "student finance eligibility")) %>
+        <% end %>
+      <% end %>
+
+      <% if Wizards::AddFundingWizard.applicable_step?("eligible_qualifications", draft) %>
+        <% sl.with_row do |row| %>
+          <% row.with_key(text: "Eligible qualifications") %>
+          <% row.with_value(text: list.call(eligible_qualification_labels(draft["eligible_qualifications"]))) %>
+          <% row.with_action(**change.call("eligible_qualifications", "eligible qualifications")) %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% open_questions = @form.stored_policy_clarifications.size %>
+    <% if open_questions.positive? %>
+      <%= govuk_warning_text(text: "#{pluralize(open_questions, 'answer')} #{open_questions == 1 ? 'needs' : 'need'} policy clarification. You can add this funding now, but #{cycle ? short_academic_year(cycle) : 'this year’s'} funding requirements cannot be signed off until #{open_questions == 1 ? 'it is' : 'they are'} answered.") %>
     <% end %>
 
     <% split_note = { Funding::AmountMatrix::DEGREE_RELEVANCY => "relevant / unrelated degree", Funding::AmountMatrix::DISADVANTAGED_SPECIAL => "disadvantaged / non-disadvantaged school" }[draft["financial_incentives"]] %>

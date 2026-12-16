@@ -65,6 +65,8 @@ module SchoolData
         close_date: parse_date(row["CloseDate"]),
         town: extract_town(row),
         postcode: row["Postcode"]&.strip,
+        la_name: row["LA (name)"]&.strip.presence,
+        region: row["GOR (name)"]&.strip.presence,
       }
     end
 
@@ -88,13 +90,15 @@ module SchoolData
 
     def delete_schools
       gias_schools = @csv_rows.map { |row| row["URN"]&.strip }.compact
-      # Only delete schools that are not associated with any trainees or funding records or placements
+      # Only delete schools that are not associated with any trainees, funding records, placements
+      # or funding school lists (a school added to a list from a CSV may not be in GIAS)
       register_schools_to_delete = School.where.not(urn: gias_schools)
                                          .where.missing(:employing_school_trainees,
                                                         :training_partner_trainees,
                                                         :funding_payment_schedules,
                                                         :funding_trainee_summaries,
-                                                        :placements)
+                                                        :placements,
+                                                        :funding_school_designations)
       @stats[:deleted] = register_schools_to_delete.count
 
       register_schools_to_delete.find_each do |school|

@@ -48,6 +48,8 @@ module SystemAdmin
         errors.add(:academic_year, "Select a valid academic year")
       elsif cycle.funding_locked?
         errors.add(:academic_year, "You cannot add schools to a year that is live or has ended")
+      elsif cycle.awaiting_publication_approval? || cycle.published?
+        errors.add(:academic_year, "You cannot add schools to a year that has been sent for sign-off")
       end
     end
 

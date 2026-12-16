@@ -32,6 +32,11 @@ module Funding
             school_disadvantage: method.school_disadvantage,
             funding_method: method.funding_method,
             training_year: method.training_year,
+            student_finance_required: method.student_finance_required,
+            eligible_qualifications: method.eligible_qualifications,
+            education_phase: method.education_phase,
+            # An open question still needs answering in the new year.
+            policy_clarifications: method.policy_clarifications,
           )
 
           method.allocation_subjects.select { |subject| subject.deprecated_on.nil? }.each do |subject|

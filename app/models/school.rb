@@ -6,9 +6,11 @@
 #
 #  id         :bigint           not null, primary key
 #  close_date :date
+#  la_name    :string
 #  name       :string           not null
 #  open_date  :date
 #  postcode   :string
+#  region     :string
 #  searchable :tsvector
 #  town       :string
 #  urn        :string           not null

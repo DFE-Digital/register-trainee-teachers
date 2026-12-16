@@ -52,6 +52,7 @@ module SystemAdmin
       @draft_cycles = in_progress_draft_cycles
       # One entry per funding record and subject, as counted on Requirements.
       @entry_counts = @draft_cycles.to_h { |cycle| [cycle.id, cycle.draft_funding_methods.joins(:funding_method_subjects).count] }
+      @clarification_counts = @draft_cycles.to_h { |cycle| [cycle.id, cycle.draft_funding_methods.needing_policy_clarification.count] }
     end
 
     # Confirm page: delete all of a draft year's funding.
@@ -158,6 +159,9 @@ module SystemAdmin
     def approve_publication
       request = academic_cycle.pending_publication_request
       return publication_redirect(alert: "There is nothing awaiting approval for this year.") if request.nil?
+      if academic_cycle.funding_methods.needing_policy_clarification.exists?
+        return publication_redirect(alert: "#{academic_cycle.label} funding cannot be approved until every policy clarification is answered.")
+      end
 
       request.update!(state: :approved, reviewed_by: audit_user, reviewed_at: Time.zone.now)
       academic_cycle.update!(published: true)

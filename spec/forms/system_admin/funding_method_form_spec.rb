@@ -278,5 +278,98 @@ module SystemAdmin
         expect { split.save! }.to change(FundingMethod, :count).by(2)
       end
     end
+
+    describe "student finance and eligible qualifications" do
+      let(:postgraduate_bursary) { valid_params.merge(funding_method: "D", financial_incentives: "neither") }
+
+      it "stores the answers on every record for a postgraduate bursary" do
+        form = described_class.new(postgraduate_bursary.merge(student_finance_required: "yes", eligible_qualifications: ["masters", "phd", ""]))
+
+        form.save!
+        expect(form.created_funding_methods.map { |m| [m.student_finance_required, m.eligible_qualifications] })
+          .to all(eq([true, %w[masters phd]]))
+      end
+
+      it "stores No as false" do
+        form = described_class.new(postgraduate_bursary.merge(student_finance_required: "no", eligible_qualifications: %w[masters]))
+
+        form.save!
+        expect(form.created_funding_methods.first.student_finance_required).to be(false)
+      end
+
+      it "drops a qualification the funding type does not offer" do
+        form = described_class.new(postgraduate_bursary.merge(student_finance_required: "yes", eligible_qualifications: %w[masters degree_2_2_with_experience]))
+
+        form.save!
+        expect(form.created_funding_methods.first.eligible_qualifications).to eq(%w[masters])
+      end
+
+      it "requires both answers for a postgraduate bursary" do
+        form = described_class.new(postgraduate_bursary)
+
+        expect(form).not_to be_valid
+        expect(form.errors[:student_finance_required]).to eq(["Select whether student finance eligibility applies"])
+        expect(form.errors[:eligible_qualifications]).to eq(["Select at least one qualification"])
+      end
+
+      it "requires only the student finance answer for an undergraduate bursary" do
+        form = described_class.new(valid_params.merge(funding_method: "B", financial_incentives: "neither",
+                                                      training_routes: [TRAINING_ROUTE_ENUMS[:provider_led_undergrad]]))
+
+        expect(form).not_to be_valid
+        expect(form.errors.attribute_names).to include(:student_finance_required)
+        expect(form.errors.attribute_names).not_to include(:eligible_qualifications)
+      end
+
+      it "stores no answer for a grant" do
+        form = described_class.new(valid_params.merge(funding_type: "grant", funding_method: "E", financial_incentives: "neither",
+                                                      training_routes: [TRAINING_ROUTE_ENUMS[:school_direct_salaried]],
+                                                      student_finance_required: "yes", eligible_qualifications: %w[masters]))
+
+        form.save!
+        expect(form.created_funding_methods.first).to have_attributes(student_finance_required: nil, eligible_qualifications: [])
+      end
+    end
+
+    describe "policy clarification" do
+      let(:postgraduate_bursary) do
+        valid_params.merge(funding_method: "D", financial_incentives: "neither", education_phase: "secondary",
+                           student_finance_required: "yes", eligible_qualifications: %w[masters])
+      end
+
+      it "stores the education phase" do
+        form = described_class.new(postgraduate_bursary)
+
+        form.save!
+        expect(form.created_funding_methods.first).to have_attributes(education_phase: "secondary", policy_clarifications: {})
+      end
+
+      it "stores what needs clarifying and leaves the answers empty" do
+        form = described_class.new(postgraduate_bursary.merge(
+                                     education_phase: "policy_clarification", education_phase_clarification: " Middle schools? ",
+                                     student_finance_required: "policy_clarification", student_finance_clarification: "Self-funders?"
+                                   ))
+
+        form.save!
+        expect(form.created_funding_methods.first).to have_attributes(
+          education_phase: nil, student_finance_required: nil,
+          policy_clarifications: { "education_phase" => "Middle schools?", "student_finance" => "Self-funders?" }
+        )
+      end
+
+      it "ignores a note for a question answered in full" do
+        form = described_class.new(postgraduate_bursary.merge(education_phase_clarification: "Old note"))
+
+        form.save!
+        expect(form.created_funding_methods.first.policy_clarifications).to eq({})
+      end
+
+      it "needs a note for a question left for clarification" do
+        form = described_class.new(postgraduate_bursary.merge(student_finance_required: "policy_clarification"))
+
+        expect(form).not_to be_valid
+        expect(form.errors[:student_finance_clarification]).to eq(["Enter what needs clarifying"])
+      end
+    end
   end
 end

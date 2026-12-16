@@ -32,9 +32,10 @@
 
         <p class="govuk-body"><%= t("#{i18n_scope}.description_html", academic_year:).html_safe %></p>
 
-        <% if content_key == :bursary_scholarship %>
+        <%# Shown when the funding says trainees must qualify for student finance. %>
+        <% if content_key == :bursary_scholarship && @funding_manager.student_finance_required? %>
           <% student_finance_key = @funding_manager.offer_exception_subject? ? "student_finance_offer_exception_html" : "student_finance_html" %>
-          <p class="govuk-body"><%= t("#{i18n_scope}.#{student_finance_key}").html_safe %></p>
+          <p class="govuk-body"><%= t("#{i18n_scope}.#{student_finance_key}", funding: @funding_manager.student_finance_funding_word).html_safe %></p>
         <% end %>
 
         <p class="govuk-body">

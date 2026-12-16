@@ -8,6 +8,13 @@
   <div class="govuk-grid-column-two-thirds-from-desktop">
     <%= render ReviewSummary::View.new(form: @form, invalid_data_view: @missing_data_view) %>
 
+    <% if trainee_section_key == "course_details" && @form.cohort_not_provided? %>
+      <%= govuk_inset_text do %>
+        <p class="govuk-body"><%= t("views.forms.course_details.cohort_not_provided.#{@trainee.draft? ? 'draft' : 'registered'}") %></p>
+        <%= govuk_link_to(t("views.forms.course_details.cohort_not_provided.link"), edit_trainee_course_details_path(@trainee)) %>
+      <% end %>
+    <% end %>
+
     <% if trainee_section_key == "funding" && @trainee.draft? && (changed = funding_recheck_changed(@trainee)) %>
       <%= govuk_notification_banner(title_text: "Important") do |banner| %>
         <% banner.with_heading(text: t("views.forms.funding.recheck.confirm_heading", changed:)) %>

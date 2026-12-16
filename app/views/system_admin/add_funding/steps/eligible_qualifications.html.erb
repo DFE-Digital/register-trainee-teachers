@@ -1,0 +1,14 @@
+<% funding_word = Funding::AmountMatrix.funding_type_word(draft["funding_type"]) %>
+<% title = "Which qualifications make trainees eligible for this #{funding_word}?" %>
+<%= render layout: "system_admin/add_funding/steps/wrapper", locals: { title:, step: "eligible_qualifications" } do |f| %>
+  <%= f.govuk_check_boxes_fieldset :eligible_qualifications,
+        legend: { text: title, size: "l", tag: "h1" },
+        hint: { text: "Select all that apply." } do %>
+    <% @step_form.qualification_codes.each_with_index do |code, index| %>
+      <%= f.govuk_check_box :eligible_qualifications, code,
+            label: { text: FundingMethod.qualification_label(code) },
+            hint: { text: FundingMethod::QUALIFICATION_HINTS[code] },
+            link_errors: index.zero? %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -32,7 +32,12 @@
                      class="funding-select" aria-label="Select <%= row[:entry_id] %> — <%= row[:subject] %>">
             </td>
           <% end %>
-          <td class="govuk-table__cell govuk-!-font-weight-bold"><%= govuk_link_to(row[:entry_id], funding_management_entry_path(row[:funding_method_id], academic_year: row[:academic_year_start]), no_visited_state: true) %></td>
+          <td class="govuk-table__cell govuk-!-font-weight-bold">
+            <%= govuk_link_to(row[:entry_id], funding_management_entry_path(row[:funding_method_id], academic_year: row[:academic_year_start]), no_visited_state: true) %>
+            <% if row[:policy_clarifications].present? %>
+              <br><%= policy_clarification_tag(text: "Needs clarification") %>
+            <% end %>
+          </td>
           <td class="govuk-table__cell"><%= row[:academic_year] %></td>
           <td class="govuk-table__cell"><%= funding_method_cell(row[:funding_method], row[:funding_type], row[:training_route]) %></td>
           <td class="govuk-table__cell"><%= funding_type_tag(row[:funding_type]) %></td>

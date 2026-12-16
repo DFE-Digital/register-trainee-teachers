@@ -105,6 +105,10 @@
         <% end %>
       <% end %>
 
+      <% if @trainee.requires_level_five_declaration? %>
+        <%= render "cohort", f: f %>
+      <% end %>
+
       <%= f.govuk_submit %>
     </div>
   </div>

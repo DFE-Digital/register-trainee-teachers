@@ -1,0 +1,81 @@
+<% year_label = @form.academic_cycle.label %>
+<% to_add = @form.rows_to_add %>
+<% not_added = @form.rows_not_added %>
+<% new_schools = to_add.count(&:new_school?) %>
+<% with_notes = to_add.count { |row| row.notes.size > (row.new_school? ? 1 : 0) } %>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <%= render PageTitle::View.new(text: "Check the schools before adding them") %>
+    <%= govuk_back_link(text: "Back", href: funding_management_bulk_new_schools_path(academic_year: @form.academic_cycle.start_year)) %>
+
+    <span class="govuk-caption-l"><%= @form.designation_label %>s, <%= year_label %></span>
+    <h1 class="govuk-heading-l">Check the schools before adding them</h1>
+
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-one-half">
+        <%= govuk_summary_list(actions: false) do |list|
+              list.with_row { |row| row.with_key(text: "Academic year"); row.with_value(text: year_label) }
+              list.with_row { |row| row.with_key(text: "Designation"); row.with_value(text: @form.designation_label) }
+              list.with_row { |row| row.with_key(text: "File"); row.with_value(text: @form.file_name.presence || "Not named") }
+              list.with_row { |row| row.with_key(text: "Rows in file"); row.with_value(text: @form.rows.size.to_s) }
+            end %>
+      </div>
+      <div class="govuk-grid-column-one-half">
+        <table class="govuk-table" id="upload-totals">
+          <caption class="govuk-table__caption govuk-table__caption--m">What happens</caption>
+          <tbody class="govuk-table__body">
+            <tr class="govuk-table__row">
+              <th scope="row" class="govuk-table__header">To add</th>
+              <td class="govuk-table__cell govuk-table__cell--numeric"><%= to_add.size %></td>
+            </tr>
+            <tr class="govuk-table__row">
+              <th scope="row" class="govuk-table__header">Of those, new to Register</th>
+              <td class="govuk-table__cell govuk-table__cell--numeric"><%= new_schools %></td>
+            </tr>
+            <tr class="govuk-table__row">
+              <th scope="row" class="govuk-table__header">Of those, with notes</th>
+              <td class="govuk-table__cell govuk-table__cell--numeric"><%= with_notes %></td>
+            </tr>
+            <tr class="govuk-table__row">
+              <th scope="row" class="govuk-table__header">Not added</th>
+              <td class="govuk-table__cell govuk-table__cell--numeric"><%= not_added.size %></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <% unless @form.header_row? %>
+      <%= govuk_inset_text(text: "The file has no header row, so the first column is read as the URN. The other details shown are Register’s.") %>
+    <% end %>
+
+    <% if to_add.any? %>
+      <% if new_schools.positive? %>
+        <p class="govuk-body"><%= pluralize(new_schools, "school") %> <%= new_schools == 1 ? "isn’t" : "aren’t" %> in Register yet and will be added to Register with the details in the file. The weekly import from Get Information about Schools keeps them up to date.</p>
+      <% end %>
+      <% if with_notes.positive? %>
+        <p class="govuk-body"><%= pluralize(with_notes, "school") %> <%= with_notes == 1 ? "has" : "have" %> a note. A note doesn’t stop the school being added: Register’s details are kept. An LA name or region Register doesn’t have yet is saved from the file.</p>
+      <% end %>
+      <%= form_with url: funding_management_bulk_save_schools_path, method: :post do %>
+        <%= hidden_field_tag :academic_year, @form.academic_cycle.start_year, id: nil %>
+        <%= hidden_field_tag :designation, @form.designation, id: nil %>
+        <%= hidden_field_tag :urns, to_add.map(&:urn).join(" "), id: nil %>
+        <%= hidden_field_tag :details, @form.details_json, id: nil %>
+        <div class="govuk-button-group">
+          <button type="submit" class="govuk-button" data-module="govuk-button" data-prevent-double-click="true">Add <%= pluralize(to_add.size, "school") %></button>
+          <%= govuk_link_to "Upload a different file", funding_management_bulk_new_schools_path(academic_year: @form.academic_cycle.start_year), no_visited_state: true %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="govuk-body">None of the schools in the file can be added.</p>
+      <p class="govuk-body"><%= govuk_link_to "Upload a different file", funding_management_bulk_new_schools_path(academic_year: @form.academic_cycle.start_year) %></p>
+    <% end %>
+
+    <% if not_added.any? %>
+      <%= render "bulk_rows", id: "rows-not-added", caption: "Not added (#{not_added.size})", rows: not_added, last_column: "Reason", year_label: %>
+    <% end %>
+    <% if to_add.any? %>
+      <%= render "bulk_rows", id: "rows-to-add", caption: "Schools to add (#{to_add.size})", rows: to_add.sort_by { |row| [row.notes.any? ? 0 : 1, row.line] }, last_column: "Notes", year_label: %>
+    <% end %>
+  </div>
+</div>

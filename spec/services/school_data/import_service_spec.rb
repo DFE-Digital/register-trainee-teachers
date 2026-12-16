@@ -31,6 +31,33 @@ RSpec.describe SchoolData::ImportService do
           .from("running").to("completed")
       end
 
+      context "when a school not in GIAS is on a funding school list" do
+        it "keeps the school" do
+          school = create(:school, urn: "987001", name: "Added From A Funding Upload")
+          create(:funding_school_designation, school:)
+
+          expect { subject }.not_to raise_error
+          expect(School.exists?(school.id)).to be(true)
+        end
+      end
+
+      context "when the file has the LA and region columns" do
+        let(:sample_csv_content) do
+          <<~CSV
+            URN,EstablishmentName,TypeOfEstablishment (code),Postcode,Town,LA (name),GOR (name),OpenDate,CloseDate
+            123456,Test Primary School,1,AB1 2CD,TestTown,Leicester,East Midlands,2020-01-01,
+            234567,Test Academy,10,EF3 4GH,TestCity,,,2019-05-15,
+          CSV
+        end
+
+        it "saves the LA name and region" do
+          subject
+
+          expect(School.find_by(urn: "123456")).to have_attributes(la_name: "Leicester", region: "East Midlands")
+          expect(School.find_by(urn: "234567")).to have_attributes(la_name: nil, region: nil)
+        end
+      end
+
       it "imports new schools with valid establishment types" do
         expect { subject }.to change { School.count }.by(6)
 

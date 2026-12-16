@@ -24,8 +24,37 @@ module Wizards
         expect(described_class::STEPS.index("exception")).to be > described_class::STEPS.index("training_routes")
       end
 
-      it "asks for the subjects before the amount, so the amount is the last question" do
-        expect(described_class::STEPS.last(2)).to eq(%w[subjects amount])
+      it "asks for the subjects before the amount, then student finance and qualifications" do
+        expect(described_class::STEPS.last(4)).to eq(%w[subjects amount student_finance eligible_qualifications])
+      end
+    end
+
+    describe "student finance and qualification questions" do
+      def applicable(funding_type, funding_method)
+        draft = { "funding_type" => funding_type, "funding_method" => funding_method }
+        %w[student_finance eligible_qualifications].select { |step| described_class.applicable_step?(step, draft) }
+      end
+
+      it "asks both for a postgraduate bursary and a scholarship" do
+        expect(applicable("bursary", "D")).to eq(%w[student_finance eligible_qualifications])
+        expect(applicable("scholarship", "4")).to eq(%w[student_finance eligible_qualifications])
+      end
+
+      it "asks only about student finance for undergraduate and veteran undergraduate bursaries" do
+        expect(applicable("bursary", "B")).to eq(%w[student_finance])
+        expect(applicable("bursary", "C")).to eq(%w[student_finance])
+      end
+
+      it "asks neither for a grant or the Early years tiered bursary" do
+        expect(applicable("grant", "E")).to be_empty
+        expect(applicable("bursary", "early_years_tiered")).to be_empty
+      end
+
+      it "goes from amount to student finance, then qualifications, then Check your answers" do
+        draft = { "funding_type" => "bursary", "funding_method" => "D", "training_routes" => [plp] }
+        expect(described_class.new("amount", draft:).next_step).to eq("student_finance")
+        expect(described_class.new("student_finance", draft:).next_step).to eq("eligible_qualifications")
+        expect(described_class.new("eligible_qualifications", draft:).next_step).to eq(described_class::CHECK_ANSWERS)
       end
     end
 

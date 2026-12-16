@@ -11,7 +11,9 @@ module Submissions
         validation = validator(section)
         next if validation.validate
 
-        errors_hash[section] = validation.errors.messages
+        # The API has no cohort field, so the provider adds the cohort in Register.
+        messages = validation.errors.messages.except(:cohort_number)
+        errors_hash[section] = messages if messages.any?
       end
     end
 

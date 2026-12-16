@@ -35,9 +35,19 @@ module Funding
     end
 
     it "returns the number of records created" do
-      create(:funding_method, academic_cycle: source)
-      create(:funding_method, academic_cycle: source)
+      # A fixed route: EYTDA amounts are not copied, so a random route can flake.
+      create_list(:funding_method, 2, academic_cycle: source, training_route: TRAINING_ROUTE_ENUMS[:provider_led_postgrad])
       expect(described_class.call(source:, target:)).to eq(2)
+    end
+
+    it "copies the education phase and any question still waiting for policy clarification" do
+      create(:funding_method, academic_cycle: source, training_route: TRAINING_ROUTE_ENUMS[:provider_led_postgrad],
+                              education_phase: :secondary, policy_clarifications: { "student_finance" => "Self-funders?" })
+
+      described_class.call(source:, target:)
+      expect(target.funding_methods.first).to have_attributes(
+        education_phase: "secondary", policy_clarifications: { "student_finance" => "Self-funders?" },
+      )
     end
 
     it "does not touch the source cycle" do

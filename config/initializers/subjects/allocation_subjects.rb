@@ -7,6 +7,7 @@ unless defined?(AllocationSubjects)
     BIOLOGY = "Biology"
     BUSINESS_STUDIES = "Business studies"
     CHEMISTRY = "Chemistry"
+    CITIZENSHIP = "Citizenship"
     CLASSICS = "Classics"
     COMPUTING = "Computing"
     DESIGN_AND_TECHNOLOGY = "Design and technology"

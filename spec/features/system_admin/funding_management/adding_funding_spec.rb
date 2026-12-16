@@ -48,11 +48,26 @@ feature "Funding management — add funding wizard", feature_funding_management:
     fill_in "How much is this funding?", with: "29000"
     click_on "Continue"
 
+    expect(page).to have_css("legend h1", text: "Does student finance eligibility apply?")
+    expect(page).to have_text("Trainees are only eligible for a bursary if they qualify for student finance.")
+    choose "Yes, student finance eligibility applies"
+    click_on "Continue"
+
+    expect(page).to have_css("legend h1", text: "Which qualifications make trainees eligible for this bursary?")
+    expect(page).to have_field("1st, 2:1 or 2:2 undergraduate degree")
+    expect(page).not_to have_field("2:2 undergraduate degree with significant relevant experience")
+    check "1st, 2:1 or 2:2 undergraduate degree"
+    check "Master’s degree"
+    check "PhD"
+    click_on "Continue"
+
     # Check your answers
     expect(page).to have_text("Check your answers")
     expect(page).to have_text("Postgraduate bursary")
     expect(page).to have_text("Provider led postgraduate")
     expect(page).to have_text("£29,000")
+    expect(page).to have_text("Applies: trainees must qualify for student finance")
+    expect(page).to have_text("1st, 2:1 or 2:2 undergraduate degree")
 
     expect {
       click_on "Add funding"
@@ -66,6 +81,8 @@ feature "Funding management — add funding wizard", feature_funding_management:
       amount: 29_000,
       degree_relevance: nil,
       funding_method: Hesa::CodeSets::BursaryLevels::POSTGRADUATE_BURSARY, # "Postgraduate bursary"
+      student_finance_required: true,
+      eligible_qualifications: %w[degree_first_to_2_2 masters phd],
     )
     expect(funding_method.reference_number).to be_present
     expect(funding_method.reference).to match(/\AIFR\d{2}\d{3}\z/)
@@ -179,6 +196,132 @@ feature "Funding management — add funding wizard", feature_funding_management:
   end
 
   def year_label(year) = Funding::AmountMatrix.year_label(year, academic_cycle.start_year)
+
+  def and_i_answer_the_eligibility_questions(qualifications: ["Master’s degree"])
+    choose "Yes, student finance eligibility applies"
+    click_on "Continue"
+    qualifications.each { |qualification| check qualification }
+    click_on "Continue"
+  end
+
+  def and_i_add_a_bursary_up_to_the_amount(bursary_type, route)
+    visit "/system-admin/funding-management/add?academic_year=#{academic_cycle.start_year}"
+    click_on "Continue" # academic_year pre-seeded
+    choose "Bursary"
+    click_on "Continue"
+    choose bursary_type
+    click_on "Continue"
+    check route
+    click_on "Continue"
+    choose "None of these"
+    click_on "Continue"
+    choose "Secondary"
+    click_on "Continue"
+    check "Chemistry"
+    click_on "Continue"
+    fill_in "How much is this funding?", with: "5000"
+    click_on "Continue"
+  end
+
+  scenario "a scholarship offers its own qualifications, including a 2:2 with relevant experience" do
+    visit "/system-admin/funding-management/add?academic_year=#{academic_cycle.start_year}"
+    click_on "Continue" # academic_year pre-seeded
+    choose "Scholarship"
+    click_on "Continue"
+    check "Provider led postgraduate"
+    click_on "Continue"
+    choose "None of these"
+    click_on "Continue"
+    choose "Secondary"
+    click_on "Continue"
+    check "Chemistry"
+    click_on "Continue"
+    fill_in "How much is this funding?", with: "28000"
+    click_on "Continue"
+
+    expect(page).to have_text("Trainees are only eligible for a scholarship if they qualify for student finance.")
+    choose "No, trainees do not need to qualify for student finance"
+    click_on "Continue"
+
+    expect(page).to have_css("legend h1", text: "Which qualifications make trainees eligible for this scholarship?")
+    expect(page).not_to have_field("1st, 2:1 or 2:2 undergraduate degree")
+    expect(page).to have_text("In exceptional circumstances only.")
+    check "1st or 2:1 undergraduate degree"
+    check "2:2 undergraduate degree with significant relevant experience"
+    click_on "Continue"
+
+    expect(page).to have_text("Does not apply")
+    expect(page).to have_text("2:2 undergraduate degree with significant relevant experience")
+    click_on "Add funding"
+
+    expect(FundingMethod.last).to have_attributes(
+      student_finance_required: false,
+      eligible_qualifications: %w[degree_first_or_2_1 degree_2_2_with_experience],
+    )
+    visit "/system-admin/funding-management/entries/#{FundingMethod.last.id}?academic_year=#{academic_cycle.start_year}"
+    expect(page).to have_text("Student finance eligibility")
+    expect(page).to have_text("1st or 2:1 undergraduate degree")
+  end
+
+  scenario "an undergraduate bursary asks about student finance but not qualifications" do
+    and_i_add_a_bursary_up_to_the_amount("Undergraduate bursary", "Provider led undergraduate")
+
+    expect(page).to have_css("legend h1", text: "Does student finance eligibility apply?")
+    choose "Yes, student finance eligibility applies"
+    click_on "Continue"
+
+    expect(page).to have_css("h1", text: "Check your answers")
+    expect(page).not_to have_text("Eligible qualifications")
+    click_on "Add funding"
+    expect(FundingMethod.last).to have_attributes(student_finance_required: true, eligible_qualifications: [])
+  end
+
+  scenario "a grant is not asked about student finance or qualifications" do
+    create(:allocation_subject, name: "Early years ITT")
+    and_i_add_an_early_years_postgraduate_grant
+    expect(page).to have_css("h1", text: "Check your answers")
+    expect(page).not_to have_text("Student finance eligibility")
+    click_on "Add funding"
+    expect(FundingMethod.last).to have_attributes(student_finance_required: nil, eligible_qualifications: [])
+  end
+
+  scenario "the student finance and qualification questions show errors when not answered" do
+    and_i_add_a_bursary_up_to_the_amount("Postgraduate bursary", "Provider led postgraduate")
+
+    click_on "Continue"
+    expect(page).to have_css(".govuk-error-summary", text: "Select whether student finance eligibility applies")
+    choose "Yes, student finance eligibility applies"
+    click_on "Continue"
+
+    click_on "Continue"
+    expect(page).to have_css(".govuk-error-summary", text: "Select at least one qualification")
+  end
+
+  scenario "changing the bursary type from Check your answers asks the qualifications again" do
+    and_i_add_a_bursary_up_to_the_amount("Undergraduate bursary", "Provider led undergraduate")
+    choose "Yes, student finance eligibility applies"
+    click_on "Continue"
+
+    click_link "Change funding type"
+    choose "Scholarship"
+    click_on "Save and continue"
+    # A scholarship walks the remaining steps (routes and so on) before Check your answers.
+    uncheck "Provider led undergraduate" if page.has_checked_field?("Provider led undergraduate")
+    check "Provider led postgraduate"
+    click_on "Continue"
+    choose "None of these"
+    click_on "Continue"
+    choose "Secondary"
+    click_on "Continue"
+    click_on "Continue" # subjects kept
+    fill_in "How much is this funding?", with: "5000"
+    click_on "Continue"
+
+    expect(page).to have_css("legend h1", text: "Does student finance eligibility apply?")
+    expect(page).to have_checked_field("Yes, student finance eligibility applies")
+    click_on "Continue"
+    expect(page).to have_css("legend h1", text: "Which qualifications make trainees eligible for this scholarship?")
+  end
 
   scenario "a system admin adds Early years teacher degree apprenticeship funding for each training year" do
     create(:allocation_subject, name: "Early years ITT")
@@ -320,6 +463,7 @@ feature "Funding management — add funding wizard", feature_funding_management:
     click_on "Continue"
     fill_in "How much is this funding?", with: "29000" # different amount
     click_on "Continue"
+    and_i_answer_the_eligibility_questions
 
     expect(page).to have_text("Check your answers")
     expect {
@@ -350,6 +494,7 @@ feature "Funding management — add funding wizard", feature_funding_management:
     choose "Yes" # there is a bursary for an unrelated degree
     fill_in "Amount for an unrelated degree (£)", with: "25000"
     click_on "Continue"
+    and_i_answer_the_eligibility_questions
 
     expect {
       click_on "Add funding"
@@ -398,6 +543,7 @@ feature "Funding management — add funding wizard", feature_funding_management:
       click_on "Continue"
       fill_in "How much is this funding?", with: "5000"
       click_on "Continue"
+      and_i_answer_the_eligibility_questions(qualifications: ["1st or 2:1 undergraduate degree"]) if funding_type == "Scholarship"
 
       expect(page).to have_text("Check your answers")
       expect(page).not_to have_text("Bursary type")
@@ -476,6 +622,7 @@ feature "Funding management — add funding wizard", feature_funding_management:
     click_on "Continue"
     fill_in "How much is this funding?", with: "29000"
     click_on "Continue"
+    and_i_answer_the_eligibility_questions
 
     click_link "Change eligible subjects"
     expect(page).to have_checked_field("Chemistry")
@@ -511,6 +658,7 @@ feature "Funding management — add funding wizard", feature_funding_management:
 
     choose "No, bursary not available"
     click_on "Continue"
+    and_i_answer_the_eligibility_questions
 
     expect(page).to have_text("Unrelated degree: Bursary not available")
     expect(page).to have_text("The unrelated degree records are marked Bursary not available")

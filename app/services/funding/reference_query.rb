@@ -60,6 +60,12 @@ module Funding
             training_year: method.training_year,
             amount: method.amount,
             availability: method.availability,
+            student_finance_required: method.student_finance_required,
+            eligible_qualifications: method.eligible_qualifications,
+            education_phase: method.education_phase,
+            policy_clarifications: method.policy_clarifications,
+            created_at: method.created_at,
+            updated_at: method.updated_at,
           }
         end
       end
@@ -90,6 +96,12 @@ module Funding
             training_year: method.training_year,
             amount: method.amount,
             availability: method.availability,
+            student_finance_required: method.student_finance_required,
+            eligible_qualifications: method.eligible_qualifications,
+            education_phase: method.education_phase,
+            policy_clarifications: method.policy_clarifications,
+            created_at: method.created_at,
+            updated_at: method.updated_at,
             previous_amount: previous,
             change: change_for(method.amount, previous),
           }

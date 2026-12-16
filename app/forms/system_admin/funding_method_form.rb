@@ -11,10 +11,14 @@ module SystemAdmin
   # with their respective amounts.
   #
   # Captured-but-not-stored (no column on funding_methods; validated per-step in
-  # the wizard, shown on Check your answers): funding_method (HESA burslev),
-  # qts_requirement (derived from route award type), education_phase and
-  # student_finance_exception (a code-level FundCodeException). See the
-  # implementation proposal §6.
+  # the wizard, shown on Check your answers): qts_requirement (derived from
+  # route award type) and student_finance_exception (a code-level
+  # FundCodeException). See the implementation proposal §6.
+  #
+  # An education phase or student finance answer of "Policy clarification
+  # required" is stored as what needs clarifying, in policy_clarifications.
+  # The answer's own column stays empty until someone answers it, and the
+  # year can't be signed off until then.
   class FundingMethodForm
     include ActiveModel::Model
 
@@ -24,7 +28,8 @@ module SystemAdmin
                   :amount_unrelated, :amount_unrelated_available, :amount_disadvantaged, :amount_non_disadvantaged,
                   :amount_tier_one, :amount_tier_two, :amount_tier_three,
                   :amount_year_1, :amount_year_2, :amount_year_3, :amount_year_4,
-                  :allocation_subject_ids
+                  :allocation_subject_ids, :student_finance_required, :eligible_qualifications,
+                  :education_phase_clarification, :student_finance_clarification
     attr_reader :created_funding_methods
 
     validates :academic_year, :funding_type, presence: true
@@ -37,6 +42,9 @@ module SystemAdmin
     validate :at_least_one_subject
     validate :amounts_are_valid
     validate :no_duplicate_combinations
+    validate :student_finance_answered
+    validate :eligible_qualifications_answered
+    validate :policy_clarifications_noted
 
     def related_degree? = financial_incentives.to_s == ::Funding::AmountMatrix::DEGREE_RELEVANCY
     def disadvantaged_school? = financial_incentives.to_s == ::Funding::AmountMatrix::DISADVANTAGED_SPECIAL
@@ -60,6 +68,41 @@ module SystemAdmin
 
     def selected_subjects
       AllocationSubject.where(id: Array(allocation_subject_ids).compact_blank)
+    end
+
+    def student_finance_asked? = Wizards::AddFundingWizard.student_finance_applicable?(wizard_answers)
+    def eligible_qualifications_asked? = Wizards::AddFundingWizard.eligible_qualifications_applicable?(wizard_answers)
+
+    # True or false when the question is asked; nil for funding it doesn't apply
+    # to, or while it waits for policy clarification.
+    def stored_student_finance_required
+      return unless student_finance_asked?
+      return if student_finance_clarification?
+
+      student_finance_required.to_s == "yes"
+    end
+
+    def education_phase_clarification? = education_phase.to_s == FundingMethod::POLICY_CLARIFICATION
+    def student_finance_clarification? = student_finance_asked? && student_finance_required.to_s == FundingMethod::POLICY_CLARIFICATION
+
+    def stored_education_phase
+      education_phase.to_s if FundingMethod.education_phases.key?(education_phase.to_s)
+    end
+
+    # What needs clarifying, for each question answered "Policy clarification required".
+    def stored_policy_clarifications
+      {
+        "education_phase" => (education_phase_clarification.to_s.strip if education_phase_clarification?),
+        "student_finance" => (student_finance_clarification.to_s.strip if student_finance_clarification?),
+      }.compact
+    end
+
+    def policy_clarification_required? = stored_policy_clarifications.any?
+
+    def stored_eligible_qualifications
+      return [] unless eligible_qualifications_asked?
+
+      Array(eligible_qualifications).compact_blank & FundingMethod.qualification_codes(funding_type)
     end
 
     def save!
@@ -91,11 +134,36 @@ module SystemAdmin
         school_disadvantage: cell.school_disadvantage,
         funding_method: stored_funding_method(cell),
         training_year: cell.training_year,
+        student_finance_required: stored_student_finance_required,
+        eligible_qualifications: stored_eligible_qualifications,
+        education_phase: stored_education_phase,
+        policy_clarifications: stored_policy_clarifications,
       )
       selected_subjects.each do |subject|
         funding_method_record.funding_method_subjects.create!(allocation_subject: subject)
       end
       funding_method_record
+    end
+
+    def wizard_answers = { "funding_type" => funding_type, "funding_method" => funding_method }
+
+    def student_finance_answered
+      return unless student_finance_asked?
+      return if %w[yes no].include?(student_finance_required.to_s) || student_finance_clarification?
+
+      errors.add(:student_finance_required, "Select whether student finance eligibility applies")
+    end
+
+    def policy_clarifications_noted
+      errors.add(:education_phase_clarification, "Enter what needs clarifying") if education_phase_clarification? && education_phase_clarification.blank?
+      errors.add(:student_finance_clarification, "Enter what needs clarifying") if student_finance_clarification? && student_finance_clarification.blank?
+    end
+
+    def eligible_qualifications_answered
+      return unless eligible_qualifications_asked?
+      return if stored_eligible_qualifications.any?
+
+      errors.add(:eligible_qualifications, "Select at least one qualification")
     end
 
     def academic_year_is_valid

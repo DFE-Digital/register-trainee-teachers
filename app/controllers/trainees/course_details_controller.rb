@@ -17,6 +17,7 @@ module Trainees
 
     def edit
       @course_details_form = CourseDetailsForm.new(trainee)
+      @course_details_form.preselect_cohort
       redirect_to(edit_trainee_course_education_phase_path(trainee)) if requires_education_phase?
     end
 
@@ -26,11 +27,13 @@ module Trainees
         user: current_user,
         params: course_details_params,
       )
+      @course_details_form.preselect_cohort
 
       if @course_details_form.stash_or_save!
         redirect_to(relevant_redirect_path)
       else
         @course_details_form.warn_about_course_length
+        @course_details_form.ask_for_cohort
         render(:edit)
       end
     end

@@ -186,8 +186,30 @@ module SystemAdmin
     # (they skip the step), and Check your answers still shows it.
     def education_phase_label(value)
       return "Not applicable" if value.to_s == "not_applicable"
+      return POLICY_CLARIFICATION_LABEL if value.to_s == FundingMethod::POLICY_CLARIFICATION
 
       education_phase_options.find { |v, _| v == value.to_s }&.last
+    end
+
+    POLICY_CLARIFICATION_LABEL = "Policy clarification required"
+    POLICY_CLARIFICATION_HINT = "Use this if the policy is not confirmed yet. You can still add the funding, " \
+                                "but the year cannot be signed off until this is answered."
+
+    # The Add funding question each open clarification is about.
+    POLICY_QUESTION_LABELS = {
+      "education_phase" => "Education phase",
+      "student_finance" => "Student finance eligibility",
+    }.freeze
+
+    def policy_question_label(question) = POLICY_QUESTION_LABELS.fetch(question.to_s)
+
+    def policy_clarification_tag(text: POLICY_CLARIFICATION_LABEL)
+      govuk_tag(text: text, colour: "orange")
+    end
+
+    # The tag with what needs clarifying underneath, for a summary list value.
+    def policy_clarification_value(note)
+      safe_join([policy_clarification_tag, tag.p(note, class: "govuk-body govuk-!-margin-top-2 govuk-!-margin-bottom-0")])
     end
 
     def yes_no_options
@@ -196,6 +218,28 @@ module SystemAdmin
 
     def yes_no_label(value)
       value.to_s == "yes" ? "Yes" : "No"
+    end
+
+    def student_finance_options
+      [
+        ["yes", "Yes, student finance eligibility applies"],
+        ["no", "No, trainees do not need to qualify for student finance"],
+      ]
+    end
+
+    # For a wizard answer ("yes"/"no") or a stored value (true/false). Nil when
+    # the question wasn't asked.
+    def student_finance_required_label(value)
+      case value.to_s
+      when "yes", "true" then "Applies: trainees must qualify for student finance"
+      when "no", "false" then "Does not apply"
+      when FundingMethod::POLICY_CLARIFICATION then POLICY_CLARIFICATION_LABEL
+      end
+    end
+
+    # "Master’s degree", "PhD" etc. for stored or wizard qualification codes.
+    def eligible_qualification_labels(codes)
+      Array(codes).compact_blank.filter_map { |code| FundingMethod.qualification_label(code) }
     end
 
     # Human bucket names for the training-routes step (from TRAINING_ROUTE_TYPES).

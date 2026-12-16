@@ -10,6 +10,8 @@ describe "trainees/funding/funding_eligibilities/edit", feature_funding_eligibil
   let(:year) { trainee.start_academic_cycle.label }
   let(:can_apply_for_grant) { false }
   let(:offer_exception_subject) { false }
+  let(:student_finance_required) { true }
+  let(:student_finance_funding_word) { "bursary or scholarship" }
   let(:funding_manager) do
     instance_double(
       FundingManager,
@@ -18,6 +20,8 @@ describe "trainees/funding/funding_eligibilities/edit", feature_funding_eligibil
       can_apply_for_grant?: can_apply_for_grant,
       allocation_subject_name: "Drama",
       offer_exception_subject?: offer_exception_subject,
+      student_finance_required?: student_finance_required,
+      student_finance_funding_word: student_finance_funding_word,
       funding_guidance_url: "https://www.gov.uk/funding-guidance",
       using_draft_amounts?: false,
     )
@@ -63,6 +67,23 @@ describe "trainees/funding/funding_eligibilities/edit", feature_funding_eligibil
 
       it "shows the student finance sentence with the offer exception" do
         expect(rendered).to have_text("unless they received an offer for a languages or physics course before 5pm on 7 May 2026")
+      end
+    end
+
+    context "when only the scholarship requires student finance" do
+      let(:student_finance_funding_word) { "scholarship" }
+
+      it "names the scholarship in the student finance sentence" do
+        expect(rendered).to have_text("Trainees are only eligible for a scholarship if they qualify for student finance criteria.")
+      end
+    end
+
+    context "when the funding says student finance does not apply" do
+      let(:student_finance_required) { false }
+
+      it "does not show the student finance sentence" do
+        expect(rendered).not_to have_text("qualify for student finance criteria")
+        expect(rendered).to have_text("Has the trainee been approved for UK Student Finance?")
       end
     end
   end

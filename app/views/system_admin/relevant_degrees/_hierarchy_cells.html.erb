@@ -1,0 +1,4 @@
+<%# One relevant degree's cells for the _hierarchy_headers columns. Codes don't wrap. %>
+<% ::Funding::CahReference::HIERARCHY_COLUMNS.each_value do |key| %>
+  <%= tag.td(hierarchy[key], class: "govuk-table__cell", style: ("white-space:nowrap" if key.end_with?("_code"))) %>
+<% end %>

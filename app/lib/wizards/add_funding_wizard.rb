@@ -18,6 +18,8 @@ module Wizards
       exception
       subjects
       amount
+      student_finance
+      eligible_qualifications
     ].freeze
 
     CHECK_ANSWERS = "check-answers"
@@ -48,6 +50,8 @@ module Wizards
       when "financial_incentives", "education_phase" then !early_years_routes?(draft)
       # Early years routes only fund Early years ITT, which the wizard sets itself.
       when "subjects" then !::Funding::EligibleSubjects.automatic?((draft || {})["training_routes"])
+      when "student_finance" then student_finance_applicable?(draft)
+      when "eligible_qualifications" then eligible_qualifications_applicable?(draft)
       else true
       end
     end
@@ -93,6 +97,31 @@ module Wizards
 
       routes = Array(draft["training_routes"]).compact_blank
       routes.any? { |route| postgraduate_route?(route) }
+    end
+
+    # Funding methods asked whether trainees must qualify for student finance:
+    # postgraduate, undergraduate and veteran undergraduate bursaries, and
+    # scholarships. Grants and the Early years tiered bursary are not.
+    STUDENT_FINANCE_FUNDING_METHODS = [
+      Hesa::CodeSets::BursaryLevels::POSTGRADUATE_BURSARY,
+      Hesa::CodeSets::BursaryLevels::UNDERGRADUATE_BURSARY,
+      Hesa::CodeSets::BursaryLevels::VETERAN_TEACHING_UNDERGRADUATE_BURSARY,
+      Hesa::CodeSets::BursaryLevels::SCHOLARSHIP,
+    ].freeze
+
+    # Funding methods asked which qualifications make trainees eligible:
+    # postgraduate bursaries and scholarships.
+    QUALIFICATION_FUNDING_METHODS = [
+      Hesa::CodeSets::BursaryLevels::POSTGRADUATE_BURSARY,
+      Hesa::CodeSets::BursaryLevels::SCHOLARSHIP,
+    ].freeze
+
+    def self.student_finance_applicable?(draft)
+      STUDENT_FINANCE_FUNDING_METHODS.include?((draft || {})["funding_method"].to_s)
+    end
+
+    def self.eligible_qualifications_applicable?(draft)
+      QUALIFICATION_FUNDING_METHODS.include?((draft || {})["funding_method"].to_s)
     end
 
     def self.postgraduate_route?(route)

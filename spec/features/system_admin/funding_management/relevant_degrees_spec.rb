@@ -124,18 +124,6 @@ feature "Relevant degree CAH management", feature_funding_management: true, feat
     expect(page).to have_current_path("/system-admin/funding-management/relevant-degrees/add/cah_level_1")
   end
 
-  scenario "removes a mapping from a future (draft) year" do
-    create(:relevant_degree_mapping, academic_cycle: future_cycle, allocation_subject: biology)
-
-    visit "/system-admin/funding-management/relevant-degrees?academic_year=#{future_cycle.start_year}"
-    expect(page).to have_text("Biology")
-
-    expect {
-      click_on "Remove"
-    }.to change(RelevantDegreeMapping, :count).by(-1)
-    expect(page).to have_text("Relevant degrees removed for Biology")
-  end
-
   scenario "appears in the funding sub-navigation" do
     visit "/system-admin/funding-management/relevant-degrees"
     within("nav[aria-label='Funding']") do

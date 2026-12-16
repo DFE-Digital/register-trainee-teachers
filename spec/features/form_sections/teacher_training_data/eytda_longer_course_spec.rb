@@ -31,6 +31,7 @@ feature "confirming an EYTDA course that's longer than usual" do
 
   scenario "a standard course longer than 33 months is confirmed" do
     given_a_trainee_exists(:early_years_teacher_degree_apprenticeship, level_five_qualification: false,
+                                                                       itt_start_date: nil, itt_end_date: nil,
                                                                        progress: Progress.new(level_five_declaration: true))
 
     when_i_enter_the_course_dates("01/09/2027", "01/09/2030")
@@ -52,6 +53,15 @@ feature "confirming an EYTDA course that's longer than usual" do
 
     when_i_enter_the_course_dates("01/09/2027", "01/06/2029")
     then_i_see_the_confirm_page_without_a_course_length
+  end
+
+  scenario "a registered trainee's longer course that isn't confirmed is listed on their record" do
+    given_a_trainee_exists(:early_years_teacher_degree_apprenticeship, :trn_received, level_five_qualification: true,
+                                                                                      itt_start_date: Date.new(2026, 9, 1), itt_end_date: Date.new(2029, 5, 31))
+
+    record_page.load(id: trainee.slug)
+    click_on("Course length")
+    expect(page).to have_unchecked_field("I confirm the EYTDA will take longer than 21 months")
   end
 
 private

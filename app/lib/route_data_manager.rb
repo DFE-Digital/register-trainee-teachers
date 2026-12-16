@@ -45,6 +45,7 @@ private
       itt_start_date: nil,
       itt_end_date: nil,
       study_mode: nil,
+      cohort_number: nil,
     }
   end
 

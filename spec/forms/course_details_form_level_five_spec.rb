@@ -12,7 +12,7 @@ describe CourseDetailsForm, type: :model do
   let(:form_store) { class_double(FormStore, get: nil) }
   let(:end_date) { {} }
   let(:confirmed) { {} }
-  let(:params) { { start_day: "1", start_month: "9", start_year: "2026" }.merge(end_date).merge(confirmed) }
+  let(:params) { { start_day: "1", start_month: "9", start_year: "2026", cohort_number: "1" }.merge(end_date).merge(confirmed) }
 
   subject(:form) { described_class.new(trainee, params: params, store: form_store) }
 
