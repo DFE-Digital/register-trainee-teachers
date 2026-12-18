@@ -13,29 +13,41 @@
     <%= render "system_admin/tab_nav" %>
     <%= render "system_admin/funding_nav" %>
 
+    <%= register_form_with url: relevant_degree_subjects_path, method: :get do |f| %>
+      <%= f.govuk_select(
+        :academic_year,
+        options_for_select(
+          [["All academic years", "all"]] + @academic_cycles.map { |cycle| [cycle.label, cycle.start_year] },
+          all_years? ? "all" : @academic_cycle&.start_year,
+        ),
+        label: { text: "Academic year", size: "s" },
+      ) %>
+      <%= f.govuk_submit("Apply filter", secondary: true) %>
+    <% end %>
+
     <% if @relevant_degree_subjects.empty? %>
       <p class="govuk-body">There are no relevant degrees.</p>
     <% else %>
-      <%= govuk_table do |table|
-        table.with_head do |head|
-          head.with_row do |row|
-            row.with_cell(text: "Academic year")
-            row.with_cell(text: "ITT subject")
-            row.with_cell(text: "Degree subject")
-            row.with_cell(text: "HECoS code")
-          end
-        end
-        table.with_body do |body|
-          @relevant_degree_subjects.each do |relevant_degree_subject|
-            body.with_row do |row|
-              row.with_cell(text: relevant_degree_subject.academic_cycle.label)
-              row.with_cell(text: relevant_degree_subject.allocation_subject.name)
-              row.with_cell(text: relevant_degree_subject.degree_subject_name)
-              row.with_cell(text: relevant_degree_subject.hecos_code)
-            end
-          end
-        end
-      end %>
+      <%= govuk_table do |table| %>
+        <% table.with_head do |head| %>
+          <% head.with_row do |row| %>
+            <% row.with_cell(text: "Academic year") %>
+            <% row.with_cell(text: "ITT subject") %>
+            <% row.with_cell(text: "Degree subject") %>
+            <% row.with_cell(text: "HECoS code") %>
+          <% end %>
+        <% end %>
+        <% table.with_body do |body| %>
+          <% @relevant_degree_subjects.each do |relevant_degree_subject| %>
+            <% body.with_row do |row| %>
+              <% row.with_cell(text: relevant_degree_subject.academic_cycle.label) %>
+              <% row.with_cell(text: relevant_degree_subject.allocation_subject.name) %>
+              <% row.with_cell(text: relevant_degree_subject.degree_subject_name) %>
+              <% row.with_cell(text: relevant_degree_subject.hecos_code) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
 
       <%= render Paginator::View.new(scope: @relevant_degree_subjects) %>
     <% end %>

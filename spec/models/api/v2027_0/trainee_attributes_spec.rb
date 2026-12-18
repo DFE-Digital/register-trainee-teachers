@@ -1086,7 +1086,6 @@ RSpec.describe Api::V20270::TraineeAttributes do
         course_age_range: "13918",
         pg_apprenticeship_start_date: 2.months.from_now.iso8601,
         funding_method: "13919",
-        ni_number: "QQ 12 34 56 C",
       }
     end
 
@@ -1157,6 +1156,14 @@ RSpec.describe Api::V20270::TraineeAttributes do
           }.from(hesa_trainee_detail_attributes).to(updated_hesa_trainee_detail_attributes)
         end
       end
+    end
+  end
+
+  describe "#hesa_trainee_detail_attributes" do
+    subject(:attributes) { described_class.new(fund_code: Hesa::CodeSets::FundCodes::ELIGIBLE) }
+
+    it "is the v2027.0 version" do
+      expect(attributes.hesa_trainee_detail_attributes).to be_an_instance_of(Api::V20270::HesaTraineeDetailAttributes)
     end
   end
 end

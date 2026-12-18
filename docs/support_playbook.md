@@ -8,6 +8,22 @@ If you’re making a data change, you must include an `audit_comment` so that we
 trainee.update(date_of_birth: <whatevs>, audit_comment: 'Update from the trainee via TRS')
 ```
 
+## Clearing a user's DfE Sign-in ID
+
+When a user is refused at sign-in because their Register account is linked to a different DfE
+Sign-in account, the logs include `user_id=` but not the email or DSI ID. Clear the stored ID so
+their next sign-in can link the current DfE Sign-in account:
+
+```ruby
+user = User.kept.find(<id>) # from the refusal log user_id=
+user.update!(dfe_sign_in_uid: nil)
+```
+
+Before clearing, confirm the person is who they say they are through their provider or
+organisation. After the ID is cleared, the next sign-in with that email gets linked, including
+someone who has registered a recycled address. Checking which DfE Sign-in account they expect to
+use is not enough. DfE Sign-in cannot restore a previous `sub`.
+
 ## Changing training route
 
 Sometimes support will ask a dev to update the training route. Here is an example for updating a route to `school_direct_salaried`.
