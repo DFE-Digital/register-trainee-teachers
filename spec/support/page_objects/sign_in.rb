@@ -24,4 +24,14 @@ module PageObjects
 
     element :home_button, "main .govuk-button"
   end
+
+  class SignInAccountLinkedToDifferentDsi < PageObjects::Base
+    set_url "/sign-in/account-linked-to-different-dsi"
+
+    element :page_heading, ".govuk-heading-l"
+
+    element :main_content, "main"
+
+    element :home_button, "main .govuk-button"
+  end
 end

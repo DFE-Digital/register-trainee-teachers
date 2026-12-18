@@ -30,6 +30,33 @@ describe "A user authenticates via DfE Sign-in" do
     then_i_should_see_the_sign_in_page_again
   end
 
+  scenario "first sign in with no uid stored" do
+    given_i_am_registered_without_a_dfe_sign_in_uid
+    and_i_sign_in_via_dfe_sign_in
+
+    then_i_am_redirected_to_the_root_path
+    and_my_dfe_sign_in_uid_is_stored
+  end
+
+  scenario "signing in by uid with a different email" do
+    given_i_am_registered_as_a_user
+    and_dsi_returns_the_same_uid_with_a_different_email
+    and_i_sign_in_via_dfe_sign_in
+
+    then_i_am_redirected_to_the_root_path
+    and_my_email_is_updated
+    and_my_dfe_sign_in_uid_is_unchanged
+  end
+
+  scenario "signing in with a different uid" do
+    given_i_am_registered_as_a_user
+    and_dsi_returns_a_different_uid
+    and_i_sign_in_via_dfe_sign_in
+
+    then_i_am_told_my_account_is_linked_to_a_different_dsi_account
+    and_my_dfe_sign_in_uid_is_unchanged
+  end
+
 private
 
   def user
@@ -47,6 +74,47 @@ private
   def and_i_have_a_dfe_sign_in_account
     user.first_name = user_first_name
     user_exists_in_dfe_sign_in(user:)
+  end
+
+  def given_i_am_registered_without_a_dfe_sign_in_uid
+    @user = create(:user, dfe_sign_in_uid: nil)
+    @dfe_uid = SecureRandom.uuid
+    user_exists_in_dfe_sign_in(
+      user: build(
+        :user,
+        email: user.email,
+        dfe_sign_in_uid: @dfe_uid,
+        first_name: user.first_name,
+        last_name: user.last_name,
+      ),
+    )
+  end
+
+  def and_dsi_returns_the_same_uid_with_a_different_email
+    @original_uid = user.dfe_sign_in_uid
+    @updated_email = "updated-#{user.email}"
+    user_exists_in_dfe_sign_in(
+      user: build(
+        :user,
+        email: @updated_email,
+        dfe_sign_in_uid: @original_uid,
+        first_name: user.first_name,
+        last_name: user.last_name,
+      ),
+    )
+  end
+
+  def and_dsi_returns_a_different_uid
+    @original_uid = user.dfe_sign_in_uid
+    user_exists_in_dfe_sign_in(
+      user: build(
+        :user,
+        email: user.email,
+        dfe_sign_in_uid: SecureRandom.uuid,
+        first_name: user.first_name,
+        last_name: user.last_name,
+      ),
+    )
   end
 
   def when_i_visit_the_trainees_page
@@ -76,6 +144,22 @@ private
   def and_my_details_are_refreshed
     expect(user.reload.last_signed_in_at).not_to be_nil
     expect(user.reload.first_name).to eq(user_first_name)
+  end
+
+  def and_my_dfe_sign_in_uid_is_stored
+    expect(user.reload.dfe_sign_in_uid).to eq(@dfe_uid)
+  end
+
+  def and_my_email_is_updated
+    expect(user.reload.email).to eq(@updated_email)
+  end
+
+  def and_my_dfe_sign_in_uid_is_unchanged
+    expect(user.reload.dfe_sign_in_uid).to eq(@original_uid)
+  end
+
+  def then_i_am_told_my_account_is_linked_to_a_different_dsi_account
+    expect(sign_in_account_linked_to_different_dsi_page).to be_displayed
   end
 
   def then_i_should_see_the_sign_in_page_again

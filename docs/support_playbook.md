@@ -8,6 +8,22 @@ If you’re making a data change, you must include an `audit_comment` so that we
 trainee.update(date_of_birth: <whatevs>, audit_comment: 'Update from the trainee via TRS')
 ```
 
+## Clearing a user's DfE Sign-in ID
+
+When a user is refused at sign-in because their Register account is linked to a different DfE
+Sign-in account, the logs include `user_id=` but not the email or DSI ID. Clear the stored ID so
+their next sign-in can link the current DfE Sign-in account:
+
+```ruby
+user = User.kept.find(<id>) # from the refusal log user_id=
+user.update!(dfe_sign_in_uid: nil)
+```
+
+Before clearing, confirm the person is who they say they are through their provider or
+organisation. After the ID is cleared, the next sign-in with that email gets linked, including
+someone who has registered a recycled address. Checking which DfE Sign-in account they expect to
+use is not enough. DfE Sign-in cannot restore a previous `sub`.
+
 ## Changing training route
 
 Sometimes support will ask a dev to update the training route. Here is an example for updating a route to `school_direct_salaried`.
@@ -37,6 +53,58 @@ Sometimes support will ask a dev to unwithdraw a trainee which has been
 withdrawn in error. When logged in as a system admin the trainee's withdrawal
 can be reverted by clicking on `Undo withdrawal` at the `Withdrawal details`
 section in the trainee show page `/trainees/:slug`
+
+## Backfilling a trainee with an existing TRN (bypassing TRS)
+
+Use this when a trainee already has a TRN (for example, from the data pipeline) and must be backfilled without sending a TRN request or professional-status update to TRS. This sets the final state and all dates directly in one operation, avoiding the state events that stamp current timestamps. This example is for `early_years_undergrad` (EYTS); for other routes, see the signpost below.
+
+```ruby
+provider = Provider.find(provider_id)
+
+# Set these explicitly for the backfill rather than relying on event side effects
+submitted_for_trn_at = Time.zone.local(2017, 9, 1)
+recommended_for_award_at = Time.zone.local(2018, 7, 1)
+outcome_date = Date.new(2018, 7, 31)
+awarded_at = outcome_date
+
+attrs = {
+  first_names: "first_names",
+  last_name: "last_name",
+  sex: "female",
+  date_of_birth: Date.new(1997, 7, 2),
+  ethnic_group: "white_ethnic_group",
+  ethnic_background: "British, English, Northern Irish, Scottish, or Welsh",
+  diversity_disclosure: "diversity_disclosed",
+  disability_disclosure: "no_disability",
+  provider_trainee_id: "xxx xxxx",
+  training_route: "early_years_undergrad",
+  email: "test@example.com",
+  nationality_ids: [Nationality.find_by!(name: "british").id],
+  itt_start_date: Date.new(2017, 9, 1),
+  itt_end_date: Date.new(2018, 7, 31),
+  study_mode: "full_time",
+  trainee_start_date: Date.new(2017, 9, 1),
+  record_source: "manual",
+  training_initiative: "no_initiative",
+  placement_detail: "no_placement_detail",
+  training_partner_not_applicable: true,
+  trn: "1770318",
+  submitted_for_trn_at: submitted_for_trn_at,
+  recommended_for_award_at: recommended_for_award_at,
+  outcome_date: outcome_date,
+  awarded_at: awarded_at,
+  state: :awarded,
+  audit_comment: "Backfill from data pipeline",
+}
+
+trainee = provider.trainees.new(attrs)
+trainee.set_early_years_course_details
+trainee.save!
+```
+
+This does not call `submit_for_trn!`, `recommend_for_award!`, or `award_qts!`, so it does not enqueue TRS jobs or stamp `submitted_for_trn_at`/`recommended_for_award_at` with the current time. Check `Trainee.find_by(trn: "1770318")` before creating the record to avoid duplicating an existing trainee.
+
+> **Other routes:** this example assumes `early_years_undergrad`, where the course subject/phase/age range are set by `set_early_years_course_details`. For QTS routes and other routes, populate the route-specific course details and required data (for example degrees where `requires_degree?`, placements where `requires_placements?`, training partner/employing school as applicable) using the normal manual/UI flow, then set the same final `state`, dates, and `trn` directly. The award type is determined by the route (`Trainee#award_type`: EYTS for early years routes, QTS for QTS routes).
 
 ## Error codes on TRS trainee jobs
 
