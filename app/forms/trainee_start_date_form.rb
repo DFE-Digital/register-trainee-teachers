@@ -3,6 +3,7 @@
 class TraineeStartDateForm < TraineeForm
   include DatesHelper
   include CommencementDateHelpers
+  include CourseFormHelpers
 
   attr_accessor :day, :month, :year, :context
 
@@ -15,6 +16,7 @@ class TraineeStartDateForm < TraineeForm
   def save!
     if valid?
       update_trainee_start_date
+      clear_funding_information_if_needed
       Trainees::Update.call(trainee:)
       clear_stash
     else
