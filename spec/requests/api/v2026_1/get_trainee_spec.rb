@@ -25,6 +25,11 @@ describe "`GET /api/v2026.1/trainees/:id` endpoint" do
     it "returns status 200" do
       expect(response).to have_http_status(:ok)
     end
+
+    it "returns the ni_number as null" do
+      expect(response.parsed_body).to have_key("ni_number")
+      expect(response.parsed_body["ni_number"]).to be_nil
+    end
   end
 
   context "when the trainee has a hesa_trainee_detail" do

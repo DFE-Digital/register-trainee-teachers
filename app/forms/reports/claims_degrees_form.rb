@@ -35,7 +35,7 @@ module Reports
     end
 
     def degrees_scope
-      scope = Degree.includes(trainee: :hesa_trainee_detail).joins(:trainee).where.not(trainees: { trn: nil })
+      scope = Degree.includes(:trainee).joins(:trainee).where.not(trainees: { trn: nil })
 
       if from_date_parsed.is_a?(Date)
         scope = scope.where(degrees: { created_at: from_date_parsed.beginning_of_day.. })
