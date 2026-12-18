@@ -45,7 +45,7 @@ namespace :tech_docs do
           ---
           title: #{version_dir}
           weight: #{version_index + 3}
-          hide_in_navigation: false
+          hide_in_navigation: #{version_dir == 'v2027.0'}
           ---
 
           # #{version_dir}
