@@ -183,6 +183,7 @@ module Funding
               FundingManager,
               applicable_available_funding: :grant_and_tiered_bursary,
               can_apply_for_funding_type?: true,
+              funding_prerequisite_message: nil,
             )
           end
           let(:funding_method) { create(:funding_method, :bursary, training_route: :provider_led_postgrad) }
@@ -208,6 +209,41 @@ module Funding
       end
     end
 
+    context "when funding depends on the degree and it isn't ready" do
+      let(:cycle) { AcademicCycle.current || create(:academic_cycle, :current) }
+      let(:mathematics) { create(:allocation_subject, name: AllocationSubjects::MATHEMATICS) }
+      let(:trainee) do
+        create(:trainee, :provider_led_postgrad, :with_funding, applying_for_bursary: false,
+                                                                course_allocation_subject: mathematics,
+                                                                start_academic_cycle: cycle)
+      end
+
+      before do
+        %i[relevant unrelated].each do |relevance|
+          funding_method = create(:funding_method, training_route: trainee.training_route,
+                                                   funding_type: FUNDING_TYPE_ENUMS[:bursary],
+                                                   academic_cycle: cycle, degree_relevance: relevance)
+          create(:funding_method_subject, funding_method: funding_method, allocation_subject: mathematics)
+        end
+      end
+
+      it "is invalid with the BA degree-missing message" do
+        subject.valid?
+
+        expect(subject.errors[:base]).to include(
+          I18n.t("views.forms.funding.prerequisites.degree_missing"),
+        )
+      end
+
+      it "is valid once a degree with a subject is recorded and the Degree section is complete" do
+        mathematics_degree = DfEReference::DegreesQuery::SUBJECTS.all.find { |s| s.name == "Mathematics" }
+        create(:degree, :uk_degree_with_details, trainee: trainee, subject_uuid: mathematics_degree.id, subject: mathematics_degree.name)
+        trainee.update!(progress: Progress.new(degrees: true, course_details: true))
+
+        expect(described_class.new(trainee.reload)).to be_valid
+      end
+    end
+
     describe "#missing_fields" do
       let(:trainee) { build(:trainee) }
 
@@ -225,7 +261,9 @@ module Funding
 
       context "with invalid TrainingInitiativesForm and Bursary form" do
         before do
-          allow(FundingManager).to receive(:new).with(trainee).and_return(double(can_apply_for_bursary?: true, applicable_available_funding: :bursary))
+          allow(FundingManager).to receive(:new).with(trainee).and_return(
+            double(can_apply_for_bursary?: true, applicable_available_funding: :bursary, funding_prerequisite_message: nil),
+          )
         end
 
         it { is_expected.to eq([%i[training_initiative funding_type]]) }

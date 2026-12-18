@@ -1,4 +1,4 @@
-<%= render PageTitle::View.new(text: t("components.page_titles.trainees.show.#{@trainee.apply_application? ? 'apply_draft' : 'draft'}"), has_errors: @trainee.errors.present?) %>
+<%= render PageTitle::View.new(text: t("components.page_titles.trainees.show.#{@trainee.apply_application? ? 'apply_draft' : 'draft'}"), has_errors: @trainee.errors.present? || funding_prerequisites_for_display(@trainee).present?) %>
 
 <%= content_for(:breadcrumbs) do %>
   <%= render FilteredBackLink::View.new(
@@ -6,6 +6,8 @@
     text: t("views.draft_records"),
   ) %>
 <% end %>
+
+<%= render "trainees/shared/funding_prerequisites_summary", trainee: @trainee %>
 
 <%= render "recheck_banner", trainee: @trainee %>
 

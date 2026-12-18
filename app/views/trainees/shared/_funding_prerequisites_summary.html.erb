@@ -1,0 +1,25 @@
+<%# Error summary when Funding depends on degree / employing school and those aren't ready. %>
+<% prerequisites = funding_prerequisites_for_display(trainee) %>
+<% if prerequisites.present? %>
+  <% manager = FundingManager.new(trainee) %>
+  <% message = manager.funding_prerequisite_message %>
+  <% degree_reason = prerequisites.find { |reason| reason.to_s.start_with?("degree") } %>
+  <% school_reason = prerequisites.find { |reason| reason.to_s.start_with?("employing_school") } %>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds-from-desktop">
+      <%= render ErrorSummary::View.new(renderable: true) do %>
+        <% if degree_reason && school_reason %>
+          <%= tag.li do %>
+            <%= message %>
+            <%= tag.br %>
+            <%= govuk_link_to(t("views.forms.funding.prerequisites.#{degree_reason}"), funding_prerequisite_path(trainee, :degree), class: "govuk-error-summary__link") %>
+            <%= tag.br %>
+            <%= govuk_link_to(t("views.forms.funding.prerequisites.#{school_reason}"), funding_prerequisite_path(trainee, :employing_school), class: "govuk-error-summary__link") %>
+          <% end %>
+        <% else %>
+          <%= tag.li(govuk_link_to(message, funding_prerequisite_path(trainee, degree_reason ? :degree : :employing_school), class: "govuk-error-summary__link")) %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

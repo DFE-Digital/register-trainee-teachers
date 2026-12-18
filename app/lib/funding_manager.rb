@@ -112,11 +112,70 @@ class FundingManager
     split_by?(DEPENDS_ON_COLUMNS.fetch(detail.to_sym))
   end
 
+  # What must be completed before Funding can be marked complete when amounts
+  # depend on degree relevance or the employing school.
+  # Returns reason symbols: :degree_missing, :degree_incomplete,
+  # :employing_school_missing, :employing_school_not_applicable (degree first).
+  def funding_prerequisites
+    return [] unless allocation_subject && academic_cycle
+
+    [
+      degree_prerequisite,
+      employing_school_prerequisite,
+    ].compact
+  end
+
+  # BA copy key for the ErrorSummary / FormValidator: :both when degree and school
+  # are both outstanding, otherwise the single reason.
+  def funding_prerequisite_message_key
+    reasons = funding_prerequisites
+    return if reasons.empty?
+
+    degree = reasons.find { |reason| reason.to_s.start_with?("degree") }
+    school = reasons.find { |reason| reason.to_s.start_with?("employing_school") }
+    return :both if degree && school
+
+    reasons.first
+  end
+
+  def funding_prerequisite_message
+    key = funding_prerequisite_message_key
+    return if key.blank?
+
+    I18n.t("views.forms.funding.prerequisites.#{key}")
+  end
+
 private
 
   attr_reader :trainee, :academic_cycle, :allocation_subject
 
   delegate :training_route, :course_subject_one, :bursary_tier, to: :trainee
+
+  def degree_prerequisite
+    return if trainee.early_years_route?
+    return unless trainee.requires_degree? && funding_depends_on?(:degree)
+
+    if !degree_recorded?
+      :degree_missing
+    elsif !trainee.progress.degrees
+      :degree_incomplete
+    end
+  end
+
+  def employing_school_prerequisite
+    return if trainee.early_years_route?
+    return unless trainee.requires_employing_school? && funding_depends_on?(:employing_school)
+
+    if trainee.employing_school_not_applicable?
+      :employing_school_not_applicable
+    elsif !trainee.employing_school_recorded?
+      :employing_school_missing
+    end
+  end
+
+  def degree_recorded?
+    trainee.degrees.any? { |degree| degree.subject.present? || degree.subject_uuid.present? }
+  end
 
   def available_bursary_amount
     available_amount(:bursary)
