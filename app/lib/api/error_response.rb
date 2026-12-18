@@ -2,7 +2,7 @@
 
 module Api
   module ErrorResponse
-    def validation_errors_response(errors:, status: :unprocessable_entity)
+    def validation_errors_response(errors:, status: :unprocessable_content)
       error_responses = errors.map { |error| { error: status.to_s.camelize, message: error.full_message } }
 
       {
@@ -23,7 +23,7 @@ module Api
 
     def transition_error_response(model_name: "trainee")
       {
-        status: :unprocessable_entity,
+        status: :unprocessable_content,
         json: {
           errors: errors(
             "StateTransitionError",
