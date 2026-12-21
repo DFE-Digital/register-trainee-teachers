@@ -14,6 +14,13 @@ module SystemAdmin
       subject(:form) { described_class.new(funding_type: funding_type, month: 1, file: file) }
 
       let(:file) { Rack::Test::UploadedFile.new(StringIO.new(csv), "text/csv", original_filename: "funding.csv") }
+      let(:accreditation_ids) { %w[1111 2222 5635 5610 5660 5697] }
+      let(:urns) { %w[131238 135438 105491 103527] }
+
+      before do
+        accreditation_ids.each { |accreditation_id| create(:provider, accreditation_id:) }
+        urns.each { |urn| create(:school, urn:) }
+      end
 
       FundingUpload.funding_types.each_key do |type|
         context "when the funding type is #{type}" do
@@ -74,6 +81,39 @@ module SystemAdmin
         it "only reports the missing column" do
           expect(form).not_to be_valid
           expect(form.errors[:file]).to contain_exactly("The selected file is missing the column headings: Cohort Level")
+        end
+      end
+
+      context "when a provider trainee summary has a provider that is not in Register" do
+        let(:funding_type) { "provider_trainee_summary" }
+        let(:accreditation_ids) { %w[1111] }
+        let(:csv) { Rails.root.join("spec/support/fixtures/provider_trainee_summaries.csv").read }
+
+        it "adds an error with the provider" do
+          expect(form).not_to be_valid
+          expect(form.errors[:file]).to contain_exactly("Provider not found in Register: 2222")
+        end
+      end
+
+      context "when a provider payment schedule has providers that are not in Register" do
+        let(:funding_type) { "provider_payment_schedule" }
+        let(:accreditation_ids) { %w[5635 5660] }
+        let(:csv) { Rails.root.join("spec/support/fixtures/provider_payment_schedules.csv").read }
+
+        it "lists each provider ID once" do
+          expect(form).not_to be_valid
+          expect(form.errors[:file]).to contain_exactly("Provider ID not found in Register: 5610, 5697")
+        end
+      end
+
+      %w[training_partner_trainee_summary training_partner_payment_schedule].each do |type|
+        context "when a #{type} has IDs that are not in Register" do
+          let(:funding_type) { type }
+          let(:accreditation_ids) { [] }
+          let(:urns) { [] }
+          let(:csv) { Rails.root.join("spec/support/fixtures/#{type.pluralize}.csv").read }
+
+          it { is_expected.to be_valid }
         end
       end
 

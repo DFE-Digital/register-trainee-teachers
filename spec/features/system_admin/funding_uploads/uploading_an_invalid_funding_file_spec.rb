@@ -5,6 +5,7 @@ require "rails_helper"
 feature "Uploading an invalid funding file" do
   before do
     given_i_am_authenticated(user:)
+    and_there_is_a_provider
     when_i_visit_the_provider_trainee_summary_upload_page
     then_i_am_on_the_provider_trainee_summary_upload_page
   end
@@ -27,10 +28,20 @@ feature "Uploading an invalid funding file" do
     and_no_funding_upload_is_created
   end
 
+  scenario "a file with a provider that is not in Register" do
+    when_i_upload("provider_trainee_summaries.csv")
+    then_i_see_the_errors("Provider not found in Register: 2222")
+    and_no_funding_upload_is_created
+  end
+
 private
 
   def user
     create(:user, :system_admin)
+  end
+
+  def and_there_is_a_provider
+    create(:provider, accreditation_id: "1111")
   end
 
   def upload_page_url = "/system-admin/funding-uploads/new?funding_type=provider_trainee_summary"

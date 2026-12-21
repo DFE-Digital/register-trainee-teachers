@@ -1683,6 +1683,7 @@ en:
               blank_values:
                 one: "%{header} is blank in row %{rows}"
                 other: "%{header} is blank in rows %{rows}"
+              unknown_ids: "%{header} not found in Register: %{ids}"
         contact_details_form:
           attributes:
             locale_code:

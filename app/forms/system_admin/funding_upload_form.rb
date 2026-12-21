@@ -53,14 +53,29 @@ module SystemAdmin
         rows = blank_rows(csv, header)
         errors.add(:file, :blank_values, header: header, rows: rows.join(", "), count: rows.size) if rows.any?
       end
+
+      ids = unknown_ids(csv)
+      errors.add(:file, :unknown_ids, header: parser.id_column, ids: ids.join(", ")) if ids.any?
     rescue CSV::MalformedCSVError
       errors.add(:file, :malformed)
     end
 
     def blank_rows(csv, header)
-      csv.each.with_index(2).filter_map do |row, row_number|
-        row_number if row.to_hash.transform_keys { |key| parser.normalise_header(key) }[header].blank?
+      column_values(csv, header).each.with_index(2).filter_map do |value, row_number|
+        row_number if value.blank?
       end
+    end
+
+    def unknown_ids(csv)
+      return [] unless funding_type.start_with?("provider")
+
+      ids = column_values(csv, parser.id_column).compact_blank.uniq
+
+      ids - Provider.where(accreditation_id: ids).pluck(:accreditation_id)
+    end
+
+    def column_values(csv, header)
+      csv.map { |row| row.to_hash.transform_keys { |key| parser.normalise_header(key) }[header] }
     end
   end
 end
