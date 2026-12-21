@@ -74,7 +74,56 @@ feature "edit bursary" do
     then_the_funding_guidance_link_points_to_the_itt_guidance
   end
 
+  context "when the trainee is not eligible for funding", feature_funding_eligibility_step: true do
+    scenario "redirects to confirmation with a subject outside the fund code exception" do
+      given_a_not_eligible_trainee_exists
+      and_a_bursary_exists_for_their_subject
+      when_i_visit_the_bursary_page
+      then_i_am_redirected_to_the_funding_confirmation_page
+    end
+
+    scenario "renders the bursary form with a subject in the fund code exception" do
+      given_a_not_eligible_trainee_in_an_exception_year_exists
+      and_a_bursary_exists_for_an_exception_subject
+      when_i_visit_the_bursary_page
+      then_i_see_the_bursary_page
+    end
+  end
+
 private
+
+  def given_a_not_eligible_trainee_exists
+    given_a_trainee_exists(
+      :provider_led_postgrad,
+      :with_valid_itt_start_date,
+      course_subject_one: course_subject,
+      funding_eligibility: :not_eligible,
+    )
+  end
+
+  def given_a_not_eligible_trainee_in_an_exception_year_exists
+    given_a_trainee_exists(
+      :provider_led_postgrad,
+      itt_start_date: exception_year_cycle.start_date,
+      course_subject_one: course_subject,
+      funding_eligibility: :not_eligible,
+    )
+  end
+
+  def exception_year_cycle
+    @exception_year_cycle ||= AcademicCycle.for_year(2026) || create(:academic_cycle, cycle_year: 2026)
+  end
+
+  def and_a_bursary_exists_for_an_exception_subject
+    funding_method = create(:funding_method, training_route: :provider_led_postgrad, amount: 100_000, academic_cycle: exception_year_cycle)
+    allocation_subject = create(:allocation_subject, name: AllocationSubjects::PHYSICS, funding_methods: [funding_method])
+    create(:subject_specialism, allocation_subject: allocation_subject, name: course_subject)
+    trainee.update!(course_allocation_subject: allocation_subject)
+  end
+
+  def then_i_see_the_bursary_page
+    expect(bursary_page).to be_displayed(id: trainee.slug)
+  end
 
   def given_an_early_years_postgrad_trainee_exists
     trainee = given_a_trainee_exists(:early_years_postgrad, :with_valid_itt_start_date, :with_hesa_trainee_detail, funding_eligibility: :eligible)

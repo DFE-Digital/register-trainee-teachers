@@ -42,6 +42,37 @@ module Funding
         end
       end
 
+      context "when the funding eligibility step is enabled", feature_funding_eligibility_step: true do
+        let(:training_initiative_form) { instance_double(Funding::TrainingInitiativesForm, fields: nil, training_initiative: nil, valid?: true) }
+
+        before do
+          allow(Funding::TrainingInitiativesForm).to receive(:new).and_return(training_initiative_form)
+        end
+
+        context "without a funding eligibility" do
+          let(:trainee) { build(:trainee, funding_eligibility: nil) }
+
+          it "returns an error for the funding_eligibility key" do
+            subject.valid?
+
+            expect(subject.errors[:funding_eligibility]).to be_present
+          end
+        end
+
+        context "with a trainee who is not eligible" do
+          let(:academic_cycle) { create(:academic_cycle) }
+          let(:trainee) do
+            build(:trainee,
+                  funding_eligibility: :not_eligible,
+                  applying_for_bursary: true,
+                  training_initiative: ROUTE_INITIATIVES_ENUMS[:no_initiative],
+                  start_academic_cycle: academic_cycle)
+          end
+
+          it { is_expected.to be_valid }
+        end
+      end
+
       context "when tiered bursary is available" do
         let(:trainee) { create(:trainee, :early_years_postgrad) }
         let(:training_initiative_form) { instance_double(Funding::TrainingInitiativesForm, fields: nil, training_initiative: nil, valid?: true) }
@@ -225,10 +256,18 @@ module Funding
 
       context "with invalid TrainingInitiativesForm and Bursary form" do
         before do
-          allow(FundingManager).to receive(:new).with(trainee).and_return(double(can_apply_for_bursary?: true, applicable_available_funding: :bursary))
+          allow(FundingManager).to receive(:new).with(trainee, funding_eligibility: nil).and_return(double(can_apply_for_bursary?: true, applicable_available_funding: :bursary))
         end
 
         it { is_expected.to eq([%i[training_initiative funding_type]]) }
+      end
+
+      context "when the funding eligibility step is enabled", feature_funding_eligibility_step: true do
+        context "without a funding eligibility" do
+          let(:trainee) { build(:trainee, :with_funding, applying_for_bursary: false, funding_eligibility: nil) }
+
+          it { is_expected.to eq([[:funding_eligibility]]) }
+        end
       end
     end
   end

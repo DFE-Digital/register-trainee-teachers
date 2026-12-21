@@ -409,5 +409,71 @@ module Funding
         expect(rendered_content).not_to have_text("Funding method")
       end
     end
+
+    context "when the funding eligibility step is enabled", feature_funding_eligibility_step: true do
+      let(:provider) { create(:provider, :hei) }
+      let(:trainee) { create(:trainee, :with_start_date, provider:, funding_eligibility:, start_academic_cycle:) }
+
+      context "with an eligible trainee" do
+        let(:funding_eligibility) { :eligible }
+
+        it "renders the funding eligibility as Yes" do
+          expect(rendered_content).to have_css(".funding-eligibility .govuk-summary-list__value", text: "Yes", exact_text: true)
+        end
+
+        it "has a link to change the funding eligibility" do
+          expect(rendered_content).to have_link(href: "/trainees/#{trainee.slug}/funding/funding-eligibility/edit")
+        end
+
+        it "does not render the fund code row" do
+          expect(rendered_content).not_to have_text("Fund code")
+        end
+      end
+
+      context "with a trainee who is not eligible" do
+        let(:funding_eligibility) { :not_eligible }
+
+        it "renders the funding eligibility as No" do
+          expect(rendered_content).to have_css(".funding-eligibility .govuk-summary-list__value", text: "No", exact_text: true)
+        end
+      end
+
+      context "without a funding eligibility" do
+        let(:funding_eligibility) { nil }
+
+        it "renders the funding eligibility row" do
+          expect(rendered_content).to have_css(".funding-eligibility")
+        end
+      end
+
+      context "with a stashed funding eligibility that differs from the saved one" do
+        let(:allocation_subject) { create(:allocation_subject) }
+        let(:subject_specialism) { create(:subject_specialism, allocation_subject:) }
+        let(:funding_method) { create(:funding_method, :bursary, training_route: :provider_led_postgrad, academic_cycle: current_academic_cycle) }
+        let(:trainee) do
+          create(:trainee,
+                 :with_start_date,
+                 training_route: :provider_led_postgrad,
+                 course_subject_one: subject_specialism.name,
+                 course_allocation_subject: allocation_subject,
+                 funding_eligibility: :eligible,
+                 start_academic_cycle: current_academic_cycle)
+        end
+        let(:funding_eligibility_form) do
+          instance_double(Funding::EligibilityForm, fields: nil, funding_eligibility: "not_eligible", valid?: true)
+        end
+
+        before do
+          create(:funding_method_subject, funding_method:, allocation_subject:)
+          allow(Funding::EligibilityForm).to receive(:new).and_return(funding_eligibility_form)
+          render_inline(View.new(data_model: data_model, editable: true))
+        end
+
+        it "does not render the funding method row" do
+          expect(rendered_content).to have_css(".funding-eligibility")
+          expect(rendered_content).not_to have_text("Funding method")
+        end
+      end
+    end
   end
 end
