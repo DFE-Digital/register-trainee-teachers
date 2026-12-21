@@ -8,6 +8,7 @@ features:
   publish_course_details: true
   user_can_have_multiple_organisations: true
   funding: true
+  funding_eligibility_step: true
   routes:
     teach_learn_change: true
   google:
