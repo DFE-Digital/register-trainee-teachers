@@ -143,7 +143,7 @@ module TaskListHelper
     when :funding_active
       {
         task_name: "Funding",
-        path: edit_trainee_funding_training_initiative_path(trainee),
+        path: funding_start_path(trainee),
         confirm_path: trainee_funding_confirm_path(trainee),
         status: ProgressService.call(
           validator: Funding::FormValidator.new(trainee),
@@ -182,5 +182,11 @@ private
 
   def training_partner_and_employing_school_details_title(route)
     I18n.t("components.review_draft.draft.schools.titles.#{route}")
+  end
+
+  def funding_start_path(trainee)
+    return edit_trainee_funding_funding_eligibility_path(trainee) if FeatureService.enabled?(:funding_eligibility_step)
+
+    edit_trainee_funding_training_initiative_path(trainee)
   end
 end
