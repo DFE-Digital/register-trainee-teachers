@@ -23,6 +23,7 @@ RUN apk add --update --no-cache --virtual build-dependencies \
       yarn \
       shared-mime-info \
       'sqlite-libs>=3.54.1-r1' \
+      'glib>=2.88.4-r1' \
       git \
       libc6-compat \
       yaml-dev \
