@@ -1,4 +1,4 @@
-<%= render PageTitle::View.new(text: t("components.page_titles.trainees.show.#{@trainee.apply_application? ? 'apply_draft' : 'draft'}"), has_errors: @trainee.errors.present? || funding_prerequisites_for_display(@trainee).present?) %>
+<%= render PageTitle::View.new(text: t("components.page_titles.trainees.show.#{@trainee.apply_application? ? 'apply_draft' : 'draft'}"), has_errors: @trainee.errors.present? || @funding_prerequisites.present?) %>
 
 <%= content_for(:breadcrumbs) do %>
   <%= render FilteredBackLink::View.new(
@@ -7,7 +7,17 @@
   ) %>
 <% end %>
 
-<%= render "trainees/shared/funding_prerequisites_summary", trainee: @trainee %>
+<% if @funding_prerequisites.present? %>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds-from-desktop">
+      <%= render ErrorSummary::View.new(renderable: true) do %>
+        <% @funding_prerequisites.each do |prerequisite| %>
+          <%= tag.li(govuk_link_to(t("views.forms.funding.prerequisites.#{prerequisite}.summary"), funding_prerequisite_path(@trainee, prerequisite), class: "govuk-error-summary__link")) %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
 
 <%= render "recheck_banner", trainee: @trainee %>
 

@@ -30,14 +30,14 @@ describe FundingManager do
       end
 
       it "needs a degree when there isn't one" do
-        expect(prerequisites).to eq([:degree_missing])
+        expect(prerequisites).to eq([:degree])
       end
 
       it "needs the Degree section completed when a degree exists but the section isn't complete" do
         add_degree
         trainee.update!(progress: Progress.new(degrees: false))
 
-        expect(prerequisites).to eq([:degree_incomplete])
+        expect(prerequisites).to eq([:degree])
       end
 
       it "needs nothing once a degree with a subject is added and the Degree section is complete" do
@@ -75,13 +75,13 @@ describe FundingManager do
       end
 
       it "needs the employing school when there isn't one" do
-        expect(prerequisites).to eq([:employing_school_missing])
+        expect(prerequisites).to eq([:employing_school])
       end
 
       it "needs it when the employing school is not applicable" do
         trainee.update!(employing_school_not_applicable: true)
 
-        expect(prerequisites).to eq([:employing_school_not_applicable])
+        expect(prerequisites).to eq([:employing_school])
       end
 
       it "needs nothing once the employing school is recorded" do
@@ -100,7 +100,7 @@ describe FundingManager do
       end
 
       it "needs the degree first, then the employing school" do
-        expect(prerequisites).to eq(%i[degree_missing employing_school_missing])
+        expect(prerequisites).to eq(%i[degree employing_school])
       end
     end
 
@@ -121,26 +121,6 @@ describe FundingManager do
       it "needs nothing" do
         expect(prerequisites).to eq([])
       end
-    end
-  end
-
-  describe "#funding_prerequisite_message_key" do
-    let(:route) { TRAINING_ROUTE_ENUMS[:pg_teaching_apprenticeship] }
-
-    before do
-      add_funding(degree_relevance: :relevant, funding_type: FUNDING_TYPE_ENUMS[:grant])
-      add_funding(school_disadvantage: :disadvantaged, funding_type: FUNDING_TYPE_ENUMS[:grant])
-    end
-
-    it "is :both when degree and employing school are both outstanding" do
-      expect(funding_manager.funding_prerequisite_message_key).to eq(:both)
-    end
-
-    it "is the single reason when only one is outstanding" do
-      add_degree
-      trainee.update!(progress: Progress.new(degrees: true))
-
-      expect(described_class.new(trainee.reload).funding_prerequisite_message_key).to eq(:employing_school_missing)
     end
   end
 end

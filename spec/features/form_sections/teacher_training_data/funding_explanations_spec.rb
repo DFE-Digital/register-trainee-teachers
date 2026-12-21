@@ -67,7 +67,7 @@ private
     create(:subject_specialism, allocation_subject: mathematics, name: CourseSubjects::MATHEMATICS)
     given_a_trainee_exists(route, :with_valid_itt_start_date, course_subject_one: CourseSubjects::MATHEMATICS,
                                                               funding_eligibility: :eligible,
-                                                              progress: Progress.new(course_details: true))
+                                                              progress: Progress.new(course_details: true, degrees: true))
     trainee.update!(course_allocation_subject: mathematics, start_academic_cycle: cycle, employing_school: school)
     trainee.degrees.destroy_all
     create(:relevant_degree_subject, academic_cycle: cycle, allocation_subject: mathematics, hecos_code: mathematics_degree.hecos_code)

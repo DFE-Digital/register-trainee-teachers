@@ -183,7 +183,7 @@ module Funding
               FundingManager,
               applicable_available_funding: :grant_and_tiered_bursary,
               can_apply_for_funding_type?: true,
-              funding_prerequisite_message: nil,
+              funding_prerequisites: [],
             )
           end
           let(:funding_method) { create(:funding_method, :bursary, training_route: :provider_led_postgrad) }
@@ -227,11 +227,11 @@ module Funding
         end
       end
 
-      it "is invalid with the BA degree-missing message" do
+      it "is invalid with the degree prerequisite message" do
         subject.valid?
 
         expect(subject.errors[:base]).to include(
-          I18n.t("views.forms.funding.prerequisites.degree_missing"),
+          I18n.t("views.forms.funding.prerequisites.degree.summary"),
         )
       end
 
@@ -262,7 +262,7 @@ module Funding
       context "with invalid TrainingInitiativesForm and Bursary form" do
         before do
           allow(FundingManager).to receive(:new).with(trainee).and_return(
-            double(can_apply_for_bursary?: true, applicable_available_funding: :bursary, funding_prerequisite_message: nil),
+            double(can_apply_for_bursary?: true, applicable_available_funding: :bursary, funding_prerequisites: []),
           )
         end
 

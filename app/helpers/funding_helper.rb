@@ -5,12 +5,30 @@ module FundingHelper
     Funding::AvailableTrainingInitiativesService.call(academic_cycle: trainee.start_academic_cycle).sort
   end
 
+  # :funding_inactive until course details are done, :funding_blocked while the
+  # degree / employing school the funding depends on isn't ready (drafts only).
   def funding_options(trainee)
-    can_start_funding_section?(trainee) ? :funding_active : :funding_inactive
+    return :funding_inactive unless can_start_funding_section?(trainee)
+    return :funding_blocked if trainee.draft? && funding_prerequisites(trainee).any?
+
+    :funding_active
   end
 
   def can_start_funding_section?(trainee)
     trainee.progress.course_details && trainee.start_academic_cycle.present?
+  end
+
+  # :degree and/or :employing_school still to complete before Funding can start.
+  def funding_prerequisites(trainee)
+    FundingManager.new(trainee).funding_prerequisites
+  end
+
+  # Hint under the locked Funding row: the first outstanding prerequisite.
+  def funding_prerequisite_hint(trainee)
+    prerequisite = funding_prerequisites(trainee).first
+    return if prerequisite.blank?
+
+    I18n.t("views.forms.funding.prerequisites.#{prerequisite}.task")
   end
 
   # Soft recheck reasons still outstanding (employing school), or nil.
@@ -32,13 +50,6 @@ module FundingHelper
     ].any? { |choice| !choice.nil? }
 
     trainee.progress.funding_removed_reason
-  end
-
-  # Reasons to show on the draft / funding confirm when Funding can’t be completed yet.
-  def funding_prerequisites_for_display(trainee)
-    return [] unless can_start_funding_section?(trainee)
-
-    FundingManager.new(trainee).funding_prerequisites
   end
 
   def funding_prerequisite_path(trainee, detail)

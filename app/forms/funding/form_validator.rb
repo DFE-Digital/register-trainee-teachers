@@ -57,11 +57,11 @@ module Funding
       errors.add(:training_initiative, :blank) unless training_initiatives_form.valid?
     end
 
+    # Backstop: the funding pages are locked until these are done.
     def validate_funding_prerequisites
-      message = funding_manager.funding_prerequisite_message
-      return if message.blank?
-
-      errors.add(:base, message)
+      funding_manager.funding_prerequisites.each do |prerequisite|
+        errors.add(:base, I18n.t("views.forms.funding.prerequisites.#{prerequisite}.summary"))
+      end
     end
 
     def bursary_form_fields
