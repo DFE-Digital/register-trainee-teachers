@@ -325,4 +325,151 @@ describe FundingManager do
       end
     end
   end
+
+  describe "#eligible_for_funding?" do
+    subject { funding_manager.eligible_for_funding? }
+
+    context "when the funding eligibility step is disabled", feature_funding_eligibility_step: false do
+      let(:trainee) { create(:trainee, funding_eligibility: "not_eligible") }
+
+      it { is_expected.to be true }
+    end
+
+    context "when the funding eligibility step is enabled", feature_funding_eligibility_step: true do
+      context "with an eligible trainee" do
+        let(:trainee) { create(:trainee, funding_eligibility: "eligible") }
+
+        it { is_expected.to be true }
+      end
+
+      context "without a funding eligibility" do
+        let(:trainee) { create(:trainee, funding_eligibility: nil) }
+
+        it { is_expected.to be true }
+      end
+
+      context "with a trainee who is not eligible" do
+        let(:specialism) { create(:subject_specialism, allocation_subject:) }
+        let!(:academic_cycle) { AcademicCycle.for_year(cycle_year) || create(:academic_cycle, cycle_year:) }
+        let(:trainee) do
+          create(:trainee,
+                 :with_study_mode_and_course_dates,
+                 :with_course_allocation_subject,
+                 course_subject_one: specialism.name,
+                 itt_start_date: Date.new(cycle_year, 9, 1),
+                 itt_end_date: Date.new(cycle_year + 1, 6, 30),
+                 funding_eligibility: "not_eligible")
+        end
+
+        context "with a subject outside the fund code exception" do
+          let(:cycle_year) { 2026 }
+          let(:allocation_subject) { create(:allocation_subject) }
+
+          it { is_expected.to be false }
+        end
+
+        context "with a fund code exception subject starting in 2025" do
+          let(:cycle_year) { 2025 }
+          let(:allocation_subject) { create(:allocation_subject, name: AllocationSubjects::PHYSICS) }
+
+          it { is_expected.to be true }
+        end
+
+        context "with a fund code exception subject starting in 2026" do
+          let(:cycle_year) { 2026 }
+          let(:allocation_subject) { create(:allocation_subject, name: AllocationSubjects::PHYSICS) }
+
+          it { is_expected.to be true }
+        end
+
+        context "with a fund code exception subject starting outside 2025 and 2026" do
+          let(:cycle_year) { 2024 }
+          let(:allocation_subject) { create(:allocation_subject, name: AllocationSubjects::PHYSICS) }
+
+          it { is_expected.to be false }
+        end
+      end
+    end
+  end
+
+  context "when the funding eligibility step is enabled", feature_funding_eligibility_step: true do
+    shared_context "trainee not eligible with funded subject" do
+      let(:training_route) { :provider_led_postgrad }
+      let(:specialism) { create(:subject_specialism) }
+      let(:allocation_subject) { specialism.allocation_subject }
+      let(:funding_method) { create(:funding_method, funding_type, training_route: training_route, amount: 24_000) }
+      let(:funding_type) { :bursary }
+      let(:trainee) do
+        create(:trainee,
+               :with_study_mode_and_course_dates,
+               :with_course_allocation_subject,
+               course_subject_one: specialism.name,
+               training_route: training_route,
+               funding_eligibility: "not_eligible")
+      end
+
+      before do
+        create(:funding_method_subject, funding_method:, allocation_subject:)
+      end
+    end
+
+    describe "#can_apply_for_bursary?" do
+      subject { funding_manager.can_apply_for_bursary? }
+
+      context "with a trainee who is not eligible" do
+        include_context "trainee not eligible with funded subject"
+
+        it { is_expected.to be false }
+      end
+    end
+
+    describe "#can_apply_for_tiered_bursary?" do
+      subject { funding_manager.can_apply_for_tiered_bursary? }
+
+      context "with a trainee who is not eligible" do
+        let(:trainee) do
+          create(:trainee,
+                 :with_study_mode_and_course_dates,
+                 training_route: :early_years_postgrad,
+                 funding_eligibility: "not_eligible")
+        end
+
+        it { is_expected.to be false }
+      end
+    end
+
+    describe "#can_apply_for_funding_type?" do
+      subject { funding_manager.can_apply_for_funding_type? }
+
+      context "with a trainee who is not eligible" do
+        include_context "trainee not eligible with funded subject"
+
+        it { is_expected.to be false }
+      end
+    end
+
+    describe "#can_apply_for_scholarship?" do
+      subject { funding_manager.can_apply_for_scholarship? }
+
+      context "with a trainee who is not eligible" do
+        include_context "trainee not eligible with funded subject"
+
+        let(:funding_type) { :scholarship }
+
+        it { is_expected.to be false }
+      end
+    end
+
+    describe "#can_apply_for_grant?" do
+      subject { funding_manager.can_apply_for_grant? }
+
+      context "with a trainee who is not eligible" do
+        include_context "trainee not eligible with funded subject"
+
+        let(:funding_type) { :grant }
+
+        it { is_expected.to be false }
+      end
+    end
+  end
 end
