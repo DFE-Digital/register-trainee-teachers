@@ -55,7 +55,7 @@ module Funding
           it "returns an error for the funding_eligibility key" do
             subject.valid?
 
-            expect(subject.errors[:funding_eligibility]).to be_present
+            expect(subject.errors[:funding_eligibility]).to include("Select the funding eligibility for this trainee")
           end
         end
 

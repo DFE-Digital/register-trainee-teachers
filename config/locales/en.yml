@@ -1042,8 +1042,35 @@ en:
           teacher_degree_apprenticeship: teaching apprenticeship
       funding:
         funding_eligibilities:
-          title: Is this trainee eligible for funding?
-          description_html: We need to record whether this trainee is eligible for funding, based on student finance criteria.<br><br>You must provide funding eligibility information for every trainee.
+          bursary_scholarship:
+            question: Has the trainee been approved for UK Student Finance?
+            hint: This determines whether the trainee can be considered for a bursary or scholarship.
+            description_html: >-
+              Bursaries and scholarships are available to trainees on tuition-fee-based teacher training courses in England that lead to the award of qualified teacher status (QTS).
+            student_finance_html: >-
+              Trainees are only eligible for a bursary or scholarship if they <a class="govuk-link" href="https://www.gov.uk/student-finance/who-qualifies">qualify for student finance criteria</a>.
+            student_finance_offer_exception_html: >-
+              Trainees are only eligible for a bursary or scholarship if they <a class="govuk-link" href="https://www.gov.uk/student-finance/who-qualifies">qualify for student finance criteria</a>, unless they received an offer for a languages or physics course before 5pm on 7 May 2026.
+            guidance_intro: "For information about how to determine if a trainee qualifies for bursary or scholarship funding, refer to the guidance:"
+            guidance_link_text: "Funding: initial teacher training (ITT), academic year %{academic_year}"
+          grant:
+            question: Is the trainee eligible for grant funding?
+            description_html: >-
+              We give grants to ITT providers to contribute to the trainee’s salary and training costs. This applies to trainees on salaried and apprenticeship routes (%{academic_year} academic year).
+            guidance_intro: "For information about grant eligibility for salaried routes, including employment contract requirements, refer to the guidance:"
+            guidance_link_text: "Funding: initial teacher training (ITT), academic year %{academic_year}"
+          training_bursary:
+            question: Is the trainee eligible for a training bursary?
+            description_html: >-
+              The trainee may be eligible for a training bursary, depending on the level of degree they already hold. We pay this bursary to EYITT providers, who forward it to trainees.
+            guidance_intro: "For information about training bursary eligibility and tier determination for Early Years Postgraduate routes, refer to the guidance:"
+            guidance_link_text: "Early years initial teacher training: %{academic_year} funding guidance"
+          training_grant:
+            question: Is the trainee eligible for a training grant?
+            description_html: >-
+              Early years ITT (EYITT) providers will receive training grant funding to cover course fees.
+            guidance_intro: "For information about grant eligibility for Early Years Salaried routes, refer to the guidance:"
+            guidance_link_text: "Early years initial teacher training: %{academic_year} funding guidance"
         training_initiatives:
           title: Is the trainee on any of these training initiatives?
           title_two: Is the trainee on either of these training initiatives?
@@ -1872,6 +1899,7 @@ en:
           attributes:
             funding_eligibility:
               blank: Select the funding eligibility for this trainee
+              inclusion: Select the funding eligibility for this trainee
         funding/training_initiatives_form:
           attributes:
             training_initiative:
@@ -2117,6 +2145,8 @@ en:
               blank: Enter a partner unique reference number (URN), name or postcode
         funding/form_validator:
           attributes:
+            funding_eligibility:
+              blank: Select the funding eligibility for this trainee
             training_initiative:
               blank: Select if the trainee is on a training initiative
             applying_for_grant:
