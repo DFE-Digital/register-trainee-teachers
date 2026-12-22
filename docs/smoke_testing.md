@@ -3,12 +3,12 @@
 ## Overview
 Login smoke testing is defined in [spec/smoke/login_spec.rb](../spec/smoke/login_spec.rb). This document provides guidance on running the smoke tests on external environments, such as [staging](http://staging.register-trainee-teachers.service.gov.uk/) or [production](http://register-trainee-teachers.service.gov.uk/).
 
-The test technically runs against all environments but exits immediately unless `dfe-sign-in` is enabled for that environment. Login is also skipped on staging while the pre-prod DfE Sign-in smoke account still needs the MFA account upgrade. The `/healthcheck` smoke spec still runs on staging.
+The test technically runs against all environments but exits immediately unless `dfe-sign-in` is enabled for that environment. Login is also skipped on DfE Sign-in environments while MFA blocks the smoke account: staging and pen still need the pre-prod account upgrade, and production, sandbox, and productiondata require MFA. The `/healthcheck` smoke spec still runs where workers are expected. Productiondata is skipped because its workers are scaled to 0.
 
 ```ruby
 before do
   skip "DfE sign-in not enabled" if Settings.features.sign_in_method != "dfe-sign-in"
-  skip "DfE Sign-in MFA account upgrade required on staging" if Settings.environment.name == "staging"
+  skip "DfE Sign-in MFA blocks login smoke" if ENV.fetch("RAILS_ENV", nil).in?(%w[staging pen production sandbox productiondata])
 end
 ```
 

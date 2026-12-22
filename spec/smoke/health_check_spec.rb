@@ -3,6 +3,10 @@
 require "spec_helper_smoke"
 
 describe "system health check spec", smoke: true do
+  before do
+    skip "workers are scaled to 0 on productiondata" if ENV.fetch("RAILS_ENV", nil) == "productiondata"
+  end
+
   describe "GET /healthcheck" do
     let(:endpoint) { "#{Settings.base_url}/healthcheck" }
 

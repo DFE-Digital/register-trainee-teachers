@@ -139,7 +139,7 @@ runs:
       run: kubectl -n ${{ env.namespace }} exec deployment/register-${APP_NAME} -- /bin/sh -c "cd /app && bundle exec rails db:seed example_data:generate"
 
     - name: Run Smoke Tests for ${{ inputs.environment }}
-      if: ${{ !contains(fromJSON('["sandbox", "productiondata", "production"]'), inputs.environment) }}
+      if: inputs.environment != 'productiondata'
       uses: ./.github/actions/smoke-test/
       with:
         environment: ${{ inputs.environment }}
