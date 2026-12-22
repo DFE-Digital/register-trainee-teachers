@@ -35,7 +35,7 @@ private
 
   def expected_worker_replicas
     rails_env = ENV.fetch("RAILS_ENV", nil)
-    return if rails_env.nil? || rails_env.empty?
+    return if rails_env.blank?
 
     tfvars_path = File.expand_path("../../terraform/aks/workspace-variables/#{rails_env}.tfvars.json", __dir__)
     return unless File.exist?(tfvars_path)
