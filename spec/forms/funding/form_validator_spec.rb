@@ -50,12 +50,22 @@ module Funding
         end
 
         context "without a funding eligibility" do
-          let(:trainee) { build(:trainee, funding_eligibility: nil) }
+          let(:trainee) { build(:trainee, :provider_led_postgrad, funding_eligibility: nil) }
 
           it "returns an error for the funding_eligibility key" do
             subject.valid?
 
             expect(subject.errors[:funding_eligibility]).to include("Select the funding eligibility for this trainee")
+          end
+        end
+
+        context "without a funding eligibility on a route with no funding" do
+          let(:trainee) { build(:trainee, :assessment_only, funding_eligibility: nil) }
+
+          it "does not return an error for the funding_eligibility key" do
+            subject.valid?
+
+            expect(subject.errors[:funding_eligibility]).to be_empty
           end
         end
 
@@ -264,9 +274,15 @@ module Funding
 
       context "when the funding eligibility step is enabled", feature_funding_eligibility_step: true do
         context "without a funding eligibility" do
-          let(:trainee) { build(:trainee, :with_funding, applying_for_bursary: false, funding_eligibility: nil) }
+          let(:trainee) { build(:trainee, :provider_led_postgrad, :with_funding, applying_for_bursary: false, funding_eligibility: nil) }
 
           it { is_expected.to eq([[:funding_eligibility]]) }
+        end
+
+        context "without a funding eligibility on a route with no funding" do
+          let(:trainee) { build(:trainee, :assessment_only, :with_funding, applying_for_bursary: false, funding_eligibility: nil) }
+
+          it { is_expected.to eq([[]]) }
         end
       end
     end

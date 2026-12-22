@@ -13,7 +13,7 @@ module Funding
     delegate :training_initiative, to: :training_initiatives_form
     delegate :funding_eligibility, to: :funding_eligibility_form
 
-    validate :validate_funding_eligibility, if: :funding_eligibility_step?
+    validate :validate_funding_eligibility, if: :eligibility_question?
     validate :validate_training_initiative
     validate :validate_funding, if: -> { funding_manager.can_apply_for_funding_type? }
 
@@ -45,7 +45,7 @@ module Funding
 
     def funding_forms
       [
-        (funding_eligibility_form if funding_eligibility_step?),
+        (funding_eligibility_form if eligibility_question?),
         training_initiatives_form,
         (bursary_form if funding_manager.can_apply_for_bursary? || funding_manager.can_apply_for_grant?),
       ].compact
@@ -68,6 +68,10 @@ module Funding
 
     def funding_eligibility_step?
       FeatureService.enabled?(:funding_eligibility_step)
+    end
+
+    def eligibility_question?
+      funding_eligibility_step? && !funding_manager.no_funding?
     end
 
     def funding_eligibility_form_fields

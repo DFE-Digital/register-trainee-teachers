@@ -44,11 +44,11 @@ describe MissingDataBannerView do
       end
 
       context "funding_eligibility", feature_funding_eligibility_step: true do
-        let(:field) { :funding_eligibility }
+        let(:trainee) { create(:trainee, :completed, :provider_led_postgrad, :with_employing_school, :itt_start_date_in_the_past, funding_eligibility: nil) }
         let(:expected_path) { edit_trainee_funding_funding_eligibility_path(trainee) }
 
         it "returns the link to the form containing the missing data" do
-          expect(subject).to include(expected_html)
+          expect(subject).to include(%(<a class="govuk-link" href="#{expected_path}">Funding eligibility</a>))
         end
       end
 

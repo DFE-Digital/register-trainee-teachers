@@ -51,6 +51,27 @@ feature "edit funding eligibility" do
         then_i_see_the_grant_question
       end
 
+      scenario "a route with no funding" do
+        given_a_trainee_exists(
+          :assessment_only,
+          :with_valid_itt_start_date,
+          progress: Progress.new(course_details: true),
+        )
+        when_i_visit_the_funding_eligibility_page
+        then_i_see_there_is_no_funding_for_the_route
+        and_i_am_not_asked_the_question
+
+        when_i_click_continue
+        then_i_am_on_the_training_initiative_page
+      end
+
+      scenario "a subject with no funding" do
+        given_a_trainee_on_a_subject_with_no_funding_exists
+        when_i_visit_the_funding_eligibility_page
+        then_i_see_there_is_no_funding_for_the_subject
+        and_i_am_not_asked_the_question
+      end
+
       scenario "changing eligibility to not eligible removes the funding method from the confirm page" do
         given_a_draft_trainee_applying_for_scholarship_exists
 
@@ -153,6 +174,40 @@ private
 
   def and_i_see_the_funding_guidance_link
     expect(page).to have_link("Funding: initial teacher training (ITT), academic year #{trainee.start_academic_cycle.label} (opens in new tab)")
+  end
+
+  def then_i_see_there_is_no_funding_for_the_route
+    expect(funding_eligibility_page).to be_displayed(id: trainee.slug)
+    expect(page).to have_text(
+      "There is no bursary, scholarship or grant funding available on the Assessment only route for the academic year #{trainee.start_academic_cycle.label}.",
+    )
+  end
+
+  def then_i_see_there_is_no_funding_for_the_subject
+    expect(funding_eligibility_page).to be_displayed(id: trainee.slug)
+    expect(page).to have_text(
+      "There is no bursary, scholarship or grant funding available for #{trainee.course_allocation_subject.name} on the Primary and secondary (postgraduate) route for the academic year #{trainee.start_academic_cycle.label}.",
+    )
+  end
+
+  def and_i_am_not_asked_the_question
+    expect(page).not_to have_field(type: "radio")
+  end
+
+  def when_i_click_continue
+    click_on("Continue")
+  end
+
+  def given_a_trainee_on_a_subject_with_no_funding_exists
+    allocation_subject = create(:allocation_subject)
+    specialism = create(:subject_specialism, allocation_subject:)
+    given_a_trainee_exists(
+      :provider_led_postgrad,
+      :with_valid_itt_start_date,
+      course_subject_one: specialism.name,
+      course_allocation_subject: allocation_subject,
+      progress: Progress.new(course_details: true),
+    )
   end
 
   def then_i_see_the_grant_question

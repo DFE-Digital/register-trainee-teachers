@@ -484,7 +484,7 @@ describe FundingManager do
       it { is_expected.to be(:bursary_scholarship) }
     end
 
-    %i[school_direct_salaried pg_teaching_apprenticeship teacher_degree_apprenticeship].each do |route|
+    %i[school_direct_salaried pg_teaching_apprenticeship].each do |route|
       context "with the #{route} route" do
         let(:training_route) { route }
 
@@ -502,6 +502,92 @@ describe FundingManager do
       let(:training_route) { :early_years_salaried }
 
       it { is_expected.to be(:training_grant) }
+    end
+
+    %i[assessment_only iqts hpitt_postgrad].each do |route|
+      context "with the #{route} route" do
+        let(:training_route) { route }
+
+        it { is_expected.to be(:no_funding) }
+      end
+    end
+
+    %i[early_years_assessment_only early_years_undergrad].each do |route|
+      context "with the #{route} route" do
+        let(:training_route) { route }
+
+        it { is_expected.to be(:no_funding_early_years) }
+      end
+    end
+
+    context "with a subject" do
+      let(:allocation_subject) { create(:allocation_subject) }
+      let(:specialism) { create(:subject_specialism, allocation_subject:) }
+      let(:trainee) do
+        create(:trainee,
+               :with_study_mode_and_course_dates,
+               training_route: training_route,
+               course_subject_one: specialism.name,
+               course_allocation_subject: allocation_subject)
+      end
+
+      context "with no funding for the subject" do
+        let(:training_route) { :provider_led_postgrad }
+
+        it { is_expected.to be(:no_funding_subject) }
+      end
+
+      context "with funding for the subject" do
+        let(:training_route) { :provider_led_postgrad }
+
+        before do
+          funding_method = create(:funding_method, training_route: training_route, academic_cycle: trainee.start_academic_cycle)
+          create(:funding_method_subject, funding_method:, allocation_subject:)
+        end
+
+        it { is_expected.to be(:bursary_scholarship) }
+      end
+
+      context "with the teacher degree apprenticeship route" do
+        let(:training_route) { :teacher_degree_apprenticeship }
+
+        context "with funding for the subject" do
+          before do
+            funding_method = create(:funding_method, :grant, training_route: training_route, academic_cycle: trainee.start_academic_cycle)
+            create(:funding_method_subject, funding_method:, allocation_subject:)
+          end
+
+          it { is_expected.to be(:grant) }
+        end
+
+        context "without funding for the subject" do
+          it { is_expected.to be(:no_funding_subject) }
+        end
+      end
+    end
+
+    context "with the teacher degree apprenticeship route without a subject" do
+      let(:training_route) { :teacher_degree_apprenticeship }
+
+      it { is_expected.to be(:no_funding) }
+    end
+  end
+
+  describe "#no_funding?" do
+    subject { funding_manager.no_funding? }
+
+    let(:trainee) { create(:trainee, training_route:) }
+
+    context "with a route that has no funding" do
+      let(:training_route) { :assessment_only }
+
+      it { is_expected.to be true }
+    end
+
+    context "with a route that has funding" do
+      let(:training_route) { :provider_led_postgrad }
+
+      it { is_expected.to be false }
     end
   end
 
