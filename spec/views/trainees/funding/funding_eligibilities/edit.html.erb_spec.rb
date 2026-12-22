@@ -7,11 +7,14 @@ describe "trainees/funding/funding_eligibilities/edit", feature_funding_eligibil
   let(:trainee) { create(:trainee, :provider_led_postgrad) }
   let(:year) { trainee.start_academic_cycle.label }
   let(:offer_exception_subject) { false }
+  let(:no_funding) { false }
   let(:funding_manager) do
     instance_double(
       FundingManager,
       eligibility_content_key: content_key,
       offer_exception_subject?: offer_exception_subject,
+      no_funding?: no_funding,
+      allocation_subject_name: "Drama",
       funding_guidance_url: "https://www.gov.uk/funding-guidance",
     )
   end
@@ -60,6 +63,19 @@ describe "trainees/funding/funding_eligibilities/edit", feature_funding_eligibil
     it "asks the training bursary question" do
       expect(rendered).to have_text("Is the trainee eligible for a training bursary?")
       expect(rendered).to have_link("Early years initial teacher training: #{year} funding guidance (opens in new tab)")
+    end
+  end
+
+  context "when the trainee is on an early years route with no funding" do
+    let(:trainee) { create(:trainee, :early_years_undergrad) }
+    let(:content_key) { :no_funding_early_years }
+    let(:no_funding) { true }
+
+    it "shows the early years no-funding information with a way to continue" do
+      expect(rendered).to have_text("There is no training bursary or training grant available on the Early years undergraduate route for the academic year #{year}.")
+      expect(rendered).to have_link("itt.funding@education.gov.uk", href: "mailto:itt.funding@education.gov.uk")
+      expect(rendered).to have_link("Continue", href: "/trainees/#{trainee.slug}/funding/training-initiative/edit")
+      expect(rendered).not_to have_field(type: "radio")
     end
   end
 

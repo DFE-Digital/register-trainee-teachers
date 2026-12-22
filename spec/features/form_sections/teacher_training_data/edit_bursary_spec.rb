@@ -90,7 +90,25 @@ feature "edit bursary" do
     end
   end
 
+  context "when the trainee has no funding for their route" do
+    scenario "redirects to confirmation with the funding eligibility step enabled", feature_funding_eligibility_step: true do
+      given_an_assessment_only_trainee_exists
+      when_i_visit_the_bursary_page
+      then_i_am_redirected_to_the_funding_confirmation_page
+    end
+
+    scenario "renders the bursary page with the funding eligibility step disabled", feature_funding_eligibility_step: false do
+      given_an_assessment_only_trainee_exists
+      when_i_visit_the_bursary_page
+      then_i_see_the_bursary_page
+    end
+  end
+
 private
+
+  def given_an_assessment_only_trainee_exists
+    given_a_trainee_exists(:assessment_only, :with_valid_itt_start_date)
+  end
 
   def given_a_not_eligible_trainee_exists
     given_a_trainee_exists(

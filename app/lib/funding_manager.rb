@@ -10,8 +10,20 @@ class FundingManager
   GRANT_ROUTES = TRAINING_ROUTE_ENUMS.values_at(
     :school_direct_salaried,
     :pg_teaching_apprenticeship,
-    :teacher_degree_apprenticeship,
   ).freeze
+
+  NON_EARLY_YEARS_NO_FUNDING_ROUTES = TRAINING_ROUTE_ENUMS.values_at(
+    :assessment_only,
+    :iqts,
+    :hpitt_postgrad,
+  ).freeze
+
+  EARLY_YEARS_NO_FUNDING_ROUTES = TRAINING_ROUTE_ENUMS.values_at(
+    :early_years_assessment_only,
+    :early_years_undergrad,
+  ).freeze
+
+  NO_FUNDING_CONTENT_KEYS = %i[no_funding no_funding_early_years no_funding_subject].freeze
 
   def initialize(trainee, funding_eligibility: nil)
     @trainee = trainee
@@ -80,8 +92,16 @@ class FundingManager
   def eligibility_content_key
     return :training_bursary if trainee.early_years_postgrad?
     return :training_grant if trainee.early_years_salaried?
+    return :no_funding if NON_EARLY_YEARS_NO_FUNDING_ROUTES.include?(training_route)
+    return :no_funding_early_years if EARLY_YEARS_NO_FUNDING_ROUTES.include?(training_route)
+    return teacher_degree_apprenticeship_content_key if training_route == TRAINING_ROUTE_ENUMS[:teacher_degree_apprenticeship]
+    return :no_funding_subject if allocation_subject && academic_cycle && !funding_for_subject?
 
     GRANT_ROUTES.include?(training_route) ? :grant : :bursary_scholarship
+  end
+
+  def no_funding?
+    NO_FUNDING_CONTENT_KEYS.include?(eligibility_content_key)
   end
 
   def offer_exception_subject?
@@ -119,6 +139,17 @@ private
 
   def available_bursary_amount
     available_amount(:bursary)
+  end
+
+  def funding_for_subject?
+    available_amount(:bursary).present? || available_amount(:scholarship).present? || available_amount(:grant).present?
+  end
+
+  def teacher_degree_apprenticeship_content_key
+    return :grant if funding_for_subject?
+    return :no_funding_subject if allocation_subject
+
+    :no_funding
   end
 
   def available_amount(funding_type)
