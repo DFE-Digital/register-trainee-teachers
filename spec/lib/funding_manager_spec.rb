@@ -472,4 +472,61 @@ describe FundingManager do
       end
     end
   end
+
+  describe "#eligibility_content_key" do
+    subject { funding_manager.eligibility_content_key }
+
+    let(:trainee) { create(:trainee, training_route:) }
+
+    context "with a bursary or scholarship route" do
+      let(:training_route) { :provider_led_postgrad }
+
+      it { is_expected.to be(:bursary_scholarship) }
+    end
+
+    %i[school_direct_salaried pg_teaching_apprenticeship teacher_degree_apprenticeship].each do |route|
+      context "with the #{route} route" do
+        let(:training_route) { route }
+
+        it { is_expected.to be(:grant) }
+      end
+    end
+
+    context "with the early years postgrad route" do
+      let(:training_route) { :early_years_postgrad }
+
+      it { is_expected.to be(:training_bursary) }
+    end
+
+    context "with the early years salaried route" do
+      let(:training_route) { :early_years_salaried }
+
+      it { is_expected.to be(:training_grant) }
+    end
+  end
+
+  describe "#offer_exception_subject?" do
+    subject { funding_manager.offer_exception_subject? }
+
+    let(:specialism) { create(:subject_specialism, allocation_subject:) }
+    let!(:academic_cycle) { AcademicCycle.for_year(FundCodeException::START_YEARS.last) || create(:academic_cycle, cycle_year: FundCodeException::START_YEARS.last) }
+    let(:trainee) do
+      create(:trainee,
+             :with_course_allocation_subject,
+             course_subject_one: specialism.name,
+             itt_start_date: academic_cycle.start_date)
+    end
+
+    context "with a fund code exception subject" do
+      let(:allocation_subject) { create(:allocation_subject, name: AllocationSubjects::PHYSICS) }
+
+      it { is_expected.to be true }
+    end
+
+    context "with any other subject" do
+      let(:allocation_subject) { create(:allocation_subject) }
+
+      it { is_expected.to be false }
+    end
+  end
 end

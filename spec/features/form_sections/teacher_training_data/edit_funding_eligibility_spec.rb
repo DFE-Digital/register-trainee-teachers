@@ -19,6 +19,7 @@ feature "edit funding eligibility" do
         and_i_see_the_heading
         and_i_see_the_description
         and_i_see_the_question
+        and_i_see_the_funding_guidance_link
 
         when_i_submit_the_form
         then_i_see_error_messages
@@ -38,6 +39,16 @@ feature "edit funding eligibility" do
         when_i_click_the_funding_section
         then_i_see_the_funding_eligibility_page
         and_eligible_is_selected
+      end
+
+      scenario "the question on a grant route" do
+        given_a_trainee_exists(
+          :school_direct_salaried,
+          :with_valid_itt_start_date,
+          progress: Progress.new(course_details: true),
+        )
+        when_i_visit_the_funding_eligibility_page
+        then_i_see_the_grant_question
       end
 
       scenario "changing eligibility to not eligible removes the funding method from the confirm page" do
@@ -131,11 +142,23 @@ private
   end
 
   def and_i_see_the_description
-    expect(page).to have_text("We need to record whether this trainee is eligible for funding, based on student finance criteria.You must provide funding eligibility information for every trainee.")
+    expect(page).to have_text("Bursaries and scholarships are available to trainees on tuition-fee-based teacher training courses in England that lead to the award of qualified teacher status (QTS).")
+    expect(page).to have_link("qualify for student finance criteria", href: "https://www.gov.uk/student-finance/who-qualifies")
   end
 
   def and_i_see_the_question
-    expect(page).to have_text("Is this trainee eligible for funding?")
+    expect(page).to have_text("Has the trainee been approved for UK Student Finance?")
+    expect(page).to have_text("This determines whether the trainee can be considered for a bursary or scholarship.")
+  end
+
+  def and_i_see_the_funding_guidance_link
+    expect(page).to have_link("Funding: initial teacher training (ITT), academic year #{trainee.start_academic_cycle.label} (opens in new tab)")
+  end
+
+  def then_i_see_the_grant_question
+    expect(funding_eligibility_page).to be_displayed(id: trainee.slug)
+    expect(page).to have_text("Is the trainee eligible for grant funding?")
+    expect(page).to have_text("We give grants to ITT providers to contribute to the trainee’s salary and training costs.")
   end
 
   def when_i_submit_the_form

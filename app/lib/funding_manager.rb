@@ -7,6 +7,12 @@ class FundingManager
     tier_three: 2_000,
   }.with_indifferent_access.freeze
 
+  GRANT_ROUTES = TRAINING_ROUTE_ENUMS.values_at(
+    :school_direct_salaried,
+    :pg_teaching_apprenticeship,
+    :teacher_degree_apprenticeship,
+  ).freeze
+
   def initialize(trainee, funding_eligibility: nil)
     @trainee = trainee
     @funding_eligibility = funding_eligibility || trainee.funding_eligibility
@@ -68,6 +74,17 @@ class FundingManager
     # legacy and in-flight trainees who haven't answered the question yet.
     return true if funding_eligibility != FUNDING_ELIGIBILITIES[:not_eligible]
 
+    FundCodeException.applies_to?(allocation_subject:, academic_cycle:)
+  end
+
+  def eligibility_content_key
+    return :training_bursary if trainee.early_years_postgrad?
+    return :training_grant if trainee.early_years_salaried?
+
+    GRANT_ROUTES.include?(training_route) ? :grant : :bursary_scholarship
+  end
+
+  def offer_exception_subject?
     FundCodeException.applies_to?(allocation_subject:, academic_cycle:)
   end
 

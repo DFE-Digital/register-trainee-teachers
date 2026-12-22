@@ -17,6 +17,16 @@ module Funding
     describe "validations" do
       it { is_expected.to validate_presence_of(:funding_eligibility) }
       it { is_expected.to validate_inclusion_of(:funding_eligibility).in_array(FUNDING_ELIGIBILITIES.values) }
+
+      context "with an answer that isn't yes or no" do
+        let(:params) { { funding_eligibility: "maybe" } }
+
+        it "asks to select the funding eligibility" do
+          subject.validate
+
+          expect(subject.errors[:funding_eligibility]).to contain_exactly("Select the funding eligibility for this trainee")
+        end
+      end
     end
 
     describe "#stash" do
