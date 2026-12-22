@@ -21,6 +21,7 @@ require "spec_helper_smoke"
 describe "User login spec" do
   before do
     skip "DfE sign-in not enabled" if Settings.features.sign_in_method != "dfe-sign-in"
+    skip "DfE Sign-in MFA account upgrade required on staging" if Settings.environment.name == "staging"
   end
 
   scenario "signing in successfully", js: true do

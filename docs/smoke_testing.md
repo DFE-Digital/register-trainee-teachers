@@ -3,11 +3,12 @@
 ## Overview
 Login smoke testing is defined in [spec/smoke/login_spec.rb](../spec/smoke/login_spec.rb). This document provides guidance on running the smoke tests on external environments, such as [staging](http://staging.register-trainee-teachers.service.gov.uk/) or [production](http://register-trainee-teachers.service.gov.uk/).
 
-The test technically runs against all environments but exits immediately unless `dfe-sign-in` is enabled for that environment:
+The test technically runs against all environments but exits immediately unless `dfe-sign-in` is enabled for that environment. Login is also skipped on staging while the pre-prod DfE Sign-in smoke account still needs the MFA account upgrade. The `/healthcheck` smoke spec still runs on staging.
 
 ```ruby
 before do
-  skip "DfE sign-in not enabled" unless Settings.features.sign_in_method == "dfe-sign-in"
+  skip "DfE sign-in not enabled" if Settings.features.sign_in_method != "dfe-sign-in"
+  skip "DfE Sign-in MFA account upgrade required on staging" if Settings.environment.name == "staging"
 end
 ```
 
