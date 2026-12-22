@@ -3,7 +3,7 @@
 ## Overview
 Login smoke testing is defined in [spec/smoke/login_spec.rb](../spec/smoke/login_spec.rb). This document provides guidance on running the smoke tests on external environments, such as [staging](http://staging.register-trainee-teachers.service.gov.uk/) or [production](http://register-trainee-teachers.service.gov.uk/).
 
-The test technically runs against all environments but exits immediately unless `dfe-sign-in` is enabled for that environment. Login is also skipped on DfE Sign-in environments while MFA blocks the smoke account: staging and pen still need the pre-prod account upgrade, and production, sandbox, and productiondata require MFA. The `/healthcheck` smoke spec still runs where workers are expected. Productiondata is skipped because its workers are scaled to 0.
+The test technically runs against all environments but exits immediately unless `dfe-sign-in` is enabled for that environment. Login is also skipped on DfE Sign-in environments while MFA blocks the smoke account: staging and pen still need the pre-prod account upgrade, and production, sandbox, and productiondata require MFA. The `/healthcheck` smoke spec skips when `terraform/aks/workspace-variables/<env>.tfvars.json` sets all `worker_apps` replicas to 0.
 
 ```ruby
 before do
