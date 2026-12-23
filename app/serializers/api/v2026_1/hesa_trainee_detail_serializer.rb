@@ -25,7 +25,7 @@ module Api
 
       def as_hash
         attrs = @trainee_details&.attributes&.except(*EXCLUDED_ATTRIBUTES) || {}
-        attrs.merge("fund_code" => fund_code_from_trainee)
+        attrs.merge("fund_code" => fund_code_from_trainee, "ni_number" => nil)
       end
 
     private
