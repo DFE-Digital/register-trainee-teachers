@@ -132,5 +132,67 @@ module Funding
         end
       end
     end
+
+    describe "the early years postgrad grant question", feature_funding_eligibility_step: true do
+      let(:academic_cycle) { AcademicCycle.current || create(:academic_cycle, :current) }
+      let(:allocation_subject) { create(:allocation_subject, name: AllocationSubjects::EARLY_YEARS_ITT) }
+      let(:trainee) do
+        create(:trainee,
+               training_route: :early_years_postgrad,
+               funding_eligibility: "eligible",
+               course_allocation_subject: allocation_subject,
+               itt_start_date: academic_cycle.start_date)
+      end
+
+      before { allow(form_store).to receive(:set) }
+
+      context "with a grant for the route" do
+        before do
+          funding_method = create(:funding_method, :grant, training_route: :early_years_postgrad, amount: 7_000, academic_cycle: trainee.start_academic_cycle)
+          create(:funding_method_subject, funding_method:, allocation_subject:)
+        end
+
+        it "requires the grant question to be answered" do
+          form = described_class.new(trainee, params: { funding_eligibility: "eligible" }, store: form_store)
+
+          expect(form.grant_question?).to be(true)
+          expect(form).not_to be_valid
+          expect(form.errors[:custom_applying_for_grant]).to include("Select if the provider should be awarded a grant")
+        end
+
+        it "saves the grant answer" do
+          form = described_class.new(trainee, params: { funding_eligibility: "eligible", custom_applying_for_grant: "yes" }, store: form_store)
+
+          form.save!
+
+          expect(trainee.reload.applying_for_grant).to be(true)
+        end
+      end
+
+      context "without a grant for the route" do
+        it "does not require or save the grant answer" do
+          form = described_class.new(trainee, params: { funding_eligibility: "eligible", custom_applying_for_grant: "yes" }, store: form_store)
+
+          expect(form.grant_question?).to be(false)
+          expect(form).to be_valid
+
+          form.save!
+
+          expect(trainee.reload.applying_for_grant).to be_nil
+        end
+      end
+
+      context "with a trainee who is not eligible" do
+        it "does not ask the grant question and clears the grant" do
+          form = described_class.new(trainee, params: { funding_eligibility: "not_eligible" }, store: form_store)
+
+          expect(form.grant_question?).to be(false)
+
+          form.save!
+
+          expect(trainee.reload.applying_for_grant).to be_nil
+        end
+      end
+    end
   end
 end

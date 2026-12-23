@@ -63,6 +63,20 @@ module Funding
           expect { subject.save! }.to change(trainee.reload, :applying_for_scholarship).to(false)
         end
       end
+
+      context "when the funding eligibility step is enabled", feature_funding_eligibility_step: true do
+        it "does not ask the grant question" do
+          expect(subject.grant_question?).to be(false)
+        end
+
+        context "with only a bursary tier chosen" do
+          let(:params) { { custom_bursary_tier: "none" } }
+
+          it "keeps the grant answer from the funding eligibility page" do
+            expect { subject.save! }.not_to change(trainee.reload, :applying_for_grant).from(true)
+          end
+        end
+      end
     end
 
     context "trainee with tiered bursary" do

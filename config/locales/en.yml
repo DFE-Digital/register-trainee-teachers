@@ -1922,6 +1922,8 @@ en:
             funding_eligibility:
               blank: Select the funding eligibility for this trainee
               inclusion: Select the funding eligibility for this trainee
+            custom_applying_for_grant:
+              inclusion: Select if the provider should be awarded a grant
         funding/training_initiatives_form:
           attributes:
             training_initiative:
