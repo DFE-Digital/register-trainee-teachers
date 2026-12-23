@@ -5,6 +5,11 @@ module Funding
     include SanitizeHelper
     include FundingHelper
 
+    FUNDING_ELIGIBILITY_LABELS = {
+      "eligible" => "Yes",
+      "not_eligible" => "No",
+    }.freeze
+
     def initialize(data_model:, has_errors: false, editable: false, header_level: 2)
       @data_model = data_model
       @has_errors = has_errors
@@ -22,9 +27,10 @@ module Funding
 
     def funding_detail_rows
       [
+        (funding_eligibility_row if funding_eligibility_step?),
         training_initiative_row,
         funding_method_row,
-        fund_code_row,
+        (fund_code_row unless funding_eligibility_step?),
         applying_for_bursary_row,
         selected_bursary_level_row,
       ].compact
@@ -39,6 +45,18 @@ module Funding
              :can_apply_for_grant?, :grant_amount,
              :can_apply_for_funding_type?, :allocation_subject_name,
              to: :funding_manager
+
+    def funding_eligibility_row
+      mappable_field(
+        FUNDING_ELIGIBILITY_LABELS[data_model.funding_eligibility],
+        t(".funding_eligibility"),
+        edit_trainee_funding_funding_eligibility_path(trainee),
+      )
+    end
+
+    def funding_eligibility_step?
+      FeatureService.enabled?(:funding_eligibility_step)
+    end
 
     def training_initiative_row
       mappable_field(
@@ -193,7 +211,7 @@ module Funding
     end
 
     def funding_manager
-      @funding_manager ||= FundingManager.new(trainee)
+      @funding_manager ||= FundingManager.new(trainee, funding_eligibility: data_model.funding_eligibility)
     end
 
     def hesa_student

@@ -90,6 +90,7 @@ features:
   maintenance_banner: false
   change_accredited_provider: true
   funding_uploads: true
+  funding_eligibility_step: false
   register_api: true
   bulk_add_trainees: true
   token_management: true
