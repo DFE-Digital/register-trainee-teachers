@@ -51,6 +51,12 @@ feature "edit funding eligibility" do
         then_i_see_the_grant_question
       end
 
+      scenario "the page shows the trainee's route, subject and academic year" do
+        given_a_trainee_on_a_subject_with_funding_exists
+        when_i_visit_the_funding_eligibility_page
+        then_i_see_the_trainees_route_subject_and_academic_year
+      end
+
       scenario "a route with no funding" do
         given_a_trainee_exists(
           :assessment_only,
@@ -196,6 +202,29 @@ private
 
   def when_i_click_continue
     click_on("Continue")
+  end
+
+  def given_a_trainee_on_a_subject_with_funding_exists
+    allocation_subject = create(:allocation_subject, name: "Chemistry")
+    specialism = create(:subject_specialism, allocation_subject:)
+    given_a_trainee_exists(
+      :provider_led_postgrad,
+      :with_valid_itt_start_date,
+      course_subject_one: specialism.name,
+      course_allocation_subject: allocation_subject,
+      progress: Progress.new(course_details: true),
+    )
+    funding_method = create(:funding_method, training_route: :provider_led_postgrad, academic_cycle: trainee.start_academic_cycle)
+    create(:funding_method_subject, funding_method:, allocation_subject:)
+  end
+
+  def then_i_see_the_trainees_route_subject_and_academic_year
+    expect(funding_eligibility_page).to be_displayed(id: trainee.slug)
+    within(".govuk-inset-text") do
+      expect(page).to have_text("Route: Primary and secondary (postgraduate)")
+      expect(page).to have_text("Subject: Chemistry")
+      expect(page).to have_text("Academic year: #{trainee.start_academic_cycle.label}")
+    end
   end
 
   def given_a_trainee_on_a_subject_with_no_funding_exists
