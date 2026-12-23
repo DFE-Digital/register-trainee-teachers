@@ -6,7 +6,10 @@ module Funding
 
     FIELDS = %i[
       funding_eligibility
+      custom_applying_for_grant
     ].freeze
+
+    NON_TRAINEE_FIELDS = %i[custom_applying_for_grant].freeze
 
     attr_accessor(*FIELDS)
 
@@ -14,10 +17,26 @@ module Funding
               presence: true,
               inclusion: { in: FUNDING_ELIGIBILITIES.values }
 
+    validates :custom_applying_for_grant,
+              inclusion: { in: %w[yes no] },
+              if: :grant_question?
+
+    def grant_question?
+      eligible_answer? &&
+        funding_manager.eligibility_content_key == :training_bursary &&
+        funding_manager.can_apply_for_grant?
+    end
+
     def save!
       if valid?
         assign_attributes_to_trainee
-        clear_funding_method_fields unless FundingManager.new(trainee).eligible_for_funding?
+
+        if FundingManager.new(trainee).eligible_for_funding?
+          apply_grant_answer
+        else
+          clear_funding_method_fields
+        end
+
         Trainees::Update.call(trainee:, update_trs:)
         clear_stash
       else
@@ -26,6 +45,21 @@ module Funding
     end
 
   private
+
+    def funding_manager
+      @funding_manager ||= FundingManager.new(trainee, funding_eligibility:)
+    end
+
+    def eligible_answer?
+      funding_eligibility != FUNDING_ELIGIBILITIES[:not_eligible]
+    end
+
+    def apply_grant_answer
+      return unless grant_question?
+
+      trainee.applying_for_grant = custom_applying_for_grant == "yes"
+      sync_hesa_funding_method
+    end
 
     def clear_funding_method_fields
       trainee.applying_for_bursary = nil
@@ -36,7 +70,19 @@ module Funding
     end
 
     def compute_fields
-      trainee.attributes.symbolize_keys.slice(*FIELDS).merge(new_attributes)
+      trainee.attributes.symbolize_keys.slice(:funding_eligibility).merge(
+        custom_applying_for_grant: grant_to_custom_value(trainee.applying_for_grant),
+      ).merge(new_attributes)
+    end
+
+    def grant_to_custom_value(applying_for_grant)
+      return if applying_for_grant.nil?
+
+      applying_for_grant ? "yes" : "no"
+    end
+
+    def fields_to_ignore_before_save
+      NON_TRAINEE_FIELDS
     end
 
     def form_store_key

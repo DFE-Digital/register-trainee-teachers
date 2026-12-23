@@ -92,6 +92,29 @@ feature "edit funding eligibility" do
       end
     end
 
+    context "with an early years postgrad trainee" do
+      background { given_there_is_grant_funding_available_for_early_years_postgrad }
+
+      scenario "the grant question is asked on the eligibility page" do
+        given_an_early_years_postgrad_trainee_exists
+        when_i_visit_the_funding_eligibility_page
+        then_i_see_the_grant_question_for_the_provider
+
+        when_i_select_eligible_for_the_training_bursary
+        and_i_submit_the_form
+        then_i_see_the_grant_question_error
+
+        when_i_select_eligible_for_the_training_bursary
+        and_i_award_the_provider_the_grant
+        and_i_submit_the_form
+        then_i_am_on_the_training_initiative_page
+        and_the_trainee_is_applying_for_the_grant
+
+        when_i_visit_the_bursary_page
+        then_i_am_not_asked_about_the_grant
+      end
+    end
+
     context "with a non-draft trainee" do
       scenario "changing eligibility shows the new value on the confirm page" do
         given_a_trainee_exists(
@@ -202,6 +225,43 @@ private
 
   def when_i_click_continue
     click_on("Continue")
+  end
+
+  def given_an_early_years_postgrad_trainee_exists
+    given_a_trainee_exists(:early_years_postgrad, :with_valid_itt_start_date, :with_hesa_trainee_detail, progress: Progress.new(course_details: true))
+    trainee.set_early_years_course_details
+    trainee.save!
+  end
+
+  def then_i_see_the_grant_question_for_the_provider
+    expect(funding_eligibility_page).to be_displayed(id: trainee.slug)
+    expect(page).to have_text("Is the trainee eligible for a training bursary?")
+    expect(page).to have_text("Should the provider be awarded a grant?")
+  end
+
+  def then_i_see_the_grant_question_error
+    expect(page).to have_text("Select if the provider should be awarded a grant")
+  end
+
+  def when_i_select_eligible_for_the_training_bursary
+    within_fieldset("Is the trainee eligible for a training bursary?") { choose("Yes") }
+  end
+
+  def and_i_award_the_provider_the_grant
+    within_fieldset("Should the provider be awarded a grant?") { choose("Yes") }
+  end
+
+  def and_the_trainee_is_applying_for_the_grant
+    expect(trainee.reload.applying_for_grant).to be(true)
+  end
+
+  def when_i_visit_the_bursary_page
+    bursary_page.load(id: trainee.slug)
+  end
+
+  def then_i_am_not_asked_about_the_grant
+    expect(bursary_page).to be_displayed(id: trainee.slug)
+    expect(page).not_to have_text("Should the provider be awarded a grant?")
   end
 
   def given_a_trainee_on_a_subject_with_funding_exists
