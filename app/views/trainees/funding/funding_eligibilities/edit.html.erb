@@ -23,6 +23,8 @@
         <%= render TraineeName::View.new(@trainee) %>
         <h1 class="govuk-heading-l"><%= t("components.page_titles.trainees.funding.funding_eligibilities.edit") %></h1>
 
+        <%= render "funding_context" %>
+
         <p class="govuk-body"><%= t("#{i18n_scope}.description_html", academic_year:) %></p>
 
         <% if content_key == :bursary_scholarship %>
