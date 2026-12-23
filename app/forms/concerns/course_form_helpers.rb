@@ -1,19 +1,30 @@
 # frozen_string_literal: true
 
 module CourseFormHelpers
-  def clear_funding_information
+  def clear_funding_information(reason: nil)
     trainee.progress.funding = false
+    trainee.progress.funding_recheck_employing_school = false
+    trainee.progress.funding_removed_reason = reason
 
-    trainee.assign_attributes({
+    trainee.assign_attributes(
       applying_for_bursary: nil,
       applying_for_scholarship: nil,
       applying_for_grant: nil,
       bursary_tier: nil,
-    })
+    )
+  end
+
+  def clear_funding_information_if_needed
+    return unless clear_funding_information?
+
+    clear_funding_information(reason: funding_removed_reason_for_change)
+    trainee.training_initiative = nil
   end
 
   def clear_funding_information?
-    trainee.course_allocation_subject_id_changed? || trainee.training_route_changed?
+    trainee.course_allocation_subject_id_changed? ||
+      trainee.training_route_changed? ||
+      start_academic_cycle_changing?
   end
 
   def course_allocation_subject
@@ -34,5 +45,27 @@ module CourseFormHelpers
     end
 
     clear_stash
+  end
+
+private
+
+  def funding_removed_reason_for_change
+    if trainee.training_route_changed?
+      "route"
+    elsif trainee.course_allocation_subject_id_changed?
+      "subject"
+    elsif start_academic_cycle_changing?
+      "academic_year"
+    end
+  end
+
+  # Compare the cycle the new start date would map to with the trainee's current cycle.
+  # Prefer trainee_start_date when present (same rule as Trainees::SetAcademicCycles).
+  def start_academic_cycle_changing?
+    date = trainee.trainee_start_date.presence || trainee.itt_start_date
+    return false if date.blank?
+    return false unless trainee.trainee_start_date_changed? || trainee.itt_start_date_changed?
+
+    AcademicCycle.for_date(date) != trainee.start_academic_cycle
   end
 end

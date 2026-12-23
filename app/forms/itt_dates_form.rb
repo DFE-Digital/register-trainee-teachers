@@ -2,6 +2,7 @@
 
 class IttDatesForm < TraineeForm
   include DatesHelper
+  include CourseFormHelpers
 
   MAX_END_YEARS = 4
 
@@ -33,6 +34,7 @@ class IttDatesForm < TraineeForm
   def save!
     if valid?
       update_trainee_itt_dates
+      clear_funding_information_if_needed
       Trainees::Update.call(trainee:)
       copy_dates_to_course if for_all_trainees?
       clear_stash

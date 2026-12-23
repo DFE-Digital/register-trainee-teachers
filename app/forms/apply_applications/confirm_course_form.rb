@@ -30,7 +30,7 @@ module ApplyApplications
     def save
       update_trainee_attributes unless trainee_confirmed?
       trainee.progress.course_details = mark_as_reviewed
-      clear_funding_information if clear_funding_information?
+      clear_funding_information_if_needed
       sync_hesa_course_age_range
       sync_hesa_course_study_mode
 
