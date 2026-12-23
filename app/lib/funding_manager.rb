@@ -112,11 +112,42 @@ class FundingManager
     split_by?(DEPENDS_ON_COLUMNS.fetch(detail.to_sym))
   end
 
+  # What must be completed before Funding can be started when amounts depend on
+  # degree relevance or the employing school: :degree and/or :employing_school.
+  def funding_prerequisites
+    return [] unless allocation_subject && academic_cycle
+
+    [
+      (:degree if degree_prerequisite_outstanding?),
+      (:employing_school if employing_school_prerequisite_outstanding?),
+    ].compact
+  end
+
 private
 
   attr_reader :trainee, :academic_cycle, :allocation_subject
 
   delegate :training_route, :course_subject_one, :bursary_tier, to: :trainee
+
+  # The degree needs a subject and the Degree section marked complete.
+  def degree_prerequisite_outstanding?
+    return false if trainee.early_years_route?
+    return false unless trainee.requires_degree? && funding_depends_on?(:degree)
+
+    !degree_recorded? || !trainee.progress.degrees
+  end
+
+  # "Not applicable" doesn't count as an employing school.
+  def employing_school_prerequisite_outstanding?
+    return false if trainee.early_years_route?
+    return false unless trainee.requires_employing_school? && funding_depends_on?(:employing_school)
+
+    trainee.employing_school_not_applicable? || !trainee.employing_school_recorded?
+  end
+
+  def degree_recorded?
+    trainee.degrees.any? { |degree| degree.subject.present? || degree.subject_uuid.present? }
+  end
 
   def available_bursary_amount
     available_amount(:bursary)

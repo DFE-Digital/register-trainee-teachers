@@ -14,6 +14,7 @@ module Funding
 
     validate :validate_training_initiative
     validate :validate_funding, if: -> { funding_manager.can_apply_for_funding_type? }
+    validate :validate_funding_prerequisites, if: -> { trainee.draft? }
 
     def initialize(trainee)
       @trainee = trainee
@@ -54,6 +55,13 @@ module Funding
 
     def validate_training_initiative
       errors.add(:training_initiative, :blank) unless training_initiatives_form.valid?
+    end
+
+    # Backstop: the funding pages are locked until these are done.
+    def validate_funding_prerequisites
+      funding_manager.funding_prerequisites.each do |prerequisite|
+        errors.add(:base, I18n.t("views.forms.funding.prerequisites.#{prerequisite}.summary"))
+      end
     end
 
     def bursary_form_fields

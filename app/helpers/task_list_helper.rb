@@ -3,6 +3,7 @@
 module TaskListHelper
   include CourseDetailsHelper
   include DegreesHelper
+  include FundingHelper
 
   def row_helper(trainee, task)
     case task
@@ -160,6 +161,17 @@ module TaskListHelper
         status: "cannot_start_yet",
         classes: "funding",
         hint_text: "Complete course details first",
+        active: false,
+      }
+
+    when :funding_blocked
+      {
+        task_name: "Funding",
+        path: nil,
+        confirm_path: nil,
+        status: "cannot_start_yet",
+        classes: "funding",
+        hint_text: funding_prerequisite_hint(trainee),
         active: false,
       }
 

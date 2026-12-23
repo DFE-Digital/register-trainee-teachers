@@ -1095,6 +1095,13 @@ en:
             hint: You apply on behalf of the trainee.
             none:
               label: None
+        prerequisites:
+          degree:
+            summary: Funding for this route requires the previous degree to be completed first
+            task: Complete the degree before adding funding
+          employing_school:
+            summary: Funding for this route requires the employing school to be completed first
+            task: Complete the employing school before adding funding
         recheck:
           employing_school: The employing school information you entered has changed. Check the funding details again.
           removed:

@@ -21,7 +21,7 @@ module Sections
 
     attr_accessor :trainee, :section, :form, :editable
 
-    delegate :funding_options, to: :helpers
+    delegate :funding_options, :funding_prerequisite_hint, to: :helpers
 
     def confirmation_view_args
       if section == :trainee_data
@@ -37,15 +37,21 @@ module Sections
       end
     end
 
-    def collapsed_funding_inactive_section_args
-      { title: I18n.t("components.sections.titles.funding_inactive"), hint_text: I18n.t("components.sections.link_texts.funding_inactive"), has_errors: form_has_errors?, name: section }
+    def collapsed_funding_inactive_section_args(hint_text: I18n.t("components.sections.link_texts.funding_inactive"))
+      { title: I18n.t("components.sections.titles.funding_inactive"), hint_text: hint_text, has_errors: form_has_errors?, name: section }
     end
 
     def collapsed_section_args
-      if section == :funding && funding_options(trainee) == :funding_inactive
-        collapsed_funding_inactive_section_args
+      return collapsed_section_args_for_funding if section == :funding && funding_options(trainee) != :funding_active
+
+      { title: title, link_text: link_text, url: url, has_errors: form_has_errors?, name: section }
+    end
+
+    def collapsed_section_args_for_funding
+      if funding_options(trainee) == :funding_blocked
+        collapsed_funding_inactive_section_args(hint_text: funding_prerequisite_hint(trainee))
       else
-        { title: title, link_text: link_text, url: url, has_errors: form_has_errors?, name: section }
+        collapsed_funding_inactive_section_args
       end
     end
 
