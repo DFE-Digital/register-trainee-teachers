@@ -44,6 +44,24 @@ describe TraineeStartDateForm, type: :model do
     expect(trainee.progress.funding_removed_reason).to eq("academic_year")
   end
 
+  context "when the start date is set for the first time" do
+    let(:trainee) do
+      create(
+        :trainee,
+        trainee_start_date: nil,
+        itt_start_date: previous_cycle.start_date + 5.days,
+        itt_end_date: current_cycle.end_date,
+        start_academic_cycle: nil,
+      )
+    end
+
+    it "does not record a funding removed reason" do
+      expect(subject.save!).not_to be(false)
+
+      expect(trainee.reload.progress.funding_removed_reason).to be_nil
+    end
+  end
+
   context "when the start date stays in the same academic year" do
     let(:later_in_current) { [current_cycle.start_date + 40.days, Time.zone.today].min }
     let(:params) do

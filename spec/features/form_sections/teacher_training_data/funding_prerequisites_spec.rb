@@ -62,6 +62,20 @@ feature "funding prerequisites lock" do
     then_funding_is_locked("Complete the degree before adding funding")
   end
 
+  scenario "funding stays locked on the teaching apprenticeship route until an employing school is entered" do
+    given_a_mathematics_trainee_with_course_details(:pg_teaching_apprenticeship)
+    and_the_grant_depends_on_the_employing_school
+
+    when_i_visit_the_review_draft_page
+    then_funding_is_locked("Complete the employing school before adding funding")
+
+    when_i_visit_the_funding_confirm_page
+    then_i_am_back_on_the_draft_with_the_error(
+      "Funding for this route requires the employing school to be completed first",
+      "/trainees/#{trainee.slug}/employing-schools/details/edit",
+    )
+  end
+
   scenario "an employing school set to not applicable keeps funding locked" do
     given_a_mathematics_trainee_with_course_details(:pg_teaching_apprenticeship)
     and_the_trainee_has_a_degree
