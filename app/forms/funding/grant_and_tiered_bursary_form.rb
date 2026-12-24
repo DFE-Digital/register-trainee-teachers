@@ -111,7 +111,7 @@ module Funding
     end
 
     def fields_to_ignore_before_save
-      NON_TRAINEE_FIELDS
+      eligibility_step? ? NON_TRAINEE_FIELDS + %i[applying_for_grant] : NON_TRAINEE_FIELDS
     end
   end
 end

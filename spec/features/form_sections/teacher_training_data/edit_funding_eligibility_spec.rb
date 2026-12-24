@@ -113,6 +113,23 @@ feature "edit funding eligibility" do
         when_i_visit_the_bursary_page
         then_i_am_not_asked_about_the_grant
       end
+
+      scenario "a registered trainee changes the grant answer" do
+        given_a_registered_early_years_postgrad_trainee_without_a_grant_exists
+        when_i_visit_the_funding_eligibility_page
+        then_i_see_the_grant_question_for_the_provider
+
+        when_i_award_the_provider_the_grant
+        and_i_submit_the_form
+        then_i_am_on_the_training_initiative_page
+
+        when_i_visit_the_funding_confirm_page
+        then_i_am_redirected_to_the_funding_confirmation_page
+
+        when_i_save_the_funding_section
+        then_i_am_on_the_trainee_record_page
+        and_the_trainee_is_applying_for_the_grant
+      end
     end
 
     context "with a non-draft trainee" do
@@ -181,8 +198,6 @@ private
     review_draft_page.funding_section.link.click
   end
 
-  alias_method :when_i_click_the_funding_section, :and_i_click_the_funding_section
-
   def then_i_see_the_funding_eligibility_page
     expect(funding_eligibility_page).to be_displayed(id: trainee.slug)
   end
@@ -229,6 +244,22 @@ private
 
   def given_an_early_years_postgrad_trainee_exists
     given_a_trainee_exists(:early_years_postgrad, :with_valid_itt_start_date, :with_hesa_trainee_detail, progress: Progress.new(course_details: true))
+    trainee.set_early_years_course_details
+    trainee.save!
+  end
+
+  def given_a_registered_early_years_postgrad_trainee_without_a_grant_exists
+    given_a_trainee_exists(
+      :early_years_postgrad,
+      :submitted_for_trn,
+      :with_valid_itt_start_date,
+      :with_hesa_trainee_detail,
+      funding_eligibility: :eligible,
+      applying_for_grant: false,
+      applying_for_bursary: true,
+      bursary_tier: :tier_one,
+      training_initiative: ROUTE_INITIATIVES_ENUMS[:no_initiative],
+    )
     trainee.set_early_years_course_details
     trainee.save!
   end
@@ -416,5 +447,7 @@ private
     expect(trainee.reload.hesa_trainee_detail.funding_method).to eq(Hesa::CodeSets::BursaryLevels::NONE)
   end
 
+  alias_method :when_i_click_the_funding_section, :and_i_click_the_funding_section
+  alias_method :when_i_award_the_provider_the_grant, :and_i_award_the_provider_the_grant
   alias_method :and_i_submit_the_form, :when_i_submit_the_form
 end
