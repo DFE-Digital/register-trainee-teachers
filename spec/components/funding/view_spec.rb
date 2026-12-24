@@ -458,6 +458,31 @@ module Funding
         end
       end
 
+      context "with an early years postgrad trainee missing the grant answer" do
+        let(:allocation_subject) { create(:allocation_subject, name: AllocationSubjects::EARLY_YEARS_ITT) }
+        let(:trainee) do
+          create(:trainee,
+                 :early_years_postgrad,
+                 :with_start_date,
+                 funding_eligibility: :eligible,
+                 applying_for_grant: nil,
+                 applying_for_bursary: true,
+                 bursary_tier: :tier_one,
+                 course_allocation_subject: allocation_subject,
+                 start_academic_cycle: current_academic_cycle)
+        end
+
+        before do
+          funding_method = create(:funding_method, :grant, training_route: :early_years_postgrad, amount: 7_000, academic_cycle: trainee.start_academic_cycle)
+          create(:funding_method_subject, funding_method:, allocation_subject:)
+          render_inline(View.new(data_model: trainee, editable: true))
+        end
+
+        it "links the missing funding method to the funding eligibility page, where the grant is asked" do
+          expect(rendered_content).to have_css(".funding-method a[href^='/trainees/#{trainee.slug}/funding/funding-eligibility/edit']")
+        end
+      end
+
       context "with a stashed funding eligibility that differs from the saved one" do
         let(:allocation_subject) { create(:allocation_subject) }
         let(:subject_specialism) { create(:subject_specialism, allocation_subject:) }
