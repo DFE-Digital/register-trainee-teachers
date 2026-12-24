@@ -91,18 +91,13 @@ module Funding
 
       # Set funding_text to nil if applying_for_grant is nil, which means not all the fields were set for the GrantAndTieredBursaryForm
       funding_text = nil if data_model.applying_for_grant.nil?
+      funding_text = nil if funding_eligibility_step? && data_model.applying_for_bursary.nil?
 
       mappable_field(
         funding_text,
         t(".funding_method"),
-        grant_and_bursary_funding_path(funding_text),
+        edit_trainee_funding_bursary_path(trainee),
       )
-    end
-
-    def grant_and_bursary_funding_path(funding_text)
-      return edit_trainee_funding_funding_eligibility_path(trainee) if funding_text.nil? && funding_eligibility_step?
-
-      edit_trainee_funding_bursary_path(trainee)
     end
 
     def bursary_funding_row

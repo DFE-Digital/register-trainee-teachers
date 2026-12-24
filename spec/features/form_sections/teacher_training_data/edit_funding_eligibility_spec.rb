@@ -125,10 +125,39 @@ feature "edit funding eligibility" do
 
         when_i_visit_the_funding_confirm_page
         then_i_am_redirected_to_the_funding_confirmation_page
+        and_the_funding_method_shows_the_grant_applied_for
 
         when_i_save_the_funding_section
         then_i_am_on_the_trainee_record_page
         and_the_trainee_is_applying_for_the_grant
+      end
+
+      scenario "a registered trainee changes from not eligible to eligible" do
+        given_a_registered_not_eligible_early_years_postgrad_trainee_exists
+        when_i_change_the_funding_eligibility_from_the_trainee_record
+        then_i_see_the_funding_eligibility_page
+
+        when_i_select_eligible_for_the_training_bursary
+        and_i_award_the_provider_the_grant
+        and_i_submit_the_form
+        then_i_am_on_the_training_initiative_page
+
+        when_i_submit_the_form
+        then_i_am_redirected_to_the_funding_confirmation_page
+        and_the_funding_method_is_missing
+
+        when_i_enter_the_missing_funding_method
+        then_i_am_on_the_bursary_page
+
+        when_i_choose_the_tier_one_bursary
+        and_i_submit_the_form
+        then_i_am_redirected_to_the_funding_confirmation_page
+        and_the_funding_method_shows_the_grant_applied_for
+        and_the_funding_method_shows_the_tier_one_bursary
+
+        when_i_save_the_funding_section
+        then_i_am_on_the_trainee_record_page
+        and_the_trainee_is_applying_for_the_grant_and_the_tier_one_bursary
       end
     end
 
@@ -262,6 +291,57 @@ private
     )
     trainee.set_early_years_course_details
     trainee.save!
+  end
+
+  def given_a_registered_not_eligible_early_years_postgrad_trainee_exists
+    given_a_trainee_exists(
+      :early_years_postgrad,
+      :submitted_for_trn,
+      :with_valid_itt_start_date,
+      :with_hesa_trainee_detail,
+      funding_eligibility: :not_eligible,
+      applying_for_grant: nil,
+      applying_for_bursary: nil,
+      bursary_tier: nil,
+      training_initiative: ROUTE_INITIATIVES_ENUMS[:no_initiative],
+    )
+    trainee.set_early_years_course_details
+    trainee.save!
+  end
+
+  def when_i_change_the_funding_eligibility_from_the_trainee_record
+    record_page.load(id: trainee.slug)
+    click_link(href: "/trainees/#{trainee.slug}/funding/funding-eligibility/edit")
+  end
+
+  def when_i_enter_the_missing_funding_method
+    within(".funding-method") { click_link }
+  end
+
+  def then_i_am_on_the_bursary_page
+    expect(bursary_page).to be_displayed(id: trainee.slug)
+  end
+
+  def when_i_choose_the_tier_one_bursary
+    choose("Yes - Tier 1 (£5,000)")
+  end
+
+  def and_the_funding_method_is_missing
+    within(".funding-method") { expect(page).to have_text("Funding method is missing") }
+  end
+
+  def and_the_funding_method_shows_the_grant_applied_for
+    within(".funding-method") { expect(page).to have_text("Grant applied for") }
+  end
+
+  def and_the_funding_method_shows_the_tier_one_bursary
+    within(".funding-method") { expect(page).to have_text("Applied for Tier 1") }
+  end
+
+  def and_the_trainee_is_applying_for_the_grant_and_the_tier_one_bursary
+    trainee.reload
+    expect(trainee.applying_for_grant).to be(true)
+    expect(trainee.bursary_tier).to eq("tier_one")
   end
 
   def then_i_see_the_grant_question_for_the_provider
