@@ -50,12 +50,22 @@ module Funding
         end
 
         context "without a funding eligibility" do
-          let(:trainee) { build(:trainee, funding_eligibility: nil) }
+          let(:trainee) { build(:trainee, :provider_led_postgrad, funding_eligibility: nil) }
 
           it "returns an error for the funding_eligibility key" do
             subject.valid?
 
-            expect(subject.errors[:funding_eligibility]).to be_present
+            expect(subject.errors[:funding_eligibility]).to include("Select the funding eligibility for this trainee")
+          end
+        end
+
+        context "without a funding eligibility on a route with no funding" do
+          let(:trainee) { build(:trainee, :assessment_only, funding_eligibility: nil) }
+
+          it "does not return an error for the funding_eligibility key" do
+            subject.valid?
+
+            expect(subject.errors[:funding_eligibility]).to be_empty
           end
         end
 
@@ -264,9 +274,62 @@ module Funding
 
       context "when the funding eligibility step is enabled", feature_funding_eligibility_step: true do
         context "without a funding eligibility" do
-          let(:trainee) { build(:trainee, :with_funding, applying_for_bursary: false, funding_eligibility: nil) }
+          let(:trainee) { build(:trainee, :provider_led_postgrad, :with_funding, applying_for_bursary: false, funding_eligibility: nil) }
 
           it { is_expected.to eq([[:funding_eligibility]]) }
+        end
+
+        context "without a funding eligibility on a route with no funding" do
+          let(:trainee) { build(:trainee, :assessment_only, :with_funding, applying_for_bursary: false, funding_eligibility: nil) }
+
+          it { is_expected.to eq([[]]) }
+        end
+      end
+    end
+
+    context "with a registered early years postgrad trainee", feature_funding_eligibility_step: true do
+      let(:trainee) do
+        create(:trainee,
+               :early_years_postgrad,
+               :submitted_for_trn,
+               :with_valid_itt_start_date,
+               funding_eligibility: :eligible,
+               applying_for_grant: false,
+               applying_for_bursary: true,
+               bursary_tier: :tier_one,
+               training_initiative: ROUTE_INITIATIVES_ENUMS[:no_initiative])
+      end
+
+      before do
+        AcademicCycle.current || create(:academic_cycle, :current)
+        allocation_subject = create(:allocation_subject, name: AllocationSubjects::EARLY_YEARS_ITT)
+        create(:subject_specialism, allocation_subject: allocation_subject, name: CourseSubjects::EARLY_YEARS_TEACHING)
+        trainee.set_early_years_course_details
+        trainee.save!
+        funding_method = create(:funding_method, :grant, training_route: :early_years_postgrad, amount: 7_000, academic_cycle: trainee.start_academic_cycle)
+        create(:funding_method_subject, funding_method:, allocation_subject:)
+        EligibilityForm.new(trainee, params: { funding_eligibility: "eligible", custom_applying_for_grant: "yes" }).stash_or_save!
+      end
+
+      describe "#applying_for_grant" do
+        it "returns the grant answer stashed on the funding eligibility page" do
+          expect(described_class.new(trainee.reload).applying_for_grant).to be(true)
+        end
+
+        context "when the funding eligibility step is disabled", feature_funding_eligibility_step: false do
+          it "returns the grant answer stashed on the bursary page" do
+            GrantAndTieredBursaryForm.new(trainee, params: { custom_applying_for_grant: "no", custom_bursary_tier: "tier_one" }).stash_or_save!
+
+            expect(described_class.new(trainee.reload).applying_for_grant).to be(false)
+          end
+        end
+      end
+
+      describe "#save!" do
+        it "keeps the grant answer changed on the funding eligibility page" do
+          described_class.new(trainee.reload).save!
+
+          expect(trainee.reload.applying_for_grant).to be(true)
         end
       end
     end

@@ -5,37 +5,70 @@
   <%= render DynamicBackLink::View.new(@trainee, text: t(:back)) %>
 <% end %>
 
-<%= register_form_with(model: @funding_eligibility_form,
-                         url: trainee_funding_funding_eligibility_path(@trainee),
-                         method: :put,
-                         local: true) do |f| %>
-  <%= f.govuk_error_summary %>
+<% content_key = @funding_manager.eligibility_content_key %>
+<% i18n_scope = "views.forms.funding.funding_eligibilities.#{content_key}" %>
+<% academic_year = @trainee.start_academic_cycle&.label %>
 
-  <div class="govuk-grid-row">
-    <div class="govuk-grid-column-two-thirds-from-desktop">
-      <%= render TraineeName::View.new(@trainee) %>
-      <h1 class="govuk-heading-l"><%= t("components.page_titles.trainees.funding.funding_eligibilities.edit") %></h1>
+<% if @funding_manager.no_funding? %>
+  <%= render("no_funding", i18n_scope:, academic_year:) %>
+<% else %>
+  <%= register_form_with(model: @funding_eligibility_form,
+                           url: trainee_funding_funding_eligibility_path(@trainee),
+                           method: :put,
+                           local: true) do |f| %>
+    <%= f.govuk_error_summary %>
 
-      <p class="govuk-body"><%= t("views.forms.funding.funding_eligibilities.description_html") %></p>
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds-from-desktop">
+        <%= render TraineeName::View.new(@trainee) %>
+        <h1 class="govuk-heading-l"><%= t("components.page_titles.trainees.funding.funding_eligibilities.edit") %></h1>
 
-      <%= f.govuk_radio_buttons_fieldset(:funding_eligibility,
-                                         legend: {
-                                           text: t("views.forms.funding.funding_eligibilities.title"),
-                                           size: "m",
-                                         }) do %>
-        <%= f.govuk_radio_button(
-          :funding_eligibility,
-          FUNDING_ELIGIBILITIES[:eligible],
-          label: { text: "Yes" },
-          link_errors: true,
-        ) %>
-        <%= f.govuk_radio_button(
-          :funding_eligibility,
-          FUNDING_ELIGIBILITIES[:not_eligible],
-          label: { text: "No" },
-        ) %>
-      <% end %>
-      <%= f.govuk_submit %>
+        <%= render "funding_context" %>
+
+        <p class="govuk-body"><%= t("#{i18n_scope}.description_html", academic_year:) %></p>
+
+        <% if content_key == :bursary_scholarship %>
+          <% student_finance_key = @funding_manager.offer_exception_subject? ? "student_finance_offer_exception_html" : "student_finance_html" %>
+          <p class="govuk-body"><%= t("#{i18n_scope}.#{student_finance_key}") %></p>
+        <% end %>
+
+        <p class="govuk-body">
+          <%= t("#{i18n_scope}.guidance_intro") %>
+          <%= govuk_link_to(t("#{i18n_scope}.guidance_link_text", academic_year:), @funding_manager.funding_guidance_url, new_tab: true) %>
+        </p>
+
+        <%= f.govuk_radio_buttons_fieldset(:funding_eligibility,
+                                           legend: {
+                                             text: t("#{i18n_scope}.question"),
+                                             size: "m",
+                                           },
+                                           hint: { text: t("#{i18n_scope}.hint", default: nil) }) do %>
+          <%= f.govuk_radio_button(
+            :funding_eligibility,
+            FUNDING_ELIGIBILITIES[:eligible],
+            label: { text: "Yes" },
+            link_errors: true,
+          ) %>
+          <%= f.govuk_radio_button(
+            :funding_eligibility,
+            FUNDING_ELIGIBILITIES[:not_eligible],
+            label: { text: "No" },
+          ) %>
+        <% end %>
+
+        <% if content_key == :training_bursary %>
+          <%= f.govuk_radio_buttons_fieldset(:custom_applying_for_grant,
+                                             legend: {
+                                               text: "Should the provider be awarded a grant?",
+                                               size: "m",
+                                             }) do %>
+            <%= f.govuk_radio_button(:custom_applying_for_grant, "yes", label: { text: "Yes" }, link_errors: true) %>
+            <%= f.govuk_radio_button(:custom_applying_for_grant, "no", label: { text: "No" }) %>
+          <% end %>
+        <% end %>
+
+        <%= f.govuk_submit %>
+      </div>
     </div>
-  </div>
+  <% end %>
 <% end %>

@@ -24,7 +24,8 @@ module Trainees
     private
 
       def funding_method_applicable
-        return if funding_manager.eligible_for_funding?
+        return unless FeatureService.enabled?(:funding_eligibility_step)
+        return if funding_manager.eligible_for_funding? && !funding_manager.no_funding?
 
         redirect_to(trainee_funding_confirm_path(trainee))
       end

@@ -6,10 +6,12 @@ module Trainees
       before_action { require_feature_flag(:funding_eligibility_step) }
 
       def edit
+        @funding_manager = FundingManager.new(trainee)
         @funding_eligibility_form = ::Funding::EligibilityForm.new(trainee)
       end
 
       def update
+        @funding_manager = FundingManager.new(trainee)
         @funding_eligibility_form = ::Funding::EligibilityForm.new(trainee, params: trainee_params, user: current_user)
 
         if @funding_eligibility_form.stash_or_save!
