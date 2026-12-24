@@ -95,8 +95,14 @@ module Funding
       mappable_field(
         funding_text,
         t(".funding_method"),
-        edit_trainee_funding_bursary_path(trainee),
+        grant_and_bursary_funding_path(funding_text),
       )
+    end
+
+    def grant_and_bursary_funding_path(funding_text)
+      return edit_trainee_funding_funding_eligibility_path(trainee) if funding_text.nil? && funding_eligibility_step?
+
+      edit_trainee_funding_bursary_path(trainee)
     end
 
     def bursary_funding_row

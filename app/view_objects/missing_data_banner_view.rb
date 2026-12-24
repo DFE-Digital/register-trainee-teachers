@@ -61,6 +61,8 @@ private
       return edit_trainee_employing_schools_path(trainee)
     end
 
+    return edit_trainee_funding_funding_eligibility_path(trainee) if grant_asked_on_funding_eligibility_page?(field)
+
     path_helper = I18n.t("views.missing_data_banner_view.missing_field_link.#{field}")
 
     case path_helper
@@ -79,6 +81,12 @@ private
 
   def display_name(field)
     I18n.t("views.missing_data_view.missing_fields_mapping.#{field}")
+  end
+
+  def grant_asked_on_funding_eligibility_page?(field)
+    field == :custom_applying_for_grant &&
+      trainee.early_years_postgrad? &&
+      FeatureService.enabled?(:funding_eligibility_step)
   end
 
   def employing_school_missing_field?(field)
