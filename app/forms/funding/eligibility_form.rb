@@ -27,6 +27,10 @@ module Funding
         funding_manager.can_apply_for_grant?
     end
 
+    def applying_for_grant
+      { "yes" => true, "no" => false }[custom_applying_for_grant]
+    end
+
     def save!
       if valid?
         assign_attributes_to_trainee
@@ -57,7 +61,7 @@ module Funding
     def apply_grant_answer
       return unless grant_question?
 
-      trainee.applying_for_grant = custom_applying_for_grant == "yes"
+      trainee.applying_for_grant = applying_for_grant
       sync_hesa_funding_method
     end
 

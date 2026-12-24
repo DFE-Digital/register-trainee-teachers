@@ -167,6 +167,14 @@ module Funding
 
           expect(trainee.reload.applying_for_grant).to be(true)
         end
+
+        it "turns the grant answer into applying for the grant" do
+          answers = [nil, "yes", "no"].map do |answer|
+            described_class.new(trainee, params: { funding_eligibility: "eligible", custom_applying_for_grant: answer }, store: form_store).applying_for_grant
+          end
+
+          expect(answers).to eq([nil, true, false])
+        end
       end
 
       context "without a grant for the route" do

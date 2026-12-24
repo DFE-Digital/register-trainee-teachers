@@ -7,9 +7,7 @@ module Funding
     attr_accessor :trainee, :fields, :bursary_form, :training_initiatives_form, :funding_eligibility_form
 
     delegate :id, :persisted?, to: :trainee
-    delegate :applying_for_bursary, :applying_for_scholarship,
-             :applying_for_grant, :bursary_tier,
-             to: :bursary_form
+    delegate :applying_for_bursary, :applying_for_scholarship, :bursary_tier, to: :bursary_form
     delegate :training_initiative, to: :training_initiatives_form
     delegate :funding_eligibility, to: :funding_eligibility_form
 
@@ -30,6 +28,12 @@ module Funding
 
     def save!
       funding_forms.each(&:save!)
+    end
+
+    def applying_for_grant
+      return bursary_form.applying_for_grant unless funding_eligibility_step? && funding_eligibility_form.grant_question?
+
+      funding_eligibility_form.applying_for_grant
     end
 
     def missing_fields

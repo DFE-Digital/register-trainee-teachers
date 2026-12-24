@@ -287,33 +287,46 @@ module Funding
       end
     end
 
-    describe "#save!", feature_funding_eligibility_step: true do
-      context "with a registered early years postgrad trainee" do
-        let(:trainee) do
-          create(:trainee,
-                 :early_years_postgrad,
-                 :submitted_for_trn,
-                 :with_valid_itt_start_date,
-                 funding_eligibility: :eligible,
-                 applying_for_grant: false,
-                 applying_for_bursary: true,
-                 bursary_tier: :tier_one,
-                 training_initiative: ROUTE_INITIATIVES_ENUMS[:no_initiative])
+    context "with a registered early years postgrad trainee", feature_funding_eligibility_step: true do
+      let(:trainee) do
+        create(:trainee,
+               :early_years_postgrad,
+               :submitted_for_trn,
+               :with_valid_itt_start_date,
+               funding_eligibility: :eligible,
+               applying_for_grant: false,
+               applying_for_bursary: true,
+               bursary_tier: :tier_one,
+               training_initiative: ROUTE_INITIATIVES_ENUMS[:no_initiative])
+      end
+
+      before do
+        AcademicCycle.current || create(:academic_cycle, :current)
+        allocation_subject = create(:allocation_subject, name: AllocationSubjects::EARLY_YEARS_ITT)
+        create(:subject_specialism, allocation_subject: allocation_subject, name: CourseSubjects::EARLY_YEARS_TEACHING)
+        trainee.set_early_years_course_details
+        trainee.save!
+        funding_method = create(:funding_method, :grant, training_route: :early_years_postgrad, amount: 7_000, academic_cycle: trainee.start_academic_cycle)
+        create(:funding_method_subject, funding_method:, allocation_subject:)
+        EligibilityForm.new(trainee, params: { funding_eligibility: "eligible", custom_applying_for_grant: "yes" }).stash_or_save!
+      end
+
+      describe "#applying_for_grant" do
+        it "returns the grant answer stashed on the funding eligibility page" do
+          expect(described_class.new(trainee.reload).applying_for_grant).to be(true)
         end
 
-        before do
-          AcademicCycle.current || create(:academic_cycle, :current)
-          allocation_subject = create(:allocation_subject, name: AllocationSubjects::EARLY_YEARS_ITT)
-          create(:subject_specialism, allocation_subject: allocation_subject, name: CourseSubjects::EARLY_YEARS_TEACHING)
-          trainee.set_early_years_course_details
-          trainee.save!
-          funding_method = create(:funding_method, :grant, training_route: :early_years_postgrad, amount: 7_000, academic_cycle: trainee.start_academic_cycle)
-          create(:funding_method_subject, funding_method:, allocation_subject:)
-        end
+        context "when the funding eligibility step is disabled", feature_funding_eligibility_step: false do
+          it "returns the grant answer stashed on the bursary page" do
+            GrantAndTieredBursaryForm.new(trainee, params: { custom_applying_for_grant: "no", custom_bursary_tier: "tier_one" }).stash_or_save!
 
+            expect(described_class.new(trainee.reload).applying_for_grant).to be(false)
+          end
+        end
+      end
+
+      describe "#save!" do
         it "keeps the grant answer changed on the funding eligibility page" do
-          EligibilityForm.new(trainee, params: { funding_eligibility: "eligible", custom_applying_for_grant: "yes" }).stash_or_save!
-
           described_class.new(trainee.reload).save!
 
           expect(trainee.reload.applying_for_grant).to be(true)
