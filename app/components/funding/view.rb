@@ -47,6 +47,8 @@ module Funding
              to: :funding_manager
 
     def funding_eligibility_row
+      return mappable_field(t(".no_funding_available"), t(".funding_eligibility"), nil) if funding_manager.no_funding?
+
       mappable_field(
         FUNDING_ELIGIBILITY_LABELS[data_model.funding_eligibility],
         t(".funding_eligibility"),

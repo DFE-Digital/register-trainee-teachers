@@ -412,7 +412,7 @@ module Funding
 
     context "when the funding eligibility step is enabled", feature_funding_eligibility_step: true do
       let(:provider) { create(:provider, :hei) }
-      let(:trainee) { create(:trainee, :with_start_date, provider:, funding_eligibility:, start_academic_cycle:) }
+      let(:trainee) { create(:trainee, :provider_led_postgrad, :with_start_date, provider:, funding_eligibility:, start_academic_cycle:) }
 
       context "with an eligible trainee" do
         let(:funding_eligibility) { :eligible }
@@ -443,6 +443,18 @@ module Funding
 
         it "renders the funding eligibility row" do
           expect(rendered_content).to have_css(".funding-eligibility")
+        end
+      end
+
+      context "without a funding eligibility on a route with no funding" do
+        let(:trainee) { create(:trainee, :assessment_only, :with_start_date, provider: provider, funding_eligibility: nil, start_academic_cycle: start_academic_cycle) }
+
+        it "shows the funding eligibility as not applicable" do
+          expect(rendered_content).to have_css(".funding-eligibility .govuk-summary-list__value", text: "Not applicable", exact_text: true)
+        end
+
+        it "does not link to the funding eligibility page" do
+          expect(rendered_content).not_to have_link(href: "/trainees/#{trainee.slug}/funding/funding-eligibility/edit")
         end
       end
 
