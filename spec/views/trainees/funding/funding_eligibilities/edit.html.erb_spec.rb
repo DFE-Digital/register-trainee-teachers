@@ -8,6 +8,7 @@ describe "trainees/funding/funding_eligibilities/edit", feature_funding_eligibil
   let(:year) { trainee.start_academic_cycle.label }
   let(:offer_exception_subject) { false }
   let(:no_funding) { false }
+  let(:grant_amount) { nil }
   let(:funding_manager) do
     instance_double(
       FundingManager,
@@ -16,6 +17,7 @@ describe "trainees/funding/funding_eligibilities/edit", feature_funding_eligibil
       no_funding?: no_funding,
       allocation_subject_name: "Drama",
       funding_guidance_url: "https://www.gov.uk/funding-guidance",
+      grant_amount: grant_amount,
     )
   end
 
@@ -63,6 +65,20 @@ describe "trainees/funding/funding_eligibilities/edit", feature_funding_eligibil
     it "asks the training bursary question" do
       expect(rendered).to have_text("Is the trainee eligible for a training bursary?")
       expect(rendered).to have_link("Early years initial teacher training: #{year} funding guidance (opens in new tab)")
+    end
+
+    context "with a grant for the academic year" do
+      let(:grant_amount) { 7_000 }
+
+      it "asks whether the provider should be awarded a grant" do
+        expect(rendered).to have_text("Should the provider be awarded a grant?")
+      end
+    end
+
+    context "without a grant for the academic year" do
+      it "does not ask whether the provider should be awarded a grant" do
+        expect(rendered).not_to have_text("Should the provider be awarded a grant?")
+      end
     end
   end
 

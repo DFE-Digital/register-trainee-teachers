@@ -56,7 +56,7 @@
           ) %>
         <% end %>
 
-        <% if content_key == :training_bursary %>
+        <% if content_key == :training_bursary && @funding_manager.grant_amount.present? %>
           <%= f.govuk_radio_buttons_fieldset(:custom_applying_for_grant,
                                              legend: {
                                                text: "Should the provider be awarded a grant?",

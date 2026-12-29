@@ -95,7 +95,7 @@ class FundingManager
     return :no_funding if NON_EARLY_YEARS_NO_FUNDING_ROUTES.include?(training_route)
     return :no_funding_early_years if EARLY_YEARS_NO_FUNDING_ROUTES.include?(training_route)
     return teacher_degree_apprenticeship_content_key if training_route == TRAINING_ROUTE_ENUMS[:teacher_degree_apprenticeship]
-    return :no_funding_subject if allocation_subject && academic_cycle && !funding_for_subject?
+    return :no_funding_subject if allocation_subject && funding_loaded? && !funding_for_subject?
 
     GRANT_ROUTES.include?(training_route) ? :grant : :bursary_scholarship
   end
@@ -147,9 +147,16 @@ private
 
   def teacher_degree_apprenticeship_content_key
     return :grant if funding_for_subject?
-    return :no_funding_subject if allocation_subject
+    return :no_funding unless allocation_subject
+    return :grant unless funding_loaded?
 
-    :no_funding
+    :no_funding_subject
+  end
+
+  def funding_loaded?
+    return @funding_loaded if defined?(@funding_loaded)
+
+    @funding_loaded = academic_cycle.present? && academic_cycle.funding_methods.exists?
   end
 
   def available_amount(funding_type)

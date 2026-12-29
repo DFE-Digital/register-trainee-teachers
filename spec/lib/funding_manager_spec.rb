@@ -534,7 +534,18 @@ describe FundingManager do
       context "with no funding for the subject" do
         let(:training_route) { :provider_led_postgrad }
 
+        before do
+          funding_method = create(:funding_method, training_route: training_route, academic_cycle: trainee.start_academic_cycle)
+          create(:funding_method_subject, funding_method: funding_method, allocation_subject: create(:allocation_subject))
+        end
+
         it { is_expected.to be(:no_funding_subject) }
+      end
+
+      context "without funding for the academic year yet" do
+        let(:training_route) { :provider_led_postgrad }
+
+        it { is_expected.to be(:bursary_scholarship) }
       end
 
       context "with funding for the subject" do
@@ -561,7 +572,16 @@ describe FundingManager do
         end
 
         context "without funding for the subject" do
+          before do
+            funding_method = create(:funding_method, :grant, training_route: training_route, academic_cycle: trainee.start_academic_cycle)
+            create(:funding_method_subject, funding_method: funding_method, allocation_subject: create(:allocation_subject))
+          end
+
           it { is_expected.to be(:no_funding_subject) }
+        end
+
+        context "without funding for the academic year yet" do
+          it { is_expected.to be(:grant) }
         end
       end
     end

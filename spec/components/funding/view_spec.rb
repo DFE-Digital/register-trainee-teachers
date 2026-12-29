@@ -61,6 +61,23 @@ module Funding
             end
           end
         end
+
+        context "applying with a missing grant and with tiered bursary" do
+          let(:applying_for_grant) { nil }
+          let(:applying_for_bursary) { true }
+
+          context "when the funding eligibility step is enabled", feature_funding_eligibility_step: true do
+            it "links the missing funding method to the funding eligibility page" do
+              expect(rendered_content).to have_css(".funding-method a[href='/trainees/#{trainee.slug}/funding/funding-eligibility/edit']")
+            end
+          end
+
+          context "when the funding eligibility step is disabled", feature_funding_eligibility_step: false do
+            it "links the missing funding method to the bursary page" do
+              expect(rendered_content).to have_css(".funding-method a[href='/trainees/#{trainee.slug}/funding/bursary/edit']")
+            end
+          end
+        end
       end
 
       context "trainee with tiered bursary" do

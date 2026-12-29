@@ -78,6 +78,13 @@ feature "edit funding eligibility" do
         and_i_am_not_asked_the_question
       end
 
+      scenario "a subject in an academic year without funding yet" do
+        given_a_trainee_on_a_subject_in_an_academic_year_without_funding_exists
+        when_i_visit_the_funding_eligibility_page
+        then_i_see_the_funding_eligibility_page
+        and_i_see_the_question
+      end
+
       scenario "changing eligibility to not eligible removes the funding method from the confirm page" do
         given_a_draft_trainee_applying_for_scholarship_exists
 
@@ -132,6 +139,29 @@ feature "edit funding eligibility" do
         and_the_trainee_is_applying_for_the_grant
       end
 
+      scenario "a registered trainee missing the grant answer" do
+        given_a_registered_early_years_postgrad_trainee_missing_the_grant_answer_exists
+        when_i_visit_the_funding_confirm_page
+        then_i_am_redirected_to_the_funding_confirmation_page
+        and_the_funding_method_is_missing
+
+        when_i_enter_the_missing_funding_method
+        then_i_see_the_funding_eligibility_page
+
+        when_i_award_the_provider_the_grant
+        and_i_submit_the_form
+        then_i_am_on_the_training_initiative_page
+
+        when_i_submit_the_form
+        then_i_am_redirected_to_the_funding_confirmation_page
+        and_the_funding_method_shows_the_grant_applied_for
+        and_the_funding_method_shows_the_tier_one_bursary
+
+        when_i_save_the_funding_section
+        then_i_am_on_the_trainee_record_page
+        and_the_trainee_is_applying_for_the_grant_and_the_tier_one_bursary
+      end
+
       scenario "a registered trainee changes from not eligible to eligible" do
         given_a_registered_not_eligible_early_years_postgrad_trainee_exists
         when_i_change_the_funding_eligibility_from_the_trainee_record
@@ -158,6 +188,19 @@ feature "edit funding eligibility" do
         when_i_save_the_funding_section
         then_i_am_on_the_trainee_record_page
         and_the_trainee_is_applying_for_the_grant_and_the_tier_one_bursary
+      end
+    end
+
+    context "with an early years postgrad trainee in an academic year without a grant" do
+      scenario "the grant question is not asked" do
+        given_an_early_years_postgrad_trainee_exists
+        when_i_visit_the_funding_eligibility_page
+        then_i_see_the_funding_eligibility_page
+        and_i_am_not_asked_whether_the_provider_should_be_awarded_a_grant
+
+        when_i_select_eligible_for_the_training_bursary
+        and_i_submit_the_form
+        then_i_am_on_the_training_initiative_page
       end
     end
 
@@ -293,6 +336,22 @@ private
     trainee.save!
   end
 
+  def given_a_registered_early_years_postgrad_trainee_missing_the_grant_answer_exists
+    given_a_trainee_exists(
+      :early_years_postgrad,
+      :submitted_for_trn,
+      :with_valid_itt_start_date,
+      :with_hesa_trainee_detail,
+      funding_eligibility: :eligible,
+      applying_for_grant: nil,
+      applying_for_bursary: true,
+      bursary_tier: :tier_one,
+      training_initiative: ROUTE_INITIATIVES_ENUMS[:no_initiative],
+    )
+    trainee.set_early_years_course_details
+    trainee.save!
+  end
+
   def given_a_registered_not_eligible_early_years_postgrad_trainee_exists
     given_a_trainee_exists(
       :early_years_postgrad,
@@ -350,6 +409,10 @@ private
     expect(page).to have_text("Should the provider be awarded a grant?")
   end
 
+  def and_i_am_not_asked_whether_the_provider_should_be_awarded_a_grant
+    expect(page).not_to have_text("Should the provider be awarded a grant?")
+  end
+
   def then_i_see_the_grant_question_error
     expect(page).to have_text("Select if the provider should be awarded a grant")
   end
@@ -399,6 +462,12 @@ private
   end
 
   def given_a_trainee_on_a_subject_with_no_funding_exists
+    given_a_trainee_on_a_subject_in_an_academic_year_without_funding_exists
+    funding_method = create(:funding_method, training_route: :provider_led_postgrad, academic_cycle: trainee.start_academic_cycle)
+    create(:funding_method_subject, funding_method: funding_method, allocation_subject: create(:allocation_subject))
+  end
+
+  def given_a_trainee_on_a_subject_in_an_academic_year_without_funding_exists
     allocation_subject = create(:allocation_subject)
     specialism = create(:subject_specialism, allocation_subject:)
     given_a_trainee_exists(
