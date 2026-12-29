@@ -2,7 +2,7 @@
 
 source "https://rubygems.org"
 
-gem "config", "~> 5.6"
+gem "config", "~> 5.7"
 gem "govuk_tech_docs"
 gem "logger"
 gem "middleman-minify-html"
