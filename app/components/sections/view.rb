@@ -128,8 +128,8 @@ module Sections
           review: "trainee_schools_confirm_path",
         },
         funding: {
-          incomplete: "edit_trainee_funding_training_initiative_path",
-          in_progress_invalid: "edit_trainee_funding_training_initiative_path",
+          incomplete: funding_start_path,
+          in_progress_invalid: funding_start_path,
           in_progress_valid: "trainee_funding_confirm_path",
           review: "trainee_funding_confirm_path",
         },
@@ -197,6 +197,12 @@ module Sections
       return "edit_trainee_course_details_path" if trainee.early_years_route?
 
       "edit_trainee_course_education_phase_path"
+    end
+
+    def funding_start_path
+      return "edit_trainee_funding_funding_eligibility_path" if FeatureService.enabled?(:funding_eligibility_step)
+
+      "edit_trainee_funding_training_initiative_path"
     end
   end
 end

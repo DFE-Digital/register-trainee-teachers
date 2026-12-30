@@ -101,6 +101,17 @@ module Sections
         }
 
         it_behaves_like renders_incomplete_section, :funding, :incomplete
+
+        context "with the funding eligibility step enabled", feature_funding_eligibility_step: true do
+          let(:section) { :funding }
+
+          it "links the funding section to the funding eligibility page" do
+            expect(rendered_content).to have_link(
+              expected_link_text(section, :incomplete),
+              href: "/trainees/#{trainee.slug}/funding/funding-eligibility/edit",
+            )
+          end
+        end
       end
     end
 

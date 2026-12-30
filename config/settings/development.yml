@@ -10,6 +10,7 @@ features:
   import_courses_from_ttapi: true
   publish_course_details: true
   funding: true
+  funding_eligibility_step: true
   routes:
     teach_learn_change: true
 
