@@ -8,6 +8,10 @@ module Funding
           "Provider"
         end
 
+        def required_headers
+          ["Provider", "Route", "Cohort Level"]
+        end
+
         def expected_headers
           [
             "Provider",

@@ -8,6 +8,10 @@ module Funding
           "Provider"
         end
 
+        def required_headers
+          %w[Provider Description]
+        end
+
         def expected_headers
           [
             "Academic year",
