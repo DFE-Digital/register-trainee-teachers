@@ -16,6 +16,7 @@ class FundingManager
     :assessment_only,
     :iqts,
     :hpitt_postgrad,
+    :teach_learn_change,
   ).freeze
 
   EARLY_YEARS_NO_FUNDING_ROUTES = TRAINING_ROUTE_ENUMS.values_at(

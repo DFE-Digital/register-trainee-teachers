@@ -504,7 +504,7 @@ describe FundingManager do
       it { is_expected.to be(:training_grant) }
     end
 
-    %i[assessment_only iqts hpitt_postgrad].each do |route|
+    %i[assessment_only iqts hpitt_postgrad teach_learn_change].each do |route|
       context "with the #{route} route" do
         let(:training_route) { route }
 
