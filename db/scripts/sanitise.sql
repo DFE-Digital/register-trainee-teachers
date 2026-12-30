@@ -106,7 +106,6 @@ SET
   first_name = 'User',
   last_name = concat('RegisterUser', id),
   email = concat('register_test_user_', id, '@example.com'),
-  dfe_sign_in_uid = NULL,
   otp_secret = NULL
 WHERE
   email !~ '@(digital\.)?education\.gov\.uk$';
