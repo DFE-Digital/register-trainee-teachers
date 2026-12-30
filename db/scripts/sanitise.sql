@@ -105,8 +105,14 @@ UPDATE
 SET
   first_name = 'User',
   last_name = concat('RegisterUser', id),
-  email = concat('register_test_user_', id, '@example.com'),
-  dfe_sign_in_uid = NULL,
-  otp_secret = NULL
+  email = concat('register_test_user_', id, '@example.com')
 WHERE
   email !~ '@(digital\.)?education\.gov\.uk$';
+
+-- Production DSI IDs do not match pre-prod DSI on staging, and OTP secrets
+-- are encrypted with production keys that staging cannot decrypt.
+UPDATE
+  "users"
+SET
+  dfe_sign_in_uid = NULL,
+  otp_secret = NULL;
