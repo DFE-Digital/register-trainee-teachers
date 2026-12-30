@@ -21,6 +21,7 @@ require "spec_helper_smoke"
 describe "User login spec" do
   before do
     skip "DfE sign-in not enabled" if Settings.features.sign_in_method != "dfe-sign-in"
+    skip "DfE Sign-in MFA blocks login smoke" if %w[pen production sandbox productiondata].include?(ENV.fetch("RAILS_ENV", nil))
   end
 
   scenario "signing in successfully", js: true do

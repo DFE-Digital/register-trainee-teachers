@@ -1,8 +1,13 @@
 # frozen_string_literal: true
 
+require "json"
 require "spec_helper_smoke"
 
 describe "system health check spec", smoke: true do
+  before do
+    skip "no workers expected in this environment" if expected_worker_replicas&.zero?
+  end
+
   describe "GET /healthcheck" do
     let(:endpoint) { "#{Settings.base_url}/healthcheck" }
 
@@ -24,5 +29,18 @@ describe "system health check spec", smoke: true do
         }.to_json,
       )
     end
+  end
+
+private
+
+  def expected_worker_replicas
+    rails_env = ENV.fetch("RAILS_ENV", nil)
+    return if rails_env.blank?
+
+    tfvars_path = File.expand_path("../../terraform/aks/workspace-variables/#{rails_env}.tfvars.json", __dir__)
+    return unless File.exist?(tfvars_path)
+
+    worker_apps = JSON.parse(File.read(tfvars_path)).fetch("worker_apps", {})
+    worker_apps.values.sum { |app| app.fetch("replicas", 0).to_i }
   end
 end
