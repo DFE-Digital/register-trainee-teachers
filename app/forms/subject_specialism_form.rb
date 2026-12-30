@@ -41,7 +41,7 @@ class SubjectSpecialismForm < TraineeForm
       course_subject_three:,
       course_allocation_subject:,
     )
-    clear_funding_information if clear_funding_information?
+    clear_funding_information_if_needed
     Trainees::Update.call(trainee:)
     clear_stash
   end

@@ -96,6 +96,7 @@ module Trainees
 
     def toggle_trainee_progress_field
       trainee.progress.public_send("#{trainee_progress_key}=", mark_as_completed_params)
+      trainee.progress.clear_funding_recheck if mark_as_completed_params && trainee_section_key == FUNDING_KEY
       trainee.save!
     end
 

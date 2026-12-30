@@ -78,6 +78,11 @@ describe RouteDataManager do
             .to change { trainee.progress.funding }
             .from(true).to(false)
         end
+
+        it "records that funding was removed because the route changed" do
+          subject
+          expect(trainee.progress.funding_removed_reason).to eq("route")
+        end
       end
 
       context "when a trainee has placements" do
