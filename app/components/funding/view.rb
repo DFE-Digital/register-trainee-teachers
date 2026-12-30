@@ -47,6 +47,8 @@ module Funding
              to: :funding_manager
 
     def funding_eligibility_row
+      return mappable_field(t(".no_funding_available"), t(".funding_eligibility"), nil) if funding_manager.no_funding?
+
       mappable_field(
         FUNDING_ELIGIBILITY_LABELS[data_model.funding_eligibility],
         t(".funding_eligibility"),
@@ -89,12 +91,19 @@ module Funding
 
       # Set funding_text to nil if applying_for_grant is nil, which means not all the fields were set for the GrantAndTieredBursaryForm
       funding_text = nil if data_model.applying_for_grant.nil?
+      funding_text = nil if funding_eligibility_step? && data_model.applying_for_bursary.nil?
 
       mappable_field(
         funding_text,
         t(".funding_method"),
-        edit_trainee_funding_bursary_path(trainee),
+        grant_and_bursary_funding_path,
       )
+    end
+
+    def grant_and_bursary_funding_path
+      return edit_trainee_funding_funding_eligibility_path(trainee) if funding_eligibility_step? && data_model.applying_for_grant.nil?
+
+      edit_trainee_funding_bursary_path(trainee)
     end
 
     def bursary_funding_row

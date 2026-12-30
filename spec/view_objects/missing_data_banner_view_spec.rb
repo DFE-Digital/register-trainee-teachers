@@ -44,11 +44,34 @@ describe MissingDataBannerView do
       end
 
       context "funding_eligibility", feature_funding_eligibility_step: true do
-        let(:field) { :funding_eligibility }
+        let(:trainee) { create(:trainee, :completed, :provider_led_postgrad, :with_employing_school, :itt_start_date_in_the_past, funding_eligibility: nil) }
         let(:expected_path) { edit_trainee_funding_funding_eligibility_path(trainee) }
 
         it "returns the link to the form containing the missing data" do
-          expect(subject).to include(expected_html)
+          expect(subject).to include(%(<a class="govuk-link" href="#{expected_path}">Funding eligibility</a>))
+        end
+      end
+
+      context "custom_applying_for_grant on the early years postgrad route", feature_funding_eligibility_step: true do
+        let(:trainee) do
+          create(:trainee, :completed, :early_years_postgrad, :with_employing_school, :itt_start_date_in_the_past,
+                 funding_eligibility: :eligible, applying_for_grant: nil, applying_for_bursary: true, bursary_tier: :tier_one)
+        end
+        let(:expected_path) { edit_trainee_funding_funding_eligibility_path(trainee) }
+
+        before do
+          AcademicCycle.current || create(:academic_cycle, :current)
+          allocation_subject = create(:allocation_subject, name: AllocationSubjects::EARLY_YEARS_ITT)
+          create(:subject_specialism, allocation_subject: allocation_subject, name: CourseSubjects::EARLY_YEARS_TEACHING)
+          trainee.set_early_years_course_details
+          trainee.save!
+          funding_method = create(:funding_method, :grant, training_route: :early_years_postgrad, amount: 7_000, academic_cycle: trainee.start_academic_cycle)
+          create(:funding_method_subject, funding_method:, allocation_subject:)
+          trainee.reload
+        end
+
+        it "links to the funding eligibility page, where the grant is asked" do
+          expect(subject).to include(%(<a class="govuk-link" href="#{expected_path}">Funding method</a>))
         end
       end
 
