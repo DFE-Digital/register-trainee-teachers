@@ -79,7 +79,7 @@
 module Hesa
   class Student < ApplicationRecord
     self.table_name = "hesa_students"
-    self.ignored_columns += %w[student_instance_id]
+    self.ignored_columns += %w[student_instance_id ni_number]
 
     belongs_to :trainee,
                foreign_key: :hesa_id,

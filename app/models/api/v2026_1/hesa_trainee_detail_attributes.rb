@@ -13,7 +13,6 @@ module Api
       ATTRIBUTES = %i[
         course_study_mode
         course_year
-        ni_number
         pg_apprenticeship_start_date
         previous_last_name
         hesa_disabilities

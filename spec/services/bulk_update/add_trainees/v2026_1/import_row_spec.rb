@@ -201,6 +201,16 @@ module BulkUpdate
           end
         end
 
+        context "when the row is valid and includes an ni_number" do
+          let(:row) { parsed_csv.first.tap { |r| r["ni_number"] = "QQ123456C" } }
+
+          it "creates a trainee record" do
+            expect { result }.to change { Trainee.count }.by(1)
+
+            expect(result.success).to be(true)
+          end
+        end
+
         context "when the row is valid and includes placement data" do
           let(:csv) { Rails.root.join("spec/fixtures/files/bulk_update/trainee_uploads/v2026_1/five_trainees_with_placement.csv").read }
 

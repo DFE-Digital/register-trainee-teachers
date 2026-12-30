@@ -4,11 +4,10 @@ module Reports
   class ClaimsDegreeReport < TemplateClassCsv
     TRN = "trn"
     DATE_OF_BIRTH = "date_of_birth"
-    NINO = "nino"
     SUBJECT_CODE = "subject_code"
     DESCRIPTION = "description"
 
-    HEADERS = [TRN, DATE_OF_BIRTH, NINO, SUBJECT_CODE, DESCRIPTION].freeze
+    HEADERS = [TRN, DATE_OF_BIRTH, SUBJECT_CODE, DESCRIPTION].freeze
 
     def headers
       HEADERS
@@ -61,7 +60,6 @@ module Reports
       build_csv_row(
         degree.trainee.trn,
         degree.trainee.date_of_birth.iso8601,
-        trainee_nino(degree.trainee),
         subject.hecos_code,
         subject.name,
       )
@@ -75,10 +73,6 @@ module Reports
       return nil if degree.subject_uuid.blank?
 
       DfEReference::DegreesQuery::SUBJECTS.one(degree.subject_uuid)
-    end
-
-    def trainee_nino(trainee)
-      trainee.hesa_trainee_detail&.ni_number
     end
   end
 end

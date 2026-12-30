@@ -41,7 +41,7 @@ module Api
       def extract_attributes_from_student_record
         return {} if trainee.hesa_students.empty?
 
-        attributes_for_extraction = %i[course_age_range itt_aim itt_qualification_aim pg_apprenticeship_start_date ni_number]
+        attributes_for_extraction = %i[course_age_range itt_aim itt_qualification_aim pg_apprenticeship_start_date]
 
         student_record = trainee.hesa_students.latest
         attributes = student_record.slice(attributes_for_extraction)

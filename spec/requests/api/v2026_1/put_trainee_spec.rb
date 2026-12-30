@@ -3130,7 +3130,7 @@ describe "`PUT /api/v2026.1/trainees/:id` endpoint" do
 
         expect(trainee.hesa_trainee_detail.pg_apprenticeship_start_date).to eq(trainee.hesa_metadatum.pg_apprenticeship_start_date)
 
-        %w[course_age_range pg_apprenticeship_start_date ni_number].each do |attribute|
+        %w[course_age_range pg_apprenticeship_start_date].each do |attribute|
           expect(trainee.hesa_trainee_detail.send(attribute.to_sym)).to eq(trainee.hesa_students.last.send(attribute.to_sym))
         end
       end
@@ -3180,7 +3180,7 @@ describe "`PUT /api/v2026.1/trainees/:id` endpoint" do
 
           expect(trainee.hesa_trainee_detail.pg_apprenticeship_start_date).to eq(trainee.hesa_metadatum.pg_apprenticeship_start_date)
 
-          %w[course_age_range pg_apprenticeship_start_date ni_number].each do |attribute|
+          %w[course_age_range pg_apprenticeship_start_date].each do |attribute|
             expect(trainee.hesa_trainee_detail.send(attribute.to_sym)).to eq(trainee.hesa_students.last.send(attribute.to_sym))
           end
         end
