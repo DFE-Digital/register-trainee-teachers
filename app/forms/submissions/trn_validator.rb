@@ -75,6 +75,10 @@ module Submissions
 
           if section == :funding && funding_options(trainee) == :funding_inactive
             errors.add(section, I18n.t("components.sections.titles.funding_inactive"))
+          elsif section == :funding && funding_options(trainee) == :funding_blocked
+            funding_prerequisites(trainee).each do |prerequisite|
+              errors.add(section, I18n.t("views.forms.funding.prerequisites.#{prerequisite}.summary"))
+            end
           elsif section == :placements
             error_message = "#{I18n.t("components.sections.titles.#{section}")} #{I18n.t("components.sections.statuses.#{progress_service(:placements).status}")}"
 

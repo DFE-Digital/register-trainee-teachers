@@ -3,6 +3,8 @@
 module Trainees
   module Funding
     class BursariesController < BaseController
+      include FundingPrerequisitesCheckable
+
       def edit
         funding_manager
         @bursary_form = form.new(trainee)

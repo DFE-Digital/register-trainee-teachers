@@ -2,6 +2,8 @@
 
 module Trainees
   class ConfirmDetailsController < BaseController
+    include FundingPrerequisitesCheckable
+
     before_action :load_form, :load_missing_data_view
 
     helper_method :trainee_section_key
@@ -35,6 +37,10 @@ module Trainees
     end
 
   private
+
+    def funding_page?
+      trainee_section_key == FUNDING_KEY
+    end
 
     def data_model
       trainee.draft? ? trainee : @form

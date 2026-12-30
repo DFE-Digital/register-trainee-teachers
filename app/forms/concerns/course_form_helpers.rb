@@ -50,6 +50,11 @@ module CourseFormHelpers
 private
 
   def funding_removed_reason_for_change
+    # First-time course details aren't a change, and there's nothing to re-enter
+    # until funding has been started. Keep an earlier reason if funding was
+    # already cleared and hasn't been entered again.
+    return trainee.progress.funding_removed_reason unless funding_information_entered?
+
     if trainee.training_route_changed?
       "route"
     elsif trainee.course_allocation_subject_id_changed?
@@ -57,6 +62,15 @@ private
     elsif start_academic_cycle_changing?
       "academic_year"
     end
+  end
+
+  def funding_information_entered?
+    trainee.progress.funding || [
+      trainee.training_initiative,
+      trainee.applying_for_bursary,
+      trainee.applying_for_scholarship,
+      trainee.applying_for_grant,
+    ].any? { |choice| !choice.nil? }
   end
 
   # Compare the cycle the new start date would map to with the trainee's current cycle.

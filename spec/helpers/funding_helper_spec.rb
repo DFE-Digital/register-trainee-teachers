@@ -88,4 +88,48 @@ describe FundingHelper do
       end
     end
   end
+
+  describe "#funding_options" do
+    let(:cycle) { AcademicCycle.current || create(:academic_cycle, :current) }
+    let(:mathematics) { create(:allocation_subject, name: AllocationSubjects::MATHEMATICS) }
+    let(:progress) { Progress.new(course_details: true) }
+    let(:trainee) do
+      create(:trainee, :provider_led_postgrad, course_allocation_subject: mathematics, start_academic_cycle: cycle, progress: progress)
+    end
+
+    def split_funding_by_degree
+      %i[relevant unrelated].each do |relevance|
+        funding_method = create(:funding_method, training_route: trainee.training_route, funding_type: FUNDING_TYPE_ENUMS[:bursary],
+                                                 academic_cycle: cycle, degree_relevance: relevance)
+        create(:funding_method_subject, funding_method: funding_method, allocation_subject: mathematics)
+      end
+    end
+
+    it "is :funding_active when nothing is outstanding" do
+      expect(funding_options(trainee)).to eq(:funding_active)
+    end
+
+    context "when course details aren't complete" do
+      let(:progress) { Progress.new(course_details: false) }
+
+      it "is :funding_inactive" do
+        expect(funding_options(trainee)).to eq(:funding_inactive)
+      end
+    end
+
+    context "when the funding depends on a degree that isn't ready" do
+      before { split_funding_by_degree }
+
+      it "is :funding_blocked with the degree hint" do
+        expect(funding_options(trainee)).to eq(:funding_blocked)
+        expect(funding_prerequisite_hint(trainee)).to eq("Complete the degree before adding funding")
+      end
+
+      it "is :funding_active once the trainee isn't a draft" do
+        trainee.update!(state: :trn_received, trn: "1234567")
+
+        expect(funding_options(trainee)).to eq(:funding_active)
+      end
+    end
+  end
 end

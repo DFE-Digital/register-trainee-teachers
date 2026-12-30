@@ -250,6 +250,32 @@ module Submissions
         it_behaves_like "error"
       end
 
+      context "when funding is locked by the degree" do
+        subject { described_class.new(trainee:) }
+
+        let(:cycle) { AcademicCycle.current || create(:academic_cycle, :current) }
+        let(:mathematics) { create(:allocation_subject, name: AllocationSubjects::MATHEMATICS) }
+        let(:trainee) do
+          create(:trainee, :provider_led_postgrad, course_allocation_subject: mathematics, start_academic_cycle: cycle,
+                                                   progress: Progress.new(course_details: true, funding: false))
+        end
+
+        before do
+          %i[relevant unrelated].each do |relevance|
+            funding_method = create(:funding_method, training_route: trainee.training_route, funding_type: FUNDING_TYPE_ENUMS[:bursary],
+                                                     academic_cycle: cycle, degree_relevance: relevance)
+            create(:funding_method_subject, funding_method: funding_method, allocation_subject: mathematics)
+          end
+        end
+
+        it "explains what to complete first" do
+          expect(subject).not_to be_valid
+          expect(subject.errors[:funding]).to eq(
+            ["Funding for this route requires the previous degree to be completed first"],
+          )
+        end
+      end
+
       context "with incomplete trainee" do
         let(:trainee) { build(:trainee, :incomplete_draft) }
         let(:progress) { {} }

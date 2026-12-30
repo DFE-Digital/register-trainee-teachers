@@ -630,6 +630,36 @@ describe CourseDetailsForm, type: :model do
         end
       end
 
+      context "when course details are entered for the first time" do
+        it "does not record a funding removed reason" do
+          subject.save!
+
+          expect(trainee.progress.funding_removed_reason).to be_nil
+        end
+      end
+
+      context "when the course subject changes before any funding is entered" do
+        let(:trainee) do
+          create(:trainee, :with_publish_course_details, course_subject_one: CourseSubjects::BIOLOGY)
+        end
+
+        let(:params) do
+          {
+            course_subject_one: CourseSubjects::HISTORICAL_LINGUISTICS,
+          }
+        end
+
+        before do
+          create(:subject_specialism, name: CourseSubjects::HISTORICAL_LINGUISTICS)
+        end
+
+        it "does not record a funding removed reason" do
+          subject.save!
+
+          expect(trainee.reload.progress.funding_removed_reason).to be_nil
+        end
+      end
+
       context "with a non-draft updating the course details" do
         let(:trainee) { create(:trainee, :with_secondary_course_details, :trn_received) }
 

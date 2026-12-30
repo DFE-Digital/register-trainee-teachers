@@ -85,6 +85,15 @@ describe RouteDataManager do
         end
       end
 
+      context "when the trainee has no funding yet" do
+        let(:trainee) { create(:trainee, :assessment_only) }
+
+        it "does not record a funding removed reason" do
+          subject
+          expect(trainee.progress.funding_removed_reason).to be_nil
+        end
+      end
+
       context "when a trainee has placements" do
         let(:trainee) { create(:trainee, :school_direct_tuition_fee, :with_placements, progress:) }
 

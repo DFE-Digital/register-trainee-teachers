@@ -16,6 +16,9 @@ private
   attr_reader :trainee
 
   def reset_trainee_details
+    # Capture this before reset_trainee clears the funding answers.
+    @funding_removed_reason = funding_removed_reason_after_route_change
+
     reset_trainee
 
     # Only reset progress for draft trainees. DO NOT reset progress for submitted trainees.
@@ -71,7 +74,22 @@ private
       funding: false,
       placements: false,
       funding_recheck_employing_school: false,
-      funding_removed_reason: "route",
+      funding_removed_reason: @funding_removed_reason,
     }
+  end
+
+  def funding_removed_reason_after_route_change
+    return "route" if funding_information_entered?
+
+    trainee.progress.funding_removed_reason
+  end
+
+  def funding_information_entered?
+    trainee.progress.funding || [
+      trainee.training_initiative,
+      trainee.applying_for_bursary,
+      trainee.applying_for_scholarship,
+      trainee.applying_for_grant,
+    ].any? { |choice| !choice.nil? }
   end
 end
