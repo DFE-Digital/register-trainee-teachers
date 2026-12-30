@@ -1317,13 +1317,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ministryofjustice/frontend@npm:^12.0.1":
-  version: 12.0.1
-  resolution: "@ministryofjustice/frontend@npm:12.0.1"
+"@ministryofjustice/frontend@npm:^13.1.0":
+  version: 13.1.0
+  resolution: "@ministryofjustice/frontend@npm:13.1.0"
   peerDependencies:
     govuk-frontend: ^6.2.0
     moment: ^2.31.0
-  checksum: 10c0/9b4a528d0050c954898c6f84a4a3a27cb9ec63bb3cbd71be23db8d2f9c1dcb3a75409065deaff364022e374469752fb671738f93a844d02d19d07463b4b5b494
+  checksum: 10c0/e62a748f1b5e9ab5960cdccd21c032c99a34c2dfd3e67d259c2939ac4b40df0a2c3058d33c125d40710205a40863b5d07539ae211698601042456d634990521b
   languageName: node
   linkType: hard
 
@@ -6464,7 +6464,7 @@ __metadata:
   resolution: "root-workspace-0b6124@workspace:."
   dependencies:
     "@hotwired/turbo-rails": "npm:^8.0.23"
-    "@ministryofjustice/frontend": "npm:^12.0.1"
+    "@ministryofjustice/frontend": "npm:^13.1.0"
     accessible-autocomplete: "npm:^3.0.2"
     esbuild: "npm:^0.28.2"
     esbuild-jest-transform: "npm:^2.0.1"
