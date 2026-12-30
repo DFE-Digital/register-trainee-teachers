@@ -110,3 +110,10 @@ SET
   otp_secret = NULL
 WHERE
   email !~ '@(digital\.)?education\.gov\.uk$';
+
+-- DfE emails are kept so those users can still sign in, but production DSI IDs
+-- do not match the pre-prod issuer used on staging.
+UPDATE
+  "users"
+SET
+  dfe_sign_in_uid = NULL;
