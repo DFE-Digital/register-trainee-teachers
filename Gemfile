@@ -156,7 +156,7 @@ group :development, :test do
   gem "bullet"
 
   # Testing framework
-  gem "rspec-rails", "~> 8.1.0"
+  gem "rspec-rails", "~> 8.1.2"
 
   gem "rails-controller-testing"
 
@@ -171,7 +171,7 @@ group :development, :test do
 
   gem "dotenv-rails"
 
-  gem "timecop", "~> 0.9.11"
+  gem "timecop", "~> 0.9.12"
 end
 
 group :development do
@@ -198,16 +198,16 @@ end
 
 group :test do
   # Headless browser testing kit
-  gem "cuprite", "~> 0.20"
+  gem "cuprite", "~> 1.0"
   gem "selenium-webdriver"
 
   gem "shoulda-matchers", "~> 8.0"
   # Code coverage reporter
-  gem "simplecov", "~> 1.3.2", require: false
+  gem "simplecov", "~> 1.4.0", require: false
   gem "simplecov-json"
 
   # Page objects
-  gem "site_prism", "~> 6.0"
+  gem "site_prism", "~> 6.1"
 
   gem "webmock"
 
