@@ -14,7 +14,7 @@ gem "turbo-rails"
 gem "pg", "~> 1.7"
 
 # Use Puma as the app server
-gem "puma", "~> 8.1"
+gem "puma", "~> 8.2"
 
 # Use ActiveStorage variant
 # gem 'mini_magick', '~> 4.8'
@@ -54,12 +54,12 @@ gem "govuk_design_system_formbuilder"
 # UK postcode parsing and validation for Ruby
 gem "uk_postcode"
 
-gem "config", "~> 5.6"
+gem "config", "~> 5.7"
 
-gem "httparty", "~> 0.24"
+gem "httparty", "~> 0.25"
 
 # Wrap jsonb columns with activemodel-like classes
-gem "store_model", "~> 4.6"
+gem "store_model", "~> 4.7"
 
 gem "pundit"
 
@@ -95,7 +95,7 @@ gem "yabeda-prometheus"
 gem "yabeda-rails"
 
 # Run data migrations alongside schema migrations
-gem "data_migrate", "11.3.1"
+gem "data_migrate", "11.5.0"
 
 # Gov Notify
 gem "govuk_notify_rails"
