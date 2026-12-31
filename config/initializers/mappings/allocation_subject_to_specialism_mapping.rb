@@ -25,6 +25,9 @@ ALLOCATION_SUBJECT_SPECIALISM_MAPPING = {
     CourseSubjects::CHEMISTRY,
     CourseSubjects::APPLIED_CHEMISTRY,
   ],
+  AllocationSubjects::CITIZENSHIP => [
+    CourseSubjects::CITIZENSHIP,
+  ],
   AllocationSubjects::CLASSICS => [
     CourseSubjects::CLASSICAL_STUDIES,
     CourseSubjects::HISTORICAL_LINGUISTICS,
@@ -100,7 +103,6 @@ ALLOCATION_SUBJECT_SPECIALISM_MAPPING = {
   ],
   AllocationSubjects::OTHER_SUBJECTS => [
     CourseSubjects::CHILD_DEVELOPMENT,
-    CourseSubjects::CITIZENSHIP,
     CourseSubjects::HAIR_AND_BEAUTY_SCIENCES,
     CourseSubjects::HEALTH_AND_SOCIAL_CARE,
     CourseSubjects::HEALTH_STUDIES,
